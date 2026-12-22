@@ -12,12 +12,12 @@ Steps marked "check" come from the sponsors' documentation and have not been run
 ## 2. Maritime
 ```
 npm install -g maritime-cli && maritime login
-maritime create faro --repo https://github.com/<you>/faro --public --port 8080
+maritime create faro --repo https://github.com/<you>/faro --public
 maritime env import faro ./prod.env --reload
 ```
-- Put `FARO_DB` on the disk that survives sleep (check the path).
-- Send the first email after the machine has slept and confirm that the public URL wakes it (check). Agentboxd waits 10 seconds, then retries.
-- Add a schedule every few minutes so unsent replies and missed mail are handled.
+- The image follows the contract for custom containers: it listens on `$PORT`, answers `/health`, `/chat` and `/schedules`, and writes only to `/data`.
+- Send the first email after the machine has slept and confirm that it is answered (check). Agentboxd waits 10 seconds, then retries.
+- Confirm in the dashboard that the `faro-work` schedule appears (check).
 - The free Growth month needs a card and renews at the full price. Set the cancellation reminder the same day.
 
 ## 3. Agentboxd
@@ -27,5 +27,5 @@ maritime env import faro ./prod.env --reload
 
 ## 4. SSOJet
 1. Create a regular web application with callback `https://<your app>/callback`.
-2. Set the `SSOJET_*` variables, a random `SESSION_SECRET`, and `FARO_COORDINATORS` with the allowed emails.
-3. Turn MFA on in SSOJet. FARO does not check that by itself.
+2. Set the `SSOJET_*` variables, a random `SESSION_SECRET`, and the allowed emails in `FARO_VIEWERS`, `FARO_COORDINATORS` (two at least, for cases with minors) and `FARO_ADMINS`.
+3. Turn MFA on in SSOJet, sign in, and look at the audit record. If it says "with a second factor", set `FARO_REQUIRE_MFA=1` (check).

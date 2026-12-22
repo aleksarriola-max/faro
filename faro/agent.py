@@ -345,10 +345,18 @@ class Agent:
 
     def _its_turn(self, m: dict) -> bool:
         """For each person someone looks for, ask the two best candidates at a time, not everybody with that name."""
-        busy = self.s.rows("SELECT * FROM matches WHERE sought=? AND state IN ('asked','approval','connected')", m["sought"])
-        busy = [x for x in busy if x["sought_person"] == m["sought_person"]
+        same = [x for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected')", m["sought"])
+                if x["sought_person"] == m["sought_person"]]
+        if m["level"] != "high" and len(same) > 2:
+            self._narrow(m)  # a common name and a vague description: ask the family, not every namesake
+            return False
+        busy = [x for x in same if x["state"] != "queued"
                 and not (x["state"] == "asked" and self.clock() - x["updated"] > NO_ANSWER_AFTER)]  # silence does not hold the line
         return len(busy) < 2 and not any(x["state"] == "connected" or x["said_yes"] for x in busy)
+
+    def _narrow(self, m: dict):
+        case = self.case(m["sought"])
+        self._say(case, f"{case['id']}:narrow:{len(case['text']) // 4000}", replies.narrow(case["facts"]["language"], m["sought_person"]))
 
     def _next_for(self, sought_id: int):
         """A refusal frees a turn for the next candidate."""

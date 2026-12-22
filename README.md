@@ -17,15 +17,16 @@ That one question confirms identity and consent together.
 | Situation | What FARO does |
 | --- | --- |
 | The person says yes | Tells the family, with the place the person wrote |
-| The person says no | Tells the family nothing, not even that they wrote |
+| The person says no | Tells the family nothing, not even that they wrote, and never asks again for that address |
 | "Yes, but don't say where I am" | A coordinator decides, and the place is withheld |
-| A minor is involved | Needs the yes and a coordinator |
-| Someone else reported the sighting | A coordinator decides, and the place is withheld |
-| No answer | A coordinator may confirm status only |
-| First name only | Asks for surname and age; does not match |
-| Forged sender, or many searches from one address | Held for review, no automatic replies or matches |
+| A minor is involved | Needs the yes and two coordinators |
+| A shelter sends a list, or a photo of one | A volunteer asks the person face to face, then replies yes or no |
+| Several people share the name | Asks the family for more details before bothering anyone |
+| The message mentions a death | Stops. Only a person speaks with that family |
+| The family says "that's not them" | Reopens the search |
+| Forged sender, or many searches from one address | Held for review |
 
-The model reads. Plain, tested code decides. All outgoing text is a fixed template.
+The model reads. Plain, tested code decides. All outgoing text is a fixed template. Details: [how we decide](docs/how-we-decide.md) and [security and safety](docs/security.md).
 
 ## How it works
 
@@ -34,22 +35,34 @@ email -> Agentboxd -> signed webhook -> SQLite queue -> trained reader (Adaption
                                         on Maritime       + rules as safety net                      -> panel (SSOJet)
 ```
 
-- **Agentboxd** gives FARO its inbox. Signatures are verified on the raw body, and its spoofing and injection labels send a message to human review.
-- **Adaption** trains the reader that turns a messy email into intent, people, ages, place and contact. Values that are not in the message are discarded. If the model fails, rules answer; a medical signal found by the rules cannot be lowered by the model.
-- **Maritime** runs the agent. Its current plans sleep when idle and wake on a request, so every message is written to disk before it is acknowledged, and a poll recovers mail sent while the machine slept.
-- **SSOJet** guards the coordination panel. The panel is closed until sign-in is configured, only listed coordinators enter, and decisions are recorded with who made them.
+- **Agentboxd** is the front door: signed webhooks, replies in the same thread, retries that never send twice, spoofing and injection labels that hold a message for review, and OCR that lets a shelter email a photo of its paper list.
+- **Adaption** trains the reader that turns a messy email into intent, people, ages, place and contact. Values that are not in the message are discarded. If the model is down, a small built-in reader answers. A medical signal found by the rules cannot be lowered by the model.
+- **Maritime** runs the agent, which sleeps when idle. Every message is on disk before it is acknowledged, FARO tells Maritime when to wake it (often if work is pending, hourly if not), and a poll recovers mail sent meanwhile. We kill the process mid-work in the tests: 20 of 20 people get exactly one reply.
+- **SSOJet** guards the coordination panel: three roles, a recent sign-in to decide about a person, hidden contacts, and a hash-chained record of every decision.
+
+FARO can hand its cases to other registries in PFIF, the open format of Google Person Finder.
 
 ## Results
 
-The benchmark is 200 synthetic messages (Spanish and English), written one by one and kept out of training. It was written by the same team that wrote the rules, so read it as a consistent yardstick and not as field performance.
+**Does it tell the wrong family?** We simulate a town where we know who is who, with namesakes, spelling slips, missing ages, shelter lists and impostors. Three runs of 3,000 people:
 
-| Reader | Intent accuracy | Medical cases caught |
+| Assumption | Families told | Without a yes | About the wrong person | Reunited, of those who could be |
+| --- | --- | --- | --- | --- |
+| People answer correctly | 2,189 | 0 | 0 | 63% |
+| 1% say yes to a stranger by mistake | 2,212 | 0 | 41 (1.9%) | 63% |
+| Same, and 15% of names or ages are read wrong | 1,918 | 0 | 50 (2.6%) | 54% |
+
+When it happens, the family can answer "not them" and the search reopens. Most missed reunions come from a detail nobody gave or a question nobody answered. These are simulated decisions, not field results.
+
+**Does it understand people?** 200 synthetic messages in Spanish and English, written one by one and kept out of training:
+
+| Reader | Intent accuracy | Health risks caught |
 | --- | --- | --- |
-| Basic rules | 43.5% (87/200) | 19/38 |
-| Small classifier trained on our synthetic set (dataset check only) | 66.5% (133/200) | not measured |
+| Rules only | 43.5% | 19 of 38 |
+| Built-in reader (rules and a 384 KB classifier) | 79.0% | 32 of 38 |
 | Adaption model | pending | pending |
 
-Full output, including every error: [docs/benchmark-rules.json](docs/benchmark-rules.json). The training set has 2,400 generated rows; the build fails if a message or a full name from the benchmark appears in it.
+The same team wrote the messages, the rules and the training phrases, so this is a yardstick and not a promise. On a harder set of 60 messages, used to choose between versions, the built-in reader gets 35 right. Every error is listed in [docs/](docs/). Names and places are its weak side (F1 0.43 and 0.31), which is what the trained model is for.
 
 ## Run it
 
@@ -64,7 +77,8 @@ Open http://localhost:8080. The sandbox needs no keys: each visitor gets a priva
 ```
 python -m pytest                      # tests
 python data/build.py                  # rebuild both datasets
-python scripts/benchmark.py           # score the rules
+python scripts/benchmark.py --builtin # score the built-in reader
+python scripts/simulate.py            # look for wrong reunions
 python scripts/adaption_train.py start
 ```
 
@@ -74,7 +88,7 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 
 - FARO connects people and orders cases. It does not send rescue, diagnose, or replace emergency services.
 - Email still needs some connectivity.
-- Matching handles spelling variants and common nicknames in Spanish and English. It will miss others.
+- Matching handles spelling variants, two surnames and common nicknames in Spanish and English. It will miss others.
 - A person who replies yes could be lying. FARO reduces that risk; it cannot remove it.
 - Data is erased when the sender replies DELETE, or after 30 days without activity.
 - All people in the demo and the datasets are fictional.

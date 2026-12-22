@@ -1,0 +1,22 @@
+{
+ "people": 9000,
+ "misread": 0.0,
+ "careless yes": 0.0,
+ "pairs compared and kept": 12941,
+ "pairs that were the right person": 2917,
+ "families told": 2189,
+ "told without a yes": 0,
+ "not reunited: asked": 251,
+ "not reunited: never compared (a detail is missing or differs)": 736,
+ "not reunited: queued": 147,
+ "not reunited: declined": 27,
+ "families searching for someone who reported": 3167,
+ "reunited": 2006,
+ "people asked at least once": 4325,
+ "questions sent": 7614,
+ "most questions to one person": 6,
+ "messages": 20742,
+ "seconds": 263.0,
+ "reunion rate": 0.633,
+ "questions about the right person": 0.225
+}

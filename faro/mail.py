@@ -71,10 +71,12 @@ class LocalMail:
 
     def __init__(self):
         self.sent: list[dict] = []
+        self.keys: set[str] = set()
 
     def attachment_texts(self, mail: dict) -> list[str]:
         return []
 
     def reply(self, inbox_id, message_id, recipient, text, key):
-        if not any(m["key"] == key for m in self.sent):
+        if key not in self.keys:
+            self.keys.add(key)
             self.sent.append({"key": key, "to": recipient, "text": text, "at": time.time(), "reply_to": message_id})

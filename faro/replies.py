@@ -75,6 +75,15 @@ def receipt(u: dict, missing: list[str]) -> str:
     return _wrap(lang, "\n".join(lines), then, ask)
 
 
+def narrow(lang: str, sought: dict) -> str:
+    who = person(sought, lang)
+    if lang == "es":
+        return _wrap(lang, f"{who} es un nombre común y no quiero confundir personas.",
+                     "Respóndeme con lo que sepas: sus nombres, los dos apellidos, la edad y dónde estaba. Con eso sigo buscando.")
+    return _wrap(lang, f"{who} is a common name and I don't want to mix people up.",
+                 "Reply with what you know: all their names and surnames, their age and where they were. I will keep looking with that.")
+
+
 def question(lang: str, seeker: str | None, sought: dict, shares: list[str]) -> str:
     who = person(sought, lang)
     give = ", ".join(shares)

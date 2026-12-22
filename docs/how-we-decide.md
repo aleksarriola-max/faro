@@ -15,10 +15,11 @@ Spellings that sound alike in Spanish are the same (Torrez and Torres, Bictor an
 
 ## What the simulation taught us
 
-`scripts/simulate.py` creates a town where we know who is who: few names, two surnames, slips, missing ages, shelter lists and impostors. Our first version passed all its tests and still told 22 families in 2,000 people about the wrong person. That led to three rules:
+`scripts/simulate.py` creates a town where we know who is who: few names, two surnames, slips, missing ages, shelter lists and impostors. Our first version passed all its tests and still told 22 families in 2,000 people about the wrong person. That led to four rules:
 
 1. No shortcut. Even "please tell my family" does not skip the question.
 2. A missing detail is requested, not guessed around.
-3. Two candidates at a time, and at most three questions per person and day.
+3. With a common name and a vague description, FARO asks the family for more, not every namesake.
+4. Two candidates at a time, and at most three questions per person and day.
 
 The simulation tests the decisions. It does not say how often a real disaster would look like it.

@@ -127,7 +127,8 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
         oracle.facts[key] = u
         send(sender, thread, f"{intro} #{key}")
 
-    asked, direct, yeses = Counter(), Counter(), set()
+    asked, direct, yeses, read = Counter(), Counter(), set(), [0]
+    by_id = {q["id"]: q for q in town}
     answered = set()
 
     def complete(sender, thread, u, p):
@@ -143,6 +144,14 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
         for _ in range(4):
             agent.work()
             busy = False
+            for m in agent.mail.sent[read[0]:]:
+                if ":narrow:" in m["key"] and rnd.random() < 0.7:
+                    case = agent.case(int(m["key"].split(":")[0]))
+                    q = by_id[truth[case["id"]]["pid"]]
+                    tell(case["sender"], case["thread_id"], "Le mando los datos completos que me pidio de esta persona.", Understanding(
+                        "search", people=[{"name": " ".join(q["given"] + q["last"]), "age": q["age"], "pid": q["id"]}], reporter="Familiar"))
+                    busy = True
+            read[0] = len(agent.mail.sent)
             for m in agent.s.rows("SELECT * FROM matches WHERE state IN ('asked','approval')"):
                 key = (m["id"], m["state"], m["said_yes"], m["proxy"])
                 if key in answered:
@@ -201,7 +210,6 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
 
     out = Counter()
     linked = set()
-    by_id = {q["id"]: q for q in town}
     for m in agent.s.rows("SELECT * FROM matches"):
         target = truth[m["sought"]]
         right = target["pid"] == m["found_person"]["pid"]
