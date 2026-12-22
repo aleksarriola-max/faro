@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FARO: write one email, find your family</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="mark" href="/" aria-label="FARO"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 13 40 5v16z" fill="#ffc629"/><path d="M14 16h12l3 22H11z" fill="#10314f"/><path d="M13 25.500h14l.7 5H12.300z" fill="#fff"/><path d="M15 9h10v7H15z" fill="#ffc629"/><path d="M13 9l7-6 7 6z" fill="#10314f"/></svg><span>FARO</span></a>
+  <p id="tagline"></p>
+  <div class="tools"><button id="lang" type="button"></button><span id="user"></span></div>
+</header>
+<main>
+  <section id="post" aria-labelledby="post-h">
+    <h1 id="post-h"></h1>
+    <p id="post-p" class="lead"></p>
+    <div id="steps"></div>
+    <div id="people" role="tablist"></div>
+    <div id="thread" aria-live="polite"></div>
+    <form id="write">
+      <label for="who" id="who-l"></label><input id="who" maxlength="40" autocomplete="off">
+      <label for="text" id="text-l"></label><textarea id="text" rows="3" maxlength="2000"></textarea>
+      <button type="submit" class="go" id="send"></button><button type="button" class="plain" id="reset"></button>
+    </form>
+  </section>
+  <section id="desk" aria-labelledby="desk-h">
+    <div class="deskhead"><h2 id="desk-h"></h2><p id="health"></p></div>
+    <p id="error" role="alert" hidden></p>
+    <div id="links"></div>
+    <div id="cases"></div>
+    <details id="log"><summary id="log-h"></summary><ol id="audit"></ol></details>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="/app.js"></script>
+</body>
+</html>
