@@ -7,7 +7,7 @@ import re
 import time
 from datetime import datetime, timezone
 
-from . import replies
+from . import guide, replies
 from .mail import NotReady
 from .match import compare, keys
 from .store import Store
@@ -211,7 +211,7 @@ class Agent:
         self._audit("case opened", cid, f"{u.intent}, read by {u.source}")
         case = self.case(cid)
         self._index(case)
-        self._say(case, f"{cid}:receipt:{m['id']}", replies.held(u.language) if dead else replies.receipt(case["facts"], self.missing(case)))
+        self._say(case, f"{cid}:receipt:{m['id']}", replies.held(u.language) if dead else self._receipt(case, text))
         self._match(case)
 
     def _index(self, case: dict):
@@ -261,8 +261,13 @@ class Agent:
             return
         case = self.case(case["id"])
         self._index(case)
-        self._say(case, f"{case['id']}:receipt:{m['id']}", replies.receipt(old, self.missing(case)))
+        self._say(case, f"{case['id']}:receipt:{m['id']}", self._receipt(case, text))
         self._match(case)
+
+    def _receipt(self, case: dict, text: str) -> str:
+        f = case["facts"]
+        return replies.receipt(f, self.missing(case), guide.safety_note(text, f["intent"], f["language"]),
+                               guide.about(text, f["language"]) if f["intent"] == "other" else None)
 
     @staticmethod
     def missing(case: dict) -> list[str]:

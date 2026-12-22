@@ -57,6 +57,14 @@ input,textarea,select{border:1px solid var(--soft);background:#fff;border-radius
 .link .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .acts button{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:.55rem .9rem;min-height:44px}
 .acts button.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#guide{border:0;padding:0;margin:0 0 1.100rem}
+#guide ul{padding-left:1.200rem;margin:.6rem 0 0;max-width:46rem}
+#guide li{margin-bottom:.35rem}
+#sift{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;margin:1.200rem 0 .8rem}
+#sift input{width:13rem}
+#kinds{display:flex;flex-wrap:wrap;gap:.2rem}
+#kinds button{background:none;border:1px solid transparent;border-radius:4px;padding:.4rem .65rem;min-height:40px}
+#kinds button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
 .case{border-top:1px solid var(--line);padding:.8rem 0;display:grid;grid-template-columns:9.500rem minmax(0,1fr) 11rem;gap:.2rem 1.100rem}
 .case .kind{font-weight:800}
 .case.p0,.case.p1{border-top:0;border-left:8px solid var(--red);padding-left:.9rem;padding-right:.9rem;margin-bottom:.5rem;background:#fdf1f0}
@@ -71,7 +79,7 @@ input,textarea,select{border:1px solid var(--soft);background:#fff;border-radius
 .case label{font-size:.88rem;color:var(--soft);display:block}
 .case select{min-height:42px;padding:.35rem}
 .case button{background:none;border:0;text-decoration:underline;padding:.5rem 0}
-details{border-top:1px solid var(--line);padding-top:.9rem}
+#log{border-top:1px solid var(--line);padding-top:.9rem}
 summary{cursor:pointer;font-weight:600}
 #audit{padding-left:0;list-style:none;font-size:.95rem}
 #audit li{padding:.15rem 0}

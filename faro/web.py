@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import secrets
 import threading
 import time
@@ -360,19 +361,36 @@ def live_audit(request: Request):
 # ---------------------------------------------------------------------------- pages
 
 @app.get("/")
-def index():
-    return FileResponse(STATIC / "index.html")
+def home():
+    return FileResponse(STATIC / "home.html")
+
+
+@app.get("/demo")
+def demo_page():
+    return FileResponse(STATIC / "demo.html")
+
+
+@app.get("/api/address")
+def address():
+    return {"address": LIVE_ADDRESS}
+
+
+@app.get("/art/{name}")
+def art(name: str):
+    if not re.fullmatch(r"\d\d\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
+        raise HTTPException(404)
+    return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/coordination")
 def coordination(request: Request):
     if OIDC and request.session.get("user") not in PEOPLE:
         return RedirectResponse("/login")
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(STATIC / "demo.html")
 
 
 @app.get("/{name}")
 def asset(name: str):
-    if name not in ("app.js", "style.css"):
+    if name not in ("app.js", "style.css", "home.js", "home.css", "icon.svg"):
         raise HTTPException(404)
     return FileResponse(STATIC / name)

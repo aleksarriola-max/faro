@@ -14,10 +14,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 from faro.understand import SYSTEM_PROMPT, fold  # noqa: E402
-from phrases import CLOSE, CORES, OPEN  # noqa: E402
+from phrases import CLOSE, CORES, OPEN, SIGN  # noqa: E402
 from phrases import OTHER as OTHER_MORE  # noqa: E402
 
-N_TRAIN = 6000
+N_TRAIN = 9000
 rnd = random.Random(2026)
 
 
@@ -58,6 +58,20 @@ PLACES = {
 }
 PLACE_X = {"es": ["Las Flores", "Santa Lucía", "El Progreso", "San Marcos", "La Merced", "Los Pinos", "Buena Vista", "El Carmen", "La Paz", "San Rafael", "Miraflores", "Las Lomas"],
            "en": ["Lincoln", "Oakwood", "Riverton", "Maplewood", "Franklin", "Westside", "Eastgate", "Hillcrest", "Fairview", "Greenfield", "Brookside", "Harbor"]}
+PLACES["es"] += ["el salón comunal de {x}", "la cancha de {x}", "el gimnasio {x}", "la terminal de {x}", "el asilo {x}", "la finca {x}", "el hotel {x}", "la fábrica {x}", "la universidad {x}",
+                 "{o} calle {h}", "avenida {o} casa {h}", "la zona {h}", "kilómetro {h}", "el sector {h}", "la bodega de {x}", "el cerro {x}", "la playa {x}", "el techo del edificio {x}", "casa de mi abuela en {x}", "el sótano de la escuela {x}"]
+PLACES["en"] += ["the {x} community hall", "the {x} gym", "the {x} bus terminal", "the {x} nursing home", "the {x} farm", "the {x} hotel", "the {x} factory", "{x} college", "{h} {x} road", "{h} {x} avenue",
+                 "unit {h}", "building {h}", "exit {h}", "the warehouse on {x}", "{x} hill", "{x} beach", "the roof of the {x} building", "my grandma's house in {x}", "the basement of {x} school", "the {x} parking lot"]
+ORD = {"es": ["1a", "3a", "5a", "9a", "10a", "15a"], "en": ["1st", "2nd", "3rd", "7th", "12th"]}
+_ON = ["b", "br", "c", "ch", "d", "f", "g", "j", "l", "m", "n", "p", "r", "s", "t", "tr", "v", "y", "z", "k", "w", "h"]
+
+
+def invented() -> str:
+    """A made-up word that looks like a name, so a reader has to use context instead of a memorised list."""
+    w = "".join(rnd.choice(_ON) + rnd.choice("aeiou") for _ in range(rnd.randint(1, 3))) + rnd.choice(["", "n", "r", "s", "l", "z", "ck", "tt"])
+    return w.capitalize() if len(w) > 2 else (w + "lo").capitalize()
+
+
 REL = {"es": ["mi hijo", "mi hija", "mi mamá", "mi papá", "mi hermano", "mi hermana", "mi abuela", "mi abuelo", "mi tía", "mi primo", "mi esposo", "mi esposa", "mi vecino", "mi amiga"],
        "en": ["my son", "my daughter", "my mom", "my dad", "my brother", "my sister", "my grandmother", "my grandfather", "my aunt", "my cousin", "my husband", "my wife", "my neighbor", "my friend"]}
 ILL = {"es": ["necesita su insulina", "está sangrando mucho", "no puede respirar bien", "tiene dolor en el pecho", "se quebró el brazo", "está inconsciente", "tiene quemaduras", "tuvo una convulsión", "se quedó sin oxígeno", "tiene fiebre muy alta", "está con dolores de parto", "se golpeó la cabeza y vomita", "no ha podido hacerse la diálisis", "tuvo una reacción alérgica fuerte"],
@@ -124,13 +138,18 @@ def train() -> list[dict]:
         intent, lang = rnd.choice(intents), rnd.choice(["es", "es", "es", "en", "en"])
 
         def name():
-            return rnd.choice(FIRST[lang]) + ("" if rnd.random() < 0.2 else " " + rnd.choice(LAST[lang]))
+            first = invented() if rnd.random() < 0.35 else rnd.choice(FIRST[lang])
+            last = [invented() if rnd.random() < 0.45 else rnd.choice(LAST[lang]) for _ in range(rnd.choice([0, 1, 1, 1, 1, 2]))]
+            middle = [rnd.choice(FIRST[lang])] if last and rnd.random() < 0.12 else []
+            return " ".join([first] + middle + last)
         reporter, person, second = name(), name(), name()
         v = {"r": reporter, "p": person, "p2": second, "a": str(rnd.randint(1, 95)), "k": str(rnd.randint(2, 40)),
              "c": rnd.choice([f"{rnd.randint(3000, 7999)}-{rnd.randint(1000, 9999)}", f"555-{rnd.randint(200, 999):04d}", f"{fold(person.split()[0])}{rnd.randint(1, 99)}@example.org"]),
-             "l": rnd.choice(PLACES[lang]).format(x=rnd.choice(PLACE_X[lang])), "q": rnd.choice(REL[lang]), "i": rnd.choice(ILL[lang]),
+             "l": rnd.choice(PLACES[lang]).format(x=invented() if rnd.random() < 0.4 else rnd.choice(PLACE_X[lang]), h=rnd.randint(1, 240), o=rnd.choice(ORD[lang])), "q": rnd.choice(REL[lang]), "i": rnd.choice(ILL[lang]),
              "n": rnd.choice(NEED[lang]), "g": rnd.choice(GIVE[lang])}
         template = rnd.choice(OTHER[lang] if intent == "other" else T[(intent, lang)])
+        if intent != "other" and "{r}" not in template and rnd.random() < 0.3:
+            template += rnd.choice(SIGN[lang])
         used = set(re.findall(r"{(\w+)}", template))
         text = template.format(**v)
         if rnd.random() < 0.6:
@@ -172,6 +191,9 @@ def check(bench: list[dict], rows: list[dict]):
     norm = lambda t: " ".join(re.findall(r"\w+", fold(t)))  # noqa: E731
     texts = {norm(r["text"]) for r in rows}
     dup = [t for t in [b["text"] for b in bench] + dev if norm(t) in texts]
+    seen_names = {fold(p["name"]) for r in rows for p in json.loads(r["completion"])["people"] if p["name"] and " " in p["name"]}
+    shared = [p["name"] for b in bench for p in b["gold"]["people"] if p["name"] and fold(p["name"]) in seen_names]
+    assert not shared, shared
     full = {fold(f"{a} {b}") for lang in FIRST for a, b in itertools.product(FIRST[lang], LAST[lang])}
     names = [p["name"] for b in bench for p in b["gold"]["people"] if p["name"] and fold(p["name"]) in full]
     assert not dup and not names, (dup, names)

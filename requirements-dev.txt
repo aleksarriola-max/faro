@@ -2,3 +2,4 @@
 pytest
 scikit-learn
 adaption>=0.21
+# For the art only: pip install bpy pillow

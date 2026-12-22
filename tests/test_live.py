@@ -295,3 +295,15 @@ def test_tampering_with_the_trail_shows(tmp_path):
     with s.db:
         s.db.execute("UPDATE audit SET actor='someone else' WHERE id=3")
     assert s.verify_audit() == 3
+
+
+def test_numbers_on_the_site_match_the_published_results():
+    import re
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    html = (root / "faro/static/home.html").read_text()
+    shown = lambda i: re.search(rf'id="{i}">([^<]+)<', html).group(1).replace(",", "").strip("%")  # noqa: E731
+    for i, f in ((0, "careless0"), (1, "careless1")):
+        r = json.loads((root / f"docs/simulation-misread0-{f}.json").read_text())
+        assert [int(shown(f"s{i}-{k}")) for k in ("told", "noyes", "wrong")] == [r["families told"], r["told without a yes"], r.get("told about the wrong person", 0)]
+    assert float(shown("acc")) / 100 == json.loads((root / "docs/benchmark-built-in-reader.json").read_text())["intent_accuracy"]

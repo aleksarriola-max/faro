@@ -4,7 +4,7 @@
 
 After a disaster, people write to FARO in their own words, in Spanish or English: "busco a mi hijo diego 14 años", "I'm safe at the school gym". No account, no app, no form. FARO reads the message, compares searched people with people who reported in, and orders medical cases first for coordinators. Email suits bad networks: a phone holds the message and sends it when a signal returns.
 
-![FARO demo](docs/screenshot.png)
+![The FARO coast](docs/coast.jpg)
 
 ## The idea that shapes everything
 
@@ -26,7 +26,7 @@ That one question confirms identity and consent together.
 | The family says "that's not them" | Reopens the search |
 | Forged sender, or many searches from one address | Held for review |
 
-The model reads. Plain, tested code decides. All outgoing text is a fixed template. Details: [how we decide](docs/how-we-decide.md) and [security and safety](docs/security.md).
+The model reads. Plain, tested code decides. All outgoing text is a fixed template. Details: [how we decide](docs/how-we-decide.md) [security and safety](docs/security.md), and the [guide for coordinators](docs/coordinator-guide.md).
 
 ## How it works
 
@@ -39,6 +39,8 @@ email -> Agentboxd -> signed webhook -> SQLite queue -> trained reader (Adaption
 - **Adaption** trains the reader that turns a messy email into intent, people, ages, place and contact. Values that are not in the message are discarded. If the model is down, a small built-in reader answers. A medical signal found by the rules cannot be lowered by the model.
 - **Maritime** runs the agent, which sleeps when idle. Every message is on disk before it is acknowledged, FARO tells Maritime when to wake it (often if work is pending, hourly if not), and a poll recovers mail sent meanwhile. We kill the process mid-work in the tests: 20 of 20 people get exactly one reply.
 - **SSOJet** guards the coordination panel: three roles, a recent sign-in to decide about a person, hidden contacts, and a hash-chained record of every decision.
+
+When someone reports gas, rising water or being trapped, the reply starts with a short safety note from Ready.gov, the CDC or the CPSC, with its link.
 
 FARO can hand its cases to other registries in PFIF, the open format of Google Person Finder.
 
@@ -59,10 +61,14 @@ When it happens, the family can answer "not them" and the search reopens. Most m
 | Reader | Intent accuracy | Health risks caught |
 | --- | --- | --- |
 | Rules only | 43.5% | 19 of 38 |
-| Built-in reader (rules and a 384 KB classifier) | 79.0% | 32 of 38 |
+| Built-in reader (rules, a classifier and a tagger, about 520 KB) | 81.5% | 31 of 38 |
 | Adaption model | pending | pending |
 
-The same team wrote the messages, the rules and the training phrases, so this is a yardstick and not a promise. On a harder set of 60 messages, used to choose between versions, the built-in reader gets 35 right. Every error is listed in [docs/](docs/). Names and places are its weak side (F1 0.43 and 0.31), which is what the trained model is for.
+The same team wrote the messages, the rules and the training phrases, so this is a yardstick and not a promise. On a harder set of 60 messages, used to choose between versions, the built-in reader gets 36 right. Every error is listed in [docs/](docs/).
+
+It finds names with F1 0.80, ages 0.81 and places 0.57, against 0.39, 0.48 and 0.31 for rules alone. It learned from invented names, so it reads context and not a list. Places are its weak side, which is what the trained model is for.
+
+**Does it keep its promises whatever people write?** The tests hold 60 random conversations of 120 steps each, with forged senders, half answers, erasures and attempts to command it. No place may leave without a yes, no forged address gets mail, no name enters the permanent record. We broke the code on purpose in three ways to check that these tests notice. They do.
 
 ## Run it
 
@@ -72,7 +78,7 @@ pip install -r requirements-dev.txt
 FARO_INSECURE_COOKIES=1 uvicorn faro.web:app --port 8080
 ```
 
-Open http://localhost:8080. The sandbox needs no keys: each visitor gets a private room with fictional people.
+Open http://localhost:8080 for the site and /demo for the sandbox. It needs no keys: each visitor gets a private room with fictional people.
 
 ```
 python -m pytest                      # tests
@@ -95,4 +101,4 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 
 ## Built with
 
-FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.
+FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The coast on the home page is modelled and animated in Blender from code: [art/coast.py](art/coast.py). Code, tests and datasets were written with AI assistance (Claude) during the hackathon.

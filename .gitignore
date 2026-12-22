@@ -6,3 +6,5 @@ __pycache__/
 model/
 data/adaption-run.json
 docs/plan.md
+art/*.blend*
+art/frames/

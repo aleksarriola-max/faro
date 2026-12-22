@@ -19,3 +19,7 @@ OPEN = {"es": ["", "", "", "hola ", "buenas, ", "disculpen, ", "oigan ", "atenci
         "en": ["", "", "", "hi ", "hello, ", "excuse me, ", "hey ", "attention: ", "not sure this works but ", "writing from a neighbor's phone. ", "Subject: urgent\n", "FW: "]}
 CLOSE = {"es": ["", "", "", " 🙏", " gracias de antemano", " me queda 2%", " no tengo saldo", " es la tercera vez que escribo", " que Dios los cuide", "\n\nEnviado desde mi celular"],
          "en": ["", "", "", " 🙏", " thanks in advance", " 2% battery", " can't make calls", " third time I write", " god keep you", "\n\nSent from my phone"]}
+
+# Ways people sign or name others, appended to any core. They teach where names sit, not what they are.
+SIGN = {"es": [". {r}", " - {r}", "\n{r}", ". Atte {r}", ". Soy {r}", ", me llamo {r}", ". Les escribe {r}", " (soy {r}, {q})"],
+        "en": [". {r}", " - {r}", "\n{r}", ". Regards, {r}", ". This is {r}", ", my name is {r}", ". {r} writing", " ({r} here)"]}

@@ -262,29 +262,58 @@ def parse_model_output(raw: str, text: str) -> Understanding:
     )
 
 
+def _with_context(u: Understanding, text: str) -> Understanding:
+    """Names and places from the tagger, which reads context; the rules fill in what it leaves empty."""
+    from .tagger import spans
+    found = spans(text)
+    if not found:
+        return u
+    def tidy(v):
+        v = re.sub(r"(?i)^(?:name'?s|don|doña|mr\.?|mrs\.?|ms\.?|sra?\.?)\s+(?=\w)", "", v)
+        return v.title() if v.islower() or v.isupper() else v
+    if found["R"]:
+        u.reporter = tidy(found["R"][0][0])
+    if found["L"]:
+        u.location = max((x[0] for x in found["L"]), key=len)
+    rows = [(tidy(v), a, b) for v, a, b in found["P"]]
+    if u.intent in ("safe", "help", "medical") and found["R"] and (not rows or (u.intent == "safe" and _PLURAL.search(fold(text)))):
+        rows = [(u.reporter, *found["R"][0][1:])] + rows
+    if rows:
+        ages = [(int(next(g for g in m.groups() if g)), m.start()) for m in _AGE.finditer(text)]
+        ages += [(int(m.group(1)), m.start(1)) for m in _BARE_AGE.finditer(text) if any(0 <= m.start() - b <= 1 for _, _, b in rows)]
+        people, taken = [], set()
+        for name, a, b in rows:
+            near = sorted((abs(pos - b), age) for age, pos in ages if pos not in taken and age <= 120)
+            age = near[0][1] if near and near[0][0] < 60 else None
+            if age is not None:
+                taken.add(next(pos for x, pos in ages if x == age))
+            if name not in [p["name"] for p in people]:
+                people.append({"name": name, "age": age})
+        u.people = people
+    elif u.intent not in ("safe", "help", "medical", "search"):
+        u.people = []
+    return u
+
+
+_PLURAL = re.compile(r"\b(?:estamos|salimos|llegamos|nosotros|somos|we|we're|us|both)\b")
+_BARE_AGE = re.compile(r"[\s,(]{1,3}(\d{1,3})\b(?![-\d:])")
 MEDICAL_DOUBT = 0.15
 
 
 def read_offline(text: str) -> Understanding:
-    """What FARO uses without the trained model: rules for the facts, the small built-in classifier for the intent."""
+    """What FARO uses without the trained model: a small classifier for the intent, a small tagger for names and places, rules for the rest."""
     from .local_reader import classify
     u, guess = by_rules(text), classify(text)
-    if not guess:
-        return u
-    intent, sure, risk = guess
-    u.unsure = sure < 0.5
-    if sure < 0.4 and u.intent != "other":
-        intent = u.intent
-    u.source = "built-in reader"
-    if risk >= MEDICAL_DOUBT and intent not in ("offer", "other"):
-        u.medical = True  # a false alarm costs a minute, a missed one may cost a life
-    if intent == u.intent:
-        return u
-    u.intent = intent
-    u.medical = u.medical and intent not in ("offer", "other") or intent == "medical" or (medical_signal(text) and intent not in ("offer", "other"))
-    if intent in ("safe", "help", "medical") and not u.people and u.reporter:
-        u.people = [{"name": u.reporter, "age": u.age_hint}]
-    return u
+    if guess:
+        intent, sure, risk = guess
+        if sure < 0.4 and u.intent != "other":
+            intent = u.intent
+        calm = intent in ("offer", "other")
+        u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= MEDICAL_DOUBT))  # a false alarm costs a minute
+        u.intent, u.unsure, u.source = intent, sure < 0.5, "built-in reader"
+        if intent in ("safe", "help", "medical") and not u.people and u.reporter:
+            u.people = [{"name": u.reporter, "age": u.age_hint}]
+    return _with_context(u, text)
 
 
 class Understander:

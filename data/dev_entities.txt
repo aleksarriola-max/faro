@@ -1,0 +1,61 @@
+# Entities for dev.txt, line by line: people (name:age;...)|location|reporter
+|Santa Tecla|
+Lorena Batz||Lorena Batz
+||
+Hugo|el salón parroquial|
+Trish||Trish
+Abbott|the armory|
+|the basement|
+Fiona Tully||Fiona Tully
+|mi casa|
+Chelo||Chelo
+||
+||
+|el segundo nivel|
+|la colonia|
+|118 Birch|
+|el parque|
+||
+|cantón El Zapote|
+||
+|la cancha|
+||
+||
+||
+||
+Beto||
+||
+||
+|Exit 14 rest stop|
+:2||
+||
+Heidy||
+Cruz Mendizábal||
+Wyatt Crane||
+||
+Leila Haddad:52||
+Tino||
+Eulalia Chub||
+Ivy;June Prescott||
+Melvin||
+||
+|la 7a calle|
+||
+||
+|corner of Vine|
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||
+||

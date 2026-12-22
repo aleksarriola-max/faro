@@ -6,3 +6,4 @@ scripts
 model
 *.db*
 .env
+art

@@ -4,7 +4,7 @@ const API = LIVE ? "/api/live" : "/api/demo";
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let lang = store.get("faro-lang") || (navigator.language.startsWith("es") ? "es" : "en");
-let state = null, box = "", step = 0, story = "reunion", seen = {}, known = new Set(), opened = {};
+let state = null, box = "", step = 0, story = "reunion", seen = {}, known = new Set(), opened = {}, kind = "all", query = "";
 
 const T = {
   en: {
@@ -14,6 +14,8 @@ const T = {
     stories: { reunion: ["A reunion", "A mother looks for her 14-year-old son."], wrong: ["The wrong person asks", "A man looks for a woman who does not want to be found."], list: ["A shelter list", "One email brings many names."], urgent: ["An emergency", "Two cases that must not wait."] },
     stats: { people_safe: "reported safe", searching: "searches open", reunited: "reunited", urgent: "urgent" },
     ask: "Have them asked first", sign: (n, k) => `${n} of ${k} coordinators signed.`, wants: "They asked FARO to tell their family.", proxy: "Asked through the shelter.",
+    find: "Find a case", all: "All", nothing: "No case matches. Clear the search or pick another group.",
+    guideH: "How to decide", guide: ["Start with the red cases. FARO puts any health risk first, even when it is not sure.", "A yellow band needs you. Read both names, ages and the reasons before you sign.", "If someone else reported the person, choose “Have them asked first”. It costs one email and protects them.", "Without a clear yes you can only share that the person wrote, never where they are.", "For a minor, two different coordinators sign.", "If a message mentions a death, call the family yourself. FARO will not say a word.", "If the reading is wrong, correct it. FARO looks for matches again at once."],
     doubt: "FARO is not sure about this one", show: "Show contact", none_c: "No phone given", more: (n) => `and ${n} more`,
     chain: (ok) => ok ? "The record is intact: no past line was changed." : "Warning: a past line of this record was changed.",
     turn: "Your turn: decide as the coordinator, in the yellow band.",
@@ -42,6 +44,8 @@ const T = {
     stories: { reunion: ["Un reencuentro", "Una madre busca a su hijo de 14 años."], wrong: ["Pregunta quien no debe", "Un hombre busca a una mujer que no quiere ser encontrada."], list: ["Lista de un refugio", "Un solo correo trae muchos nombres."], urgent: ["Una emergencia", "Dos casos que no pueden esperar."] },
     stats: { people_safe: "a salvo", searching: "búsquedas abiertas", reunited: "reunidos", urgent: "urgentes" },
     ask: "Que le pregunten primero", sign: (n, k) => `Firmaron ${n} de ${k} coordinadores.`, wants: "Pidió que avisaran a su familia.", proxy: "Preguntado a través del refugio.",
+    find: "Buscar un caso", all: "Todos", nothing: "Ningún caso coincide. Borra la búsqueda o elige otro grupo.",
+    guideH: "Cómo decidir", guide: ["Empieza por los casos rojos. FARO pone primero cualquier riesgo de salud, aunque tenga dudas.", "Una franja amarilla te necesita. Lee los nombres, las edades y las razones antes de firmar.", "Si otra persona reportó el caso, elige «Que le pregunten primero». Cuesta un correo y la protege.", "Sin un sí claro solo puedes contar que la persona escribió, nunca dónde está.", "Con un menor firman dos coordinadores distintos.", "Si un mensaje menciona una muerte, llama tú a la familia. FARO no dirá nada.", "Si la lectura está mal, corrígela. FARO vuelve a buscar coincidencias al instante."],
     doubt: "FARO no está seguro de este caso", show: "Ver contacto", none_c: "No dio teléfono", more: (n) => `y ${n} más`,
     chain: (ok) => ok ? "El registro está intacto: nadie cambió una línea pasada." : "Atención: se cambió una línea pasada de este registro.",
     turn: "Te toca: decide como coordinador, en la franja amarilla.",
@@ -178,7 +182,11 @@ function drawLinks() {
 function drawCases() {
   const t = T[lang];
   if (!state.cases.length) { $("cases").replaceChildren(el("p", "", t.none)); return; }
-  $("cases").replaceChildren(...state.cases.map((c) => {
+  const plain = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), want = plain(query);
+  const shown = state.cases.filter((c) => (kind === "all" || c.facts.intent === kind || (kind === "medical" && c.facts.medical)) && (!want || plain(c.text + " " + c.facts.people.map((p) => p.name).join(" ")).includes(want)));
+  $("kinds").replaceChildren(...["all", "medical", "help", "search", "safe", "offer", "other"].map((k) => { const b = btn(k === "all" ? t.all : t.kinds[k], "", () => { kind = k; drawCases(); }); b.setAttribute("aria-pressed", String(k === kind)); return b; }));
+  if (!shown.length) { $("cases").replaceChildren(el("p", "", t.nothing)); return; }
+  $("cases").replaceChildren(...shown.map((c) => {
     const f = c.facts, d = el("article", "case p" + c.priority), k = el("div", "kind", c.status === "reunited" ? t.closed : t.kinds[f.intent]);
     if (f.medical && f.intent !== "medical") k.append(" (" + t.risk + ")");
     k.append(el("span", "age", ago(c.created)));
@@ -207,6 +215,8 @@ function draw() {
   for (const [id, k] of [["tagline", "tagline"], ["post-h", "h1"], ["post-p", "p"], ["who-l", "who"], ["text-l", "text"], ["send", "send"], ["reset", "reset"], ["log-h", "log"], ["lang", "other"]]) $(id).textContent = t[k];
   $("desk-h").textContent = LIVE ? t.live : t.desk;
   $("stats").replaceChildren(...Object.entries(t.stats).map(([k, v]) => { const d = el("div", k === "urgent" && state.stats[k] ? "urgent" : ""); d.append(el("dt", "", v), el("dd", "", state.stats[k])); return d; }));
+  $("q-l").textContent = t.find; $("guide-h").textContent = t.guideH;
+  $("guide-l").replaceChildren(...t.guide.map((x) => el("li", "", x)));
   $("chain").textContent = t.chain(state.audit_ok);
   $("health").textContent = [t.reading(state.model), q.unsent ? t.waiting(q.unsent) : "", q.failed ? t.failed(q.failed) : ""].filter(Boolean).join(". ");
   $("foot").textContent = t.foot + (state.address ? t.try(state.address) : "");
@@ -216,6 +226,7 @@ function draw() {
   $("audit").replaceChildren(...state.audit.map((a) => el("li", "", `${new Date(a.at * 1000).toLocaleTimeString(lang)} ${a.actor}: ${a.action}${a.case_id ? ` (${a.case_id})` : ""}${a.detail ? `, ${a.detail}` : ""}`)));
 }
 
+$("q").oninput = (e) => { query = e.target.value.trim(); drawCases(); };
 $("lang").onclick = () => { lang = lang === "en" ? "es" : "en"; store.set("faro-lang", lang); draw(); };
 $("reset").onclick = async () => { step = 0; box = ""; seen = {}; known = new Set(); opened = {}; await call("/reset", {}); };
 $("write").onsubmit = async (e) => {

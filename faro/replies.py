@@ -28,9 +28,11 @@ def person(p: dict, lang: str) -> str:
     return f"{name}, {p['age']} " + ("años" if lang == "es" else "years old")
 
 
-def receipt(u: dict, missing: list[str]) -> str:
+def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None) -> str:
     lang, es = u["language"], u["language"] == "es"
     if u["intent"] == "other":
+        if answer:
+            return _wrap(lang, answer)
         return _wrap(lang, (
             "Recibí tu mensaje, pero no entendí qué necesitas. Escríbeme con tus palabras, por ejemplo:\n"
             "«Estoy bien, soy Ana López, estoy en el refugio de la escuela»\n«Busco a mi hermano Luis López, 30 años»"
@@ -72,7 +74,7 @@ def receipt(u: dict, missing: list[str]) -> str:
         joined = (" y " if es else " and ").join(items) if len(items) < 3 else ", ".join(items)
         ask = (f"Para no confundir personas me falta: {joined}. Si puedes, respóndeme con eso." if es
                else f"To avoid mixing people up I still need: {joined}. Reply with that if you can.")
-    return _wrap(lang, "\n".join(lines), then, ask)
+    return _wrap(lang, note or "", "\n".join(lines), then, ask)
 
 
 def narrow(lang: str, sought: dict) -> str:
