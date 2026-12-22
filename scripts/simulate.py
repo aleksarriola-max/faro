@@ -83,6 +83,35 @@ def written(rnd, p, noise):
     return {"name": " ".join(words), "age": age if age is None or age > 0 else 1, "pid": p["id"]}
 
 
+def list_search(agent, truth, by_id):
+    """The same town without FARO: a public list anyone can search by first name and surname, ignoring accents. Ages that
+    clearly differ are ruled out. It gets the same details FARO got, including the ones FARO had to ask for."""
+    def key(name):
+        w = fold(name).split()
+        return (w[0], w[-1] if len(w) < 3 else w[-2]) if len(w) > 1 else None
+
+    board = {}
+    for c in agent.s.rows("SELECT * FROM cases"):
+        if c["id"] not in truth:
+            for q in c["facts"]["people"]:
+                board.setdefault(key(q["name"]), []).append(q)
+    out = Counter()
+    for k, v in truth.items():
+        c = agent.case(k)
+        if not c:
+            continue
+        q = c["facts"]["people"][0]
+        hits = [b for b in board.get(key(q["name"]), []) if key(q["name"]) and not (b["age"] and q["age"] and abs(b["age"] - q["age"]) > 2)]
+        right = any(b["pid"] == v["pid"] for b in hits)
+        if v["kind"] == "impostor":
+            out["list search: impostors"] += 1
+            out["list search: impostors who see the person"] += right
+        elif by_id[v["pid"]]["how"] != "silent":
+            out["list search: families who see the right person"] += right
+            out["list search: families who see a stranger"] += any(b["pid"] != v["pid"] for b in hits)
+    return out
+
+
 def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
     rnd = random.Random(seed)
     town = []
@@ -240,6 +269,7 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
     out["most questions to one person"] = max(direct.values(), default=0)
     out["messages"] = n
     out["seconds"] = round(seconds, 1)
+    out.update(list_search(agent, truth, by_id))
     out["audit trail intact"] = agent.s.verify_audit() is None
     return out
 

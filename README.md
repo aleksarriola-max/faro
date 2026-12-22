@@ -58,6 +58,14 @@ FARO can hand its cases to other registries in PFIF, the open format of Google P
 | 1% say yes to a stranger by mistake | 2,251 | 0 | 38 (1.7%) | 64% |
 | Same, and 15% of names or ages are read wrong | 1,937 | 0 | 45 (2.3%) | 55% |
 
+**What does that buy over a public list?** The same simulated town, searched by first name and surname in a shared list, the way people do it today. The list gets every detail FARO got.
+
+| 9,000 simulated people | Public list | FARO |
+| --- | --- | --- |
+| Families who reach the right person, of 3,167 | 1,657 (52%) | **2,016 (64%)** |
+| Families pointed to a stranger | 894 | **38** |
+| Impostors who learn where someone is, of 301 | 120 | **1** |
+
 When it happens, the family can answer "not them" and the search reopens. Most missed reunions come from a detail nobody gave or a question nobody answered. These are simulated decisions, not field results.
 
 **Does it understand people?** 200 synthetic messages in Spanish and English, written one by one and kept out of training:
