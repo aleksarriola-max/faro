@@ -27,7 +27,7 @@ CREATE INDEX IF NOT EXISTS matches_sought ON matches(sought, state);
 
 
 def link(prev: str, at, actor, action, case_id, detail) -> str:
-    return hashlib.sha256((prev + json.dumps([at, actor, action, case_id, detail], ensure_ascii=False)).encode()).hexdigest()
+    return hashlib.sha256((prev + json.dumps([float(at), actor, action, case_id, detail], ensure_ascii=False)).encode()).hexdigest()
 
 
 class Store:

@@ -14,8 +14,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 from faro.understand import SYSTEM_PROMPT, fold  # noqa: E402
+from phrases import CLOSE, CORES, OPEN  # noqa: E402
+from phrases import OTHER as OTHER_MORE  # noqa: E402
 
-N_TRAIN = 2400
+N_TRAIN = 6000
 rnd = random.Random(2026)
 
 
@@ -87,6 +89,12 @@ SMS = {"es": [("que", "q"), ("por favor", "xfa"), ("estoy", "toy"), ("bien", "bn
        "en": [("you", "u"), ("please", "pls"), ("people", "ppl"), ("are", "r"), ("I'm", "im"), ("can't", "cant"), ("because", "bc")]}
 
 
+for key, cores in CORES.items():
+    T[key] += cores.split("|")
+for lang, more in OTHER_MORE.items():
+    OTHER[lang] += more.split("|")
+
+
 def noisy(text: str, lang: str, keep: list[str]) -> str:
     """Damage the message the way a phone at 4% does, without damaging the labelled values beyond case and accents."""
     if rnd.random() < 0.35:
@@ -111,7 +119,7 @@ def noisy(text: str, lang: str, keep: list[str]) -> str:
 
 def train() -> list[dict]:
     rows, seen = [], set()
-    intents = ["search"] * 26 + ["medical"] * 22 + ["safe"] * 20 + ["help"] * 16 + ["offer"] * 9 + ["other"] * 7
+    intents = ["search"] * 26 + ["medical"] * 22 + ["safe"] * 20 + ["help"] * 16 + ["offer"] * 12 + ["other"] * 9
     while len(rows) < N_TRAIN:
         intent, lang = rnd.choice(intents), rnd.choice(["es", "es", "es", "en", "en"])
 
@@ -125,6 +133,8 @@ def train() -> list[dict]:
         template = rnd.choice(OTHER[lang] if intent == "other" else T[(intent, lang)])
         used = set(re.findall(r"{(\w+)}", template))
         text = template.format(**v)
+        if rnd.random() < 0.6:
+            text = rnd.choice(OPEN[lang]) + text + rnd.choice(CLOSE[lang])
         medical = intent == "medical"
         if intent == "search" and rnd.random() < 0.15:
             text += (" tiene una enfermedad y " if lang == "es" else " they are sick and ") + v["i"]
@@ -150,7 +160,7 @@ def train() -> list[dict]:
         gold = {"intent": intent, "medical": medical, "language": lang, "reporter": seen_as(reporter) if "r" in used else None, "people": people,
                 "location": seen_as(v["l"]) if "l" in used else None, "contact": seen_as(v["c"]) if "c" in used else None}
         key = fold(text)
-        if key in seen and not (intent == "other" and rnd.random() < 0.02):
+        if key in seen:
             continue
         seen.add(key)
         rows.append({"prompt": f"{SYSTEM_PROMPT}\n\nEmail:\n{text}", "completion": json.dumps(gold, ensure_ascii=False), "text": text})
@@ -158,9 +168,10 @@ def train() -> list[dict]:
 
 
 def check(bench: list[dict], rows: list[dict]):
+    dev = [x.split("|", 1)[1] for x in (HERE / "dev.txt").read_text().splitlines() if x and x[0] != "#"]
     norm = lambda t: " ".join(re.findall(r"\w+", fold(t)))  # noqa: E731
     texts = {norm(r["text"]) for r in rows}
-    dup = [b["text"] for b in bench if norm(b["text"]) in texts]
+    dup = [t for t in [b["text"] for b in bench] + dev if norm(t) in texts]
     full = {fold(f"{a} {b}") for lang in FIRST for a, b in itertools.product(FIRST[lang], LAST[lang])}
     names = [p["name"] for b in bench for p in b["gold"]["people"] if p["name"] and fold(p["name"]) in full]
     assert not dup and not names, (dup, names)

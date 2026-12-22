@@ -5,5 +5,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY faro faro
 ENV FARO_DB=/data/faro.db
 RUN mkdir -p /data
+ENV PORT=8080
 EXPOSE 8080
-CMD ["uvicorn", "faro.web:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# Maritime sets PORT itself. One process on purpose: the queue has a single worker.
+CMD ["sh", "-c", "exec uvicorn faro.web:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips '*'"]

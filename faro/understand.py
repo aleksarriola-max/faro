@@ -38,9 +38,11 @@ class Understanding:
     location: str | None = None
     contact: str | None = None
     source: str = "rules"
+    unsure: bool = False
+    age_hint: int | None = field(default=None, repr=False)
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        return {k: v for k, v in asdict(self).items() if k != "age_hint"}
 
 
 def fold(text: str) -> str:
@@ -212,7 +214,7 @@ def by_rules(text: str) -> Understanding:
     return Understanding(
         intent=intent, medical=medical and intent not in ("offer", "other"), language=detect_language(text),
         reporter=reporter, people=people, location=loc.group(1).strip() if loc else None,
-        contact=contact.group(0).strip() if contact else None,
+        contact=contact.group(0).strip() if contact else None, age_hint=age,
     )
 
 
@@ -260,6 +262,31 @@ def parse_model_output(raw: str, text: str) -> Understanding:
     )
 
 
+MEDICAL_DOUBT = 0.15
+
+
+def read_offline(text: str) -> Understanding:
+    """What FARO uses without the trained model: rules for the facts, the small built-in classifier for the intent."""
+    from .local_reader import classify
+    u, guess = by_rules(text), classify(text)
+    if not guess:
+        return u
+    intent, sure, risk = guess
+    u.unsure = sure < 0.5
+    if sure < 0.4 and u.intent != "other":
+        intent = u.intent
+    u.source = "built-in reader"
+    if risk >= MEDICAL_DOUBT and intent not in ("offer", "other"):
+        u.medical = True  # a false alarm costs a minute, a missed one may cost a life
+    if intent == u.intent:
+        return u
+    u.intent = intent
+    u.medical = u.medical and intent not in ("offer", "other") or intent == "medical" or (medical_signal(text) and intent not in ("offer", "other"))
+    if intent in ("safe", "help", "medical") and not u.people and u.reporter:
+        u.people = [{"name": u.reporter, "age": u.age_hint}]
+    return u
+
+
 class Understander:
     """Calls any OpenAI-compatible endpoint serving the trained weights. Without one, uses rules."""
 
@@ -268,7 +295,7 @@ class Understander:
 
     @property
     def name(self) -> str:
-        return self.model if self.base_url and self.model else "rules"
+        return self.model if self.base_url and self.model else "built-in reader"
 
     def ask_model(self, text: str) -> Understanding:
         r = httpx.post(
@@ -286,14 +313,14 @@ class Understander:
         if listed:
             return listed
         text = text.strip()[:4000]
-        if self.name == "rules":
-            return by_rules(text)
+        if not (self.base_url and self.model):
+            return read_offline(text)
         try:
             u = self.ask_model(text)
         except Exception as e:  # the case must survive any model failure
             log.warning("model failed, using rules: %s", type(e).__name__)
-            u = by_rules(text)
-            u.source = "rules (model unavailable)"
+            u = read_offline(text)
+            u.source += " (trained model unavailable)"
             return u
         if u.intent not in ("offer", "other") and not u.medical and medical_signal(text):
             u.medical, u.source = True, "model + medical safety net"

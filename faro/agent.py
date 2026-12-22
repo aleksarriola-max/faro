@@ -402,6 +402,7 @@ class Agent:
         f, lang = found["facts"], sought["facts"]["language"]
         when = datetime.fromtimestamp(found["created"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         self._state(m, "connected", why, actor)
+        self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(confirmed), m["id"])
         self._say(sought, f"match:{m['id']}:reunited", replies.reunited(
             lang, m["found_person"].get("name") or m["sought_person"]["name"], f["intent"], when,
             f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed, not found["self_report"]))
@@ -469,6 +470,7 @@ class Agent:
                 return False
             f = c["facts"]
             before = f["intent"]
+            f["unsure"] = False
             if intent:
                 f["intent"] = intent
                 f["medical"] = f["medical"] or intent == "medical"
@@ -493,10 +495,10 @@ class Agent:
     def snapshot(self, places: bool = True) -> dict:
         now = self.clock()
         cases = self.s.rows("SELECT id,text,facts,status,review,created,self_report FROM cases WHERE status<>'erased'")
-        rank = {"medical": 0, "help": 2, "search": 3, "other": 4, "offer": 5, "safe": 6}
+        rank = {"medical": 0, "help": 3, "search": 4, "other": 5, "offer": 6, "safe": 7}
         for c in cases:
             f = c["facts"]
-            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] else rank[f["intent"]]
+            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
             c["has_contact"], f["contact"] = bool(f.get("contact")), None
             c["text"] = hide(c["text"])
             c["count"] = len(f["people"])

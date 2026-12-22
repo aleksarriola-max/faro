@@ -235,6 +235,50 @@ def test_medical_first(w):
     assert w.a.snapshot()["cases"][0]["facts"]["intent"] == "medical"
 
 
+def test_a_death_is_never_passed_on(w):
+    w.write("lucia", SEEK)
+    w.write("vecino", "Encontramos a Andrés Molina, 32 años, sin vida en el estadio")
+    assert w.match() is None and len(w.to("lucia")) == 1
+    assert "Andrés" not in w.to("vecino")[0]
+    assert "death" in w.a.snapshot()["cases"][0]["review"]
+
+
+@pytest.mark.parametrize("text,dead", [
+    ("my phone is dead but I am ok", False), ("se me murió el celular, estoy bien", False), ("estoy muerto de miedo", False),
+    ("the elevator is dead", False), ("he died this morning", True), ("mi abuelo falleció ayer", True)])
+def test_death_wording(text, dead):
+    from faro.understand import death_signal
+    assert death_signal(text) == dead
+
+
+def test_refused_seeker_cannot_ask_again_from_the_same_address(w):
+    w.write("ex", "Busco a mi esposa Andrea Solís, 29 años. Soy Marcos Peña")
+    w.write("andrea", "Soy Andrea Solís, 29 años, estoy a salvo en el albergue Santa Ana")
+    w.write("andrea", "no")
+    asked = len(w.to("andrea"))
+    w.write("ex", "Busco a Andrea Solís, 29 años. Soy Marcos Peña", thread="another")
+    assert len(w.to("andrea")) == asked and "Santa Ana" not in " ".join(w.to("ex"))
+
+
+def test_seeker_closes_the_search(w):
+    w.write("lucia", SEEK)
+    w.write("lucia", "Ya lo encontré, gracias a todos por la ayuda")
+    w.write("andres", FOUND)
+    assert w.match() is None and "Cerré" in w.to("lucia")[-1]
+
+
+@pytest.mark.parametrize("text,n", [
+    ("Refugio Norte\n1. Escobar, Ramón, 71\n2. Fuentes, Delia, 40\n3. Pinto, Hugo, 12", 3),
+    ("nombre;apellido;edad\nAna;Paz;30\nLuis;Vega;41\nEva;Rey;8\nSol;Mar;", 4),
+    ("People here:\n- John Carter (45)\n- Mary Shaw 38\n- Tim Reed", 3),
+    ("hola\nestoy bien\nno se preocupen", 0),
+    ("Busco a mi hermano\nse llama Luis\nLuis Paz", 0)])
+def test_lists(text, n):
+    from faro.roster import read_list
+    u = read_list(text)
+    assert (len(u.people) if u else 0) == n
+
+
 # --- http
 
 def test_webhook_signature_and_sandbox(monkeypatch, tmp_path):

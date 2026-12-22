@@ -18,6 +18,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import demo
 from .agent import Agent
+from .export import pfif
 from .mail import EVENTS, AgentboxdMail, LocalMail, normalize
 from .store import Store
 from .understand import Understander
@@ -29,7 +30,11 @@ env = os.environ.get
 
 understander = Understander(env("FARO_MODEL_URL", ""), env("FARO_MODEL_NAME", ""), env("FARO_MODEL_KEY", ""))
 OIDC = all(env(k) for k in ("SSOJET_ISSUER", "SSOJET_CLIENT_ID", "SSOJET_CLIENT_SECRET", "SESSION_SECRET"))
-COORDINATORS = {e.strip().lower() for e in env("FARO_COORDINATORS", "").split(",") if e.strip()}
+ROLES = ("viewer", "coordinator", "admin")  # each one can do everything the previous one can
+PEOPLE = {e.strip().lower(): role for role in ROLES for e in env(f"FARO_{role.upper()}S", "").split(",") if e.strip()}
+FRESH = int(env("FARO_FRESH_MINUTES", "30")) * 60  # decisions about people need a recent sign-in
+REQUIRE_MFA = env("FARO_REQUIRE_MFA") == "1"
+RETENTION = int(env("FARO_RETENTION_DAYS", "30"))
 LIVE_ADDRESS = env("FARO_ADDRESS", "")
 
 live: Agent | None = None
@@ -43,7 +48,8 @@ def start_live() -> Agent | None:
         return None
     path = env("FARO_DB", "data/faro.db")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    return Agent(Store(path), understander, AgentboxdMail(env("AGENTBOXD_INBOX_ID"), env("AGENTBOXD_WEBHOOK_SECRET")))
+    return Agent(Store(path), understander, AgentboxdMail(env("AGENTBOXD_INBOX_ID"), env("AGENTBOXD_WEBHOOK_SECRET")),
+                 retention_days=RETENTION, minor_approvals=2)
 
 
 def worker():
@@ -115,15 +121,40 @@ async def agentboxd_hook(request: Request):
 
 @app.get("/health")
 def health():
-    q = live.snapshot()["queue"] if live else None
-    return {"ok": True, "mail": bool(live), "model": understander.name, "queue": q}
+    out = {"ok": True, "mail": bool(live), "model": understander.name}
+    if live:  # anyone can note this value today and check tomorrow that the past was not rewritten
+        out["audit_head"] = live.s.head()
+    return out
 
 
-@app.api_route("/tick", methods=["GET", "POST"])
-def tick():
-    """Target for the Maritime schedule: waking the machine is enough, the worker does the rest."""
+# Maritime contract for custom containers: /chat for messages, /schedules for the times to wake the machine.
+
+class Chat(BaseModel):
+    message: str = ""
+    source: str = ""
+
+
+@app.post("/chat")
+def chat(body: Chat):
+    """Scheduled wakes and operators land here. It answers with totals only, never with people."""
+    if not live:
+        return {"response": "FARO is running. Mail is not connected yet; the public demo works."}
     wake.set()
-    return {"ok": True}
+    s = live.snapshot()
+    q, t = s["queue"], s["stats"]
+    return {"response": f"FARO is awake. {t['urgent']} urgent, {t['searching']} searching, {t['reunited']} reunited. "
+                        f"{q['waiting']} messages to read, {q['unsent']} replies to send, {q['failed']} failed."}
+
+
+@app.get("/schedules")
+def schedules():
+    """Timers stop while the machine sleeps, so unanswered work asks for a wake-up: often if there is any, hourly if not."""
+    busy = False
+    if live:
+        n = live.s.row("SELECT (SELECT count(*) FROM inbox WHERE status='new')+(SELECT count(*) FROM outbox WHERE status='new')"
+                       "+(SELECT count(*) FROM matches WHERE state IN ('queued','asked')) n")["n"]
+        busy = n > 0
+    return [{"id": "faro-work", "cron": "*/5 * * * *" if busy else "0 * * * *", "tz": "UTC", "prompt": "Check mail and retries", "enabled": True}]
 
 
 # ---------------------------------------------------------------------------- shared shapes
@@ -189,10 +220,18 @@ def demo_correct(cid: int, body: Correction, request: Request):
     return act(r.agent, r.agent.correct(cid, "coordinator", **body.model_dump()), r.state)
 
 
+@app.post("/api/demo/cases/{cid}/contact")
+def demo_contact(cid: int, request: Request):
+    found = room(request).agent.reveal(cid, "coordinator")
+    if not found:
+        raise HTTPException(404, "That case no longer exists.")
+    return found
+
+
 @app.post("/api/demo/matches/{mid}")
 def demo_decide(mid: int, body: Decision, request: Request):
     r = room(request)
-    return act(r.agent, r.agent.decide(mid, body.action, "coordinator"), r.state)
+    return act(r.agent, r.agent.decide(mid, body.action, "coordinator"), lambda: (r.play(), r.state())[1])
 
 
 def act(agent: Agent, ok: bool, state):
@@ -216,11 +255,17 @@ if OIDC:
                    client_kwargs={"scope": "openid profile email", "code_challenge_method": "S256"})
 
 
-def coordinator(request: Request) -> str:
-    """Closed by default: no SSO configured, or not on the list, means no access."""
+def member(request: Request, need: str = "viewer", fresh: bool = False) -> str:
+    """Closed by default: no SSO configured, or not on a list, means no access. The role is read on every request,
+    so taking someone off the list locks them out at once."""
     who = request.session.get("user")
-    if not OIDC or not who or who not in COORDINATORS:
+    role = PEOPLE.get(who or "")
+    if not OIDC or not role:
         raise HTTPException(401, "Sign in to open the coordination panel.")
+    if ROLES.index(role) < ROLES.index(need):
+        raise HTTPException(403, f"Your role is {role}. This needs {need}.")
+    if fresh and time.time() - request.session.get("at", 0) > FRESH:
+        raise HTTPException(401, "Confirm it is you: sign in again to decide about a person.")
     if request.method != "GET" and request.headers.get("x-faro") != "1":
         raise HTTPException(403, "Missing request header.")
     if not live:
@@ -229,10 +274,11 @@ def coordinator(request: Request) -> str:
 
 
 @app.get("/login")
-async def login(request: Request):
+async def login(request: Request, again: int = 0):
     if not oauth:
         return JSONResponse({"detail": "Coordinator sign-in is not configured on this server."}, 503)
-    return await oauth.ssojet.authorize_redirect(request, env("SSOJET_REDIRECT_URI") or str(request.url_for("callback")))
+    return await oauth.ssojet.authorize_redirect(request, env("SSOJET_REDIRECT_URI") or str(request.url_for("callback")),
+                                                **({"prompt": "login", "max_age": 0} if again else {}))
 
 
 @app.get("/callback", name="callback")
@@ -246,14 +292,16 @@ async def callback(request: Request):
         raise HTTPException(401, "Sign-in did not finish. Open /login to try again.")
     info = token.get("userinfo") or {}
     email = (info.get("email") or "").lower()
-    allowed = email in COORDINATORS and info.get("email_verified") is not False
+    methods = {str(x).lower() for x in info.get("amr") or []}
+    mfa = bool(methods & {"mfa", "otp", "totp", "hwk", "swk", "webauthn", "passkey", "sms"}) or info.get("mfa_verified") is True
+    allowed = email in PEOPLE and info.get("email_verified") is not False and (mfa or not REQUIRE_MFA)
     if live:
         with live.s.lock, live.s.db:
-            live._audit("signed in" if allowed else "sign-in refused", None, "", email or "unknown")
+            live._audit("signed in" if allowed else "sign-in refused", None, "with a second factor" if mfa else "second factor not reported", email or "unknown")
     if not allowed:
-        raise HTTPException(403, "This account is not on the coordinator list.")
+        raise HTTPException(403, "This account cannot open the panel. Ask an administrator to add it, and use a second factor.")
     request.session.clear()
-    request.session["user"] = email
+    request.session["user"], request.session["at"] = email, int(time.time())
     return RedirectResponse("/coordination")
 
 
@@ -263,22 +311,50 @@ def logout(request: Request):
     return {"ok": True}
 
 
+def live_view(who: str) -> dict:
+    role = PEOPLE[who]
+    return {**live.snapshot(places=role != "viewer"), "user": who, "role": role, "address": LIVE_ADDRESS}
+
+
 @app.get("/api/live/state")
 def live_state(request: Request):
-    who = coordinator(request)
-    return {**live.snapshot(), "user": who, "address": LIVE_ADDRESS}
+    return live_view(member(request))
 
 
 @app.post("/api/live/cases/{cid}")
 def live_correct(cid: int, body: Correction, request: Request):
-    who = coordinator(request)
-    return act(live, live.correct(cid, who, **body.model_dump()), live.snapshot)
+    who = member(request, "coordinator")
+    return act(live, live.correct(cid, who, **body.model_dump()), lambda: live_view(who))
+
+
+@app.post("/api/live/cases/{cid}/contact")
+def live_contact(cid: int, request: Request):
+    found = live.reveal(cid, member(request, "coordinator", fresh=True))
+    if not found:
+        raise HTTPException(404, "That case no longer exists.")
+    return found
 
 
 @app.post("/api/live/matches/{mid}")
 def live_decide(mid: int, body: Decision, request: Request):
-    who = coordinator(request)
-    return act(live, live.decide(mid, body.action, who), live.snapshot)
+    who = member(request, "coordinator", fresh=True)
+    return act(live, live.decide(mid, body.action, who), lambda: live_view(who))
+
+
+@app.get("/api/live/export.pfif")
+def live_export(request: Request):
+    who = member(request, "admin", fresh=True)
+    with live.s.lock, live.s.db:
+        live._audit("exported PFIF", None, "", who)
+    return Response(pfif(live, env("FARO_DOMAIN", request.url.hostname or "faro"), RETENTION), media_type="application/xml",
+                    headers={"Content-Disposition": "attachment; filename=faro.pfif.xml"})
+
+
+@app.get("/api/live/audit")
+def live_audit(request: Request):
+    member(request, "admin")
+    broken = live.s.verify_audit()
+    return {"intact": broken is None, "first_broken_line": broken, "head": live.s.head(), "lines": live.s.rows("SELECT * FROM audit ORDER BY id")}
 
 
 # ---------------------------------------------------------------------------- pages
@@ -290,7 +366,7 @@ def index():
 
 @app.get("/coordination")
 def coordination(request: Request):
-    if OIDC and request.session.get("user") not in COORDINATORS:
+    if OIDC and request.session.get("user") not in PEOPLE:
         return RedirectResponse("/login")
     return FileResponse(STATIC / "index.html")
 

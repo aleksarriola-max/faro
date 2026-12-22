@@ -11,6 +11,8 @@ _SEP = re.compile(r"\s*[,;|\t]\s*|\s+[-–]\s+|\s{3,}")
 _WORDS = re.compile(r"[^\W\d_][^\W\d_'.-]*(?: [^\W\d_][^\W\d_'.-]*){0,5}")
 _AGE = re.compile(r"^\(?(\d{1,3})\)?\s*(?:años|anos|a|years?|yrs?|yo|y/o)?\.?$", re.I)
 _TAIL_AGE = re.compile(r"^(.*?)[\s(]+(\d{1,3})\)?\s*(?:años|anos|a\.?|years?(?: old)?|yrs?|yo|y/o)?\)?$", re.I)
+_HEADINGS = set("refugio albergue shelter escuela school hospital iglesia church lista list listado personas people nombres names total fecha date "
+                "zona colonia centro center gimnasio gym estadio stadium hoy today atentamente gracias thanks saludos regards enviado sent".split())
 _COLS = {"name": {"nombre", "nombres", "name", "full name", "nombre completo", "first name", "persona"},
          "last": {"apellido", "apellidos", "last name", "surname"}, "age": {"edad", "age"}}
 
@@ -19,7 +21,7 @@ def _is_name(s: str) -> bool:
     if not _WORDS.fullmatch(s) or len(s) < 3:
         return False
     words = [fold(w).strip(".") for w in s.split()]
-    return not any(w in _STOP and w not in ("de", "del", "la") for w in words)
+    return words[0] not in _HEADINGS and not any(w in _STOP and w not in ("de", "del", "la") for w in words)
 
 
 def _entry(line: str, columns: dict | None) -> dict | None:

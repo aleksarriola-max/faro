@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from faro.understand import INTENTS, Understander, Understanding, by_rules, fold  # noqa: E402
+from faro.understand import INTENTS, Understander, Understanding, by_rules, fold, read_offline  # noqa: E402
 
 
 def words(v):
@@ -69,10 +69,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model")
     ap.add_argument("--full")
+    ap.add_argument("--builtin", action="store_true", help="rules plus the small built-in classifier")
     a = ap.parse_args()
     rows = [json.loads(x) for x in (ROOT / "data/benchmark.jsonl").read_text().splitlines()]
-    name = a.model or a.full or "rules"
-    reader = by_rules
+    name = a.model or a.full or ("built-in reader" if a.builtin else "rules")
+    reader = read_offline if a.builtin else by_rules
     if a.model or a.full:
         u = Understander(os.environ["FARO_MODEL_URL"], name, os.getenv("FARO_MODEL_KEY", ""))
         reader = u.ask_model if a.model else u
