@@ -38,7 +38,11 @@ def receipt(u: dict, missing: list[str]) -> str:
             "I got your message but could not tell what you need. Write in your own words, for example:\n"
             "\"I'm safe, this is Ana Lopez, I'm at the school shelter\"\n\"Looking for my brother Luis Lopez, 30\""))
     lines = [("Esto entendí:" if es else "Here is what I understood:"), "- " + _INTENT[lang][u["intent"]]]
-    if u["people"]:
+    if u["source"].startswith("list"):
+        n = len(u["people"])
+        lines[1] = f"- Lista con {n} personas, por ejemplo {u['people'][0]['name']}" if es else f"- A list of {n} people, for example {u['people'][0]['name']}"
+        missing = []
+    elif u["people"]:
         lines.append(("- Persona: " if es else "- Person: ") + "; ".join(person(p, lang) for p in u["people"]))
     if u.get("location"):
         lines.append(("- Lugar: " if es else "- Place: ") + u["location"])
@@ -57,6 +61,9 @@ def receipt(u: dict, missing: list[str]) -> str:
         "offer": ("Gracias. El equipo de coordinación ya puede ver tu ofrecimiento.",
                   "Thank you. The coordination team can now see your offer."),
     }[u["intent"]][0 if es else 1]
+    if u["source"].startswith("list") and u["intent"] == "safe":
+        then = ("Si alguien busca a una de estas personas, el equipo de coordinación te escribirá para que le preguntes a ella primero."
+                if es else "If someone is looking for one of these people, the coordination team will write so you can ask that person first.")
     ask = ""
     if missing:
         words = {"surname": ("apellido", "last name"), "age": ("edad", "age"), "name": ("nombre completo", "full name"),
@@ -80,9 +87,29 @@ def question(lang: str, seeker: str | None, sought: dict, shares: list[str]) -> 
                  f"If YES, I will tell them: {give}.\nIf NO, I will tell them nothing, not even that you wrote.")
 
 
-def reunited(lang: str, who: str, intent: str, when: str, location: str | None, contact: str | None, confirmed: bool) -> str:
+def ask_reporter(lang: str, code: int, seeker: str | None, sought: dict, shares: list[str]) -> str:
+    who, give = person(sought, lang), ", ".join(shares)
+    if lang == "es":
+        return _wrap(lang, f"{seeker or 'Una persona que no dio su nombre'} busca a {who}, que aparece en tu mensaje.",
+                     f"Por favor, pregúntale en persona si quiere que le avise. Responde SÍ {code} o NO {code}.", f"Con SÍ le diré: {give}.\nCon NO no le diré nada.")
+    return _wrap(lang, f"{seeker or 'Someone who gave no name'} is looking for {who}, who is in your message.",
+                 f"Please ask them in person if they want me to tell. Reply YES {code} or NO {code}.", f"If YES, I will tell them: {give}.\nIf NO, I will tell them nothing.")
+
+
+def held(lang: str) -> str:
+    """For messages that mention a death. No name, no fact, no condolence: a person takes it from here."""
+    return _wrap(lang, "Recibí tu mensaje. Lo leerá una persona del equipo de coordinación. Yo no le diré nada a nadie sobre esto." if lang == "es"
+                 else "I got your message. Someone on the coordination team will read it. I will not tell anyone about this.")
+
+
+def reunited(lang: str, who: str, intent: str, when: str, location: str | None, contact: str | None, confirmed: bool, reported: bool = False) -> str:
     es = lang == "es"
-    if intent == "safe":
+    if reported and intent == "safe":
+        status = (f"Otra persona reportó que {who} está a salvo ({when})." if es else f"Someone else reported that {who} is safe ({when}).")
+    elif reported:
+        status = (f"Otra persona reportó a {who} y pidió ayuda ({when}). El equipo de coordinación tiene su caso." if es
+                  else f"Someone else reported {who} and asked for help ({when}). The coordination team has the case.")
+    elif intent == "safe":
         status = (f"{who} escribió que está a salvo ({when})." if es else f"{who} wrote that they are safe ({when}).")
     else:
         status = (f"{who} escribió pidiendo ayuda ({when}). El equipo de coordinación tiene su caso." if es
@@ -92,7 +119,9 @@ def reunited(lang: str, who: str, intent: str, when: str, location: str | None, 
         else "The coordination team reviewed this notice. We do not have their direct confirmation yet.")
     more = [((("Lugar que escribió: " if es else "Place they wrote: ") + location) if location else ""),
             ((("Contacto: " if es else "Contact: ") + contact) if contact else "")]
-    return _wrap(lang, status, src, "\n".join(m for m in more if m))
+    undo = ("Puede haber otra persona con el mismo nombre. Si no es quien buscas, responde NO ES y sigo buscando." if es
+            else "Someone else may have the same name. If this is not who you are looking for, reply NOT THEM and I will keep looking.")
+    return _wrap(lang, status, src, "\n".join(m for m in more if m), undo)
 
 
 def note(lang: str, key: str, **kw) -> str:
@@ -101,6 +130,8 @@ def note(lang: str, key: str, **kw) -> str:
         "review": ("Gracias. Una persona del equipo de coordinación lo revisa antes de avisar.",
                    "Thank you. Someone on the coordination team will check before anyone is told."),
         "declined": ("Entendido. No le diré nada.", "Understood. I will not tell them anything."),
+        "reopened": ("Gracias por decirlo, y lo siento. Reabrí tu búsqueda y sigo buscando.", "Thank you for telling me, and I'm sorry. I reopened your search and I keep looking."),
+        "closed": ("Me alegra. Cerré tu búsqueda y no te escribiré más sobre ella.", "I'm glad. I closed your search and will not write about it again."),
         "erased": ("Tus datos fueron borrados.", "Your data has been erased."),
     }
     text = texts[key][0 if lang == "es" else 1].format(**kw)

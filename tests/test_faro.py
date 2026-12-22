@@ -87,10 +87,11 @@ def test_minor_needs_consent_and_a_coordinator(w):
     assert "refugio de la escuela" in w.to("rosa")[-1]
 
 
-def test_consent_given_up_front_is_enough_for_an_adult(w):
+def test_consent_up_front_still_gets_the_question(w):
+    """Simulation showed that skipping it tells families about namesakes."""
     w.write("andres", FOUND + ". Avisen a mi familia")
     w.write("lucia", SEEK)
-    assert w.match()["state"] == "connected"
+    assert w.match()["state"] == "asked" and w.match()["wants_family_told"] and len(w.to("lucia")) == 1
 
 
 def test_third_party_sighting_goes_to_a_coordinator(w):
@@ -113,6 +114,16 @@ def test_first_name_alone_asks_for_details_then_matches(w):
     assert w.match() is None and "apellido" in w.to("diego")[0]
     w.write("diego", "torres, 14")
     assert w.match()["state"] == "asked" and w.match()["level"] == "high"
+
+
+def test_family_can_say_it_is_someone_else(w):
+    w.write("lucia", SEEK)
+    w.write("andres", FOUND)
+    w.write("andres", "si")
+    w.write("lucia", "No es él")
+    assert w.match()["state"] == "rejected" and "Reabrí" in w.to("lucia")[-1]
+    w.write("andres2", FOUND)
+    assert any(m["state"] == "asked" for m in w.a.snapshot()["matches"])
 
 
 # --- abuse
@@ -202,7 +213,11 @@ def test_invented_names_are_dropped():
     (("Mario López", 30), ("María López", 30), None),
     (("Diego Torres", 14), ("Diego Rivas", 14), None),
     (("Diego Torres", 14), ("Diego Torres", 40), "low"),
-    (("Diego", 14), ("Diego Torres", 14), "medium"),
+    (("Diego", 14), ("Diego Torres", 14), "low"),
+    (("Ana María López", 30), ("Ana María Pérez", 30), None),
+    (("Luis Pérez", 40), ("José Luis Pérez Gómez", 40), "medium"),
+    (("Rosa López Pérez", 50), ("Rosa López Ruiz", 50), "medium"),
+    (("Diego Torres", 14), ("Torres Diego", 14), "high"),
     (("Diego", None), ("Diego", None), "low"),
 ])
 def test_match_levels(a, b, level):

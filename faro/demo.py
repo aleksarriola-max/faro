@@ -17,6 +17,7 @@ SEED = [  # minutes ago, mailbox, text
     (80, "Owen", "I can take two families, we have space for them near the river. Owen Hale"),
     (40, "Teo", "Soy Teo Barrera, estoy atrapado en el edificio Central, no puedo abrir la puerta"),
 ]
+ANSWERS = {"Nora", "Andrés", "Priya"}
 LIMIT = 40
 
 
@@ -50,7 +51,15 @@ class Room:
             if len(self.letters) - self.seeded >= LIMIT:
                 return False
             self._send(who.strip(), text)
+            self.play()
             return True
+
+    def play(self):
+        """The invented people answer for themselves, so a visitor can finish a search alone."""
+        for m in self.agent.s.rows("SELECT m.id, m.said_yes, c.sender FROM matches m JOIN cases c ON c.id=m.found WHERE m.state='asked'"):
+            who = m["sender"].split("@")[0].title()
+            if who in ANSWERS:
+                self._send(who, "sí")
 
     def state(self) -> dict:
         boxes: dict[str, list] = {}

@@ -1,15 +1,17 @@
 """The agent: queue in, understanding, matching, consent, queue out."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 import time
 from datetime import datetime, timezone
 
 from . import replies
-from .match import compare
+from .mail import NotReady
+from .match import compare, keys
 from .store import Store
-from .understand import INTENTS, Understander, Understanding, by_rules, fold
+from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, by_rules, death_signal, fold
 
 log = logging.getLogger("faro.agent")
 
@@ -18,6 +20,8 @@ LIVE = ("queued", "asked", "approval")
 ADULT = 18
 NO_ANSWER_AFTER = 30 * 60
 MAX_SEARCHES = 5
+MAX_DECLINES = 2
+MAX_QUESTIONS = 3  # per person and day
 MAX_ATTEMPTS = 20
 
 _ERASE = re.compile(r"^\W*(borrar|delete)\W*$")
@@ -27,6 +31,19 @@ _FIRST_PERSON = re.compile(r"\b(soy|me llamo|mi nombre|estoy|toy|estamos|tamos|n
 _PRE_OK = re.compile(r"(?:pueden |puedes )?(?:avis(?:en|ar|a|enle|ale)|digan(?:le)?|dile) a (?:mi|mis)\b|(?:tell|let|notify) my\b")
 
 
+_DONE = re.compile(r"\bya (?:lo|la|los|las) (?:encontre|encontramos|halle)|\bya aparecio|\bya aparecieron|\b(?:i|we) (?:have )?found (?:him|her|them)\b")
+_WRONG = re.compile(r"^\W*(?:no es (?:el|ella|la persona|mi|quien)|no es\W*$|not (?:him|her|them|my|the)|wrong person|that'?s not)")
+_NOT_DONE = re.compile(r"\b(?:no|aun|todavia|not|haven'?t|si|if)\b[^.]{0,12}(?:encontr|found|aparec)")
+
+
+def _hash(address: str) -> str:
+    return hashlib.sha256(address.encode()).hexdigest()
+
+
+def hide(text: str) -> str:
+    return _PHONE.sub("[hidden]", _EMAIL.sub("[hidden]", text))
+
+
 def is_yes(text: str) -> bool:
     """Only a plain yes counts. 'Yes but don't say where I am' goes to a person."""
     t = fold(text)
@@ -34,7 +51,8 @@ def is_yes(text: str) -> bool:
 
 
 class Agent:
-    def __init__(self, store: Store, understand: Understander, mail, clock=time.time, retention_days: int = 30):
+    def __init__(self, store: Store, understand: Understander, mail, clock=time.time, retention_days: int = 30, minor_approvals: int = 1):
+        self.minor_approvals = minor_approvals
         self.s, self.understand, self.mail, self.clock, self.retention = store, understand, mail, clock, retention_days
 
     # ------------------------------------------------------------------ queue
@@ -53,8 +71,10 @@ class Agent:
         done = 0
         for r in self.s.rows("SELECT * FROM inbox WHERE status='new' AND next_at<=? ORDER BY created, rowid", self.clock()):
             try:
-                self._process(r["mail"])
+                self._process(r["mail"], r["attempts"])
                 done += 1
+            except NotReady as e:
+                self._retry("inbox", "id", r["id"], r["attempts"], e)
             except Exception as e:
                 log.exception("message could not be processed")
                 self._retry("inbox", "id", r["id"], r["attempts"], e)
@@ -67,8 +87,18 @@ class Agent:
             except Exception as e:
                 log.warning("reply not sent, will retry: %s", type(e).__name__)
                 self._retry("outbox", "key", r["key"], r["attempts"], e)
+        self._wake_waiting()
         self._purge()
         return done
+
+    def _wake_waiting(self):
+        """Every few minutes, look again at candidates held back by a silent rival or a daily limit."""
+        if self.clock() - getattr(self, "_looked", 0) < 600:
+            return
+        self._looked = self.clock()
+        with self.s.lock, self.s.db:
+            for r in self.s.rows("SELECT DISTINCT found FROM matches WHERE state='queued'"):
+                self._advance(r["found"])
 
     def _retry(self, table, col, key, attempts, error):
         n = attempts + 1
@@ -84,7 +114,8 @@ class Agent:
             self.s.run("DELETE FROM inbox WHERE created<? AND status<>'new'", limit)
 
     def _audit(self, action, case_id=None, detail="", actor="faro"):
-        self.s.run("INSERT INTO audit(at,actor,action,case_id,detail) VALUES(?,?,?,?,?)", self.clock(), actor, action, case_id, detail)
+        """Never put names, places or message text here: this trail is permanent and survives erasure."""
+        self.s.audit(self.clock(), actor, action, case_id, detail)
 
     def _say(self, case: dict, key: str, text: str):
         if not case["trusted"]:
@@ -94,12 +125,15 @@ class Agent:
 
     # ------------------------------------------------------------------ incoming mail
 
-    def _process(self, m: dict):
+    def _process(self, m: dict, attempts: int = 0):
         text = (m.get("text") or "").strip()
+        if m.get("attachments") and attempts < 6:  # after that, go on with the text alone rather than lose the message
+            for extra in self.mail.attachment_texts(m):
+                text = f"{text}\n{extra}".strip() if len(extra) < 40_000 else text
         case = self.s.row("SELECT * FROM cases WHERE thread_id=? AND sender=? AND status<>'erased' ORDER BY id DESC", m["thread_id"], m["from"])
         if not m["trusted"]:
             case = None  # a forged address must not touch the real person's case: it opens its own, for review
-        pending = self._pending(case, m["from"])
+        pending = self._pending(case, m["from"], text)
         answer = bool(pending) and m["trusted"] and (_YES.match(fold(text)) or _NO.match(fold(text)))
         erase = bool(_ERASE.match(fold(text)))
         stray = bool(case) and not answer and len(text.split()) <= 3 and bool(_YES.match(fold(text)) or _NO.match(fold(text)))
@@ -113,17 +147,40 @@ class Agent:
                 self._erase_sender(m)
             elif answer:
                 self._answer(pending, text, m)
+            elif case and case["status"] == "reunited" and _WRONG.search(fold(text)):
+                self._reopen(case, m)
             elif not text or stray:
                 self._audit("nothing to act on", case["id"] if case else None)
-            elif case:
+            elif case and case["facts"]["intent"] == "search" and _DONE.search(fold(text)) and not _NOT_DONE.search(fold(text)):
+                self._close(case, m)
+            elif case and not u.source.startswith("list") and not case["facts"]["source"].startswith("list"):
                 self._update(case, text, u, m)
             else:
                 self._open(text, u, m)
             self.s.run("UPDATE inbox SET status='done', mail=? WHERE id=?", {}, m["id"])  # content now lives only in the case
 
-    def _pending(self, case, sender):
+    def _reopen(self, case: dict, m: dict):
+        """The family says it is someone else: undo, apologise, keep looking."""
+        last = self.s.row("SELECT * FROM matches WHERE sought=? AND state='connected' ORDER BY updated DESC", case["id"])
+        self.s.run("UPDATE cases SET status='open', message_id=?, updated=? WHERE id=?", m["id"], self.clock(), case["id"])
+        if last:
+            self._state(last, "rejected", "the family says it is someone else", "sender")
+        case = self.case(case["id"])
+        self._say(case, f"{case['id']}:reopened:{m['id']}", replies.note(case["facts"]["language"], "reopened"))
+        self._match(case)
+
+    def _close(self, case: dict, m: dict):
+        self.s.run("UPDATE cases SET status='closed', message_id=?, updated=? WHERE id=?", m["id"], self.clock(), case["id"])
+        self.s.run("DELETE FROM matches WHERE sought=? AND state IN ('queued','asked','approval')", case["id"])
+        self._audit("search closed by sender", case["id"])
+        self._say(self.case(case["id"]), f"{case['id']}:closed:{m['id']}", replies.note(case["facts"]["language"], "closed"))
+
+    def _pending(self, case, sender, text):
         """The open question this sender may be answering, if there is exactly one."""
         found = self.s.rows("SELECT m.* FROM matches m JOIN cases c ON c.id=m.found WHERE m.state='asked' AND c.sender=?", sender)
+        code = re.search(r"\d+", text)
+        if code:
+            found = [x for x in found if x["id"] == int(code.group())]
         if case:
             here = [x for x in found if x["found"] == case["id"]]
             found = here or found
@@ -140,7 +197,12 @@ class Agent:
             n = self.s.row("SELECT count(*) n FROM cases WHERE sender=? AND json_extract(facts,'$.intent')='search'", m["from"])["n"]
             if n >= MAX_SEARCHES:
                 review = "many searches from one address"
-        first = bool(_FIRST_PERSON.search(t)) and not re.match(r"\W*(vi a|i saw)\b", t)
+            elif self.s.row("SELECT count(*) n FROM blocks WHERE seeker=?", _hash(m["from"]))["n"] >= MAX_DECLINES:
+                review = "several people refused contact with this address"
+        dead = u.intent != "search" and death_signal(text)
+        if dead:
+            review = "mentions a death: only a person may speak with the family"
+        first = not u.source.startswith("list") and bool(_FIRST_PERSON.search(t)) and not re.match(r"\W*(vi a|i saw)\b", t)
         cid = self.s.run(
             "INSERT INTO cases(sender,thread_id,inbox_id,message_id,text,facts,review,trusted,pre_ok,self_report,created,updated) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -148,8 +210,17 @@ class Agent:
             int(bool(_PRE_OK.search(t))), int(first), now, now)
         self._audit("case opened", cid, f"{u.intent}, read by {u.source}")
         case = self.case(cid)
-        self._say(case, f"{cid}:receipt:{m['id']}", replies.receipt(case["facts"], self.missing(case)))
+        self._index(case)
+        self._say(case, f"{cid}:receipt:{m['id']}", replies.held(u.language) if dead else replies.receipt(case["facts"], self.missing(case)))
         self._match(case)
+
+    def _index(self, case: dict):
+        self.s.run("DELETE FROM names WHERE case_id=?", case["id"])
+        intent = case["facts"]["intent"]
+        side = "sought" if intent == "search" else "found" if intent in FOUND else None
+        if side:
+            self.s.db.executemany("INSERT INTO names VALUES(?,?,?)", [
+                (k, case["id"], side) for k in {k for p in case["facts"]["people"] for k in keys(p.get("name"))}])
 
     def _update(self, case: dict, text: str, u: Understanding, m: dict):
         """A reply in the same thread corrects or completes the case."""
@@ -173,7 +244,7 @@ class Agent:
                 old["intent"] = u.intent
             for i, p in enumerate(u.people):
                 if i < len(people):
-                    people[i] = {k: p.get(k) if p.get(k) is not None else people[i].get(k) for k in ("name", "age")}
+                    people[i] = {**people[i], **{k: v for k, v in p.items() if v is not None}}
                 else:
                     people.append(p)
             for k in ("location", "contact", "reporter"):
@@ -184,7 +255,12 @@ class Agent:
                    old, m["id"], text, case["trusted"], self.clock(), case["id"])
         self._audit("case updated by sender", case["id"])
         self._drop_unasked(case["id"])
+        if old["intent"] != "search" and death_signal(text):
+            self.s.run("UPDATE cases SET review='mentions a death: only a person may speak with the family' WHERE id=?", case["id"])
+            self._say(case, f"{case['id']}:receipt:{m['id']}", replies.held(old["language"]))
+            return
         case = self.case(case["id"])
+        self._index(case)
         self._say(case, f"{case['id']}:receipt:{m['id']}", replies.receipt(old, self.missing(case)))
         self._match(case)
 
@@ -215,47 +291,83 @@ class Agent:
         intent = case["facts"]["intent"]
         if intent not in FOUND + ("search",):
             return
-        for other in self.s.rows("SELECT * FROM cases WHERE status='open' AND review IS NULL AND id<>?", case["id"]):
-            o = other["facts"]["intent"]
-            if intent == "search" and o in FOUND:
-                sought, found = case, other
-            elif intent in FOUND and o == "search":
-                sought, found = other, case
-            else:
+        mine = "sought" if intent == "search" else "found"
+        wanted = {k for p in case["facts"]["people"] for k in keys(p.get("name"))}
+        if not wanted:
+            return
+        marks = ",".join("?" * len(wanted))
+        for other in self.s.rows(f"SELECT * FROM cases WHERE status='open' AND review IS NULL AND id<>? AND id IN "
+                                 f"(SELECT case_id FROM names WHERE side=? AND key IN ({marks}))",
+                                 case["id"], "found" if mine == "sought" else "sought", *wanted):
+            sought, found = (case, other) if mine == "sought" else (other, case)
+            if sought["sender"] == found["sender"]:
                 continue
-            if sought["sender"] == found["sender"] and sought["thread_id"] == found["thread_id"]:
-                continue
-            best = None
+            if self.s.row("SELECT 1 x FROM blocks WHERE seeker=? AND found=?", _hash(sought["sender"]), _hash(found["sender"])):
+                continue  # this person already said no to this address: never ask again
             for a in sought["facts"]["people"]:
+                best = None
                 for b in found["facts"]["people"]:
                     r = compare(a, b, sought["facts"]["location"], found["facts"]["location"])
                     if r and r.level != "low" and (not best or r.score > best[0].score):
-                        best = (r, a, b)
-            if best:
-                r, a, b = best
-                self.s.run("INSERT OR IGNORE INTO matches(sought,found,sought_person,found_person,level,score,reasons,state,created,updated) "
-                           "VALUES(?,?,?,?,?,?,?,'queued',?,?)", sought["id"], found["id"], a, b, r.level, r.score, r.reasons, self.clock(), self.clock())
-                self._advance(found["id"])
+                        best = (r, b)
+                if best:
+                    r, b = best
+                    self.s.run("INSERT OR IGNORE INTO matches(sought,found,sought_person,found_person,level,score,reasons,state,created,updated) "
+                               "VALUES(?,?,?,?,?,?,?,'queued',?,?)", sought["id"], found["id"], a, b, r.level, r.score, r.reasons, self.clock(), self.clock())
+        touched = [r["found"] for r in self.s.rows("SELECT found FROM matches WHERE state='queued' AND (sought=? OR found=?) "
+                                                   "GROUP BY found ORDER BY max(score) DESC", case["id"], case["id"])]
+        for found_id in touched:  # only after every candidate is known, so the best ones go first
+            self._advance(found_id)
 
     def _advance(self, found_id: int):
         """One question at a time per person, strongest candidate first."""
-        if self.s.row("SELECT 1 FROM matches WHERE found=? AND state='asked'", found_id):
+        found = self.case(found_id)
+        if found["status"] != "open" or found["review"]:
             return
-        m = self.s.row("SELECT * FROM matches WHERE found=? AND state='queued' ORDER BY score DESC, id", found_id)
-        if not m:
-            return
-        found, sought = self.case(m["found"]), self.case(m["sought"])
+        queued = self.s.rows("SELECT * FROM matches WHERE found=? AND state='queued' ORDER BY score DESC, id", found_id)
         if not found["self_report"]:
-            self._state(m, "approval", "reported by someone else: a coordinator decides")
-        elif m["level"] == "high" and found["pre_ok"] and not self._minor(m):
-            self._connect(m, confirmed=True, actor="faro", why="consent was in the message")
+            for m in queued:
+                today = [x for x in self.s.rows("SELECT * FROM matches WHERE found=? AND state<>'queued' AND created>?", found_id, self.clock() - 86400)
+                         if x["found_person"] == m["found_person"]]
+                if self._its_turn(m) and len(today) < MAX_QUESTIONS:
+                    self._state(m, "approval", "reported by someone else: a coordinator decides")
+            return
+        if self.s.row("SELECT 1 x FROM matches WHERE found=? AND state='asked'", found_id):
+            return
+        recent = self.s.row("SELECT count(*) n FROM outbox WHERE case_id=? AND key LIKE 'match:%:question' AND created>?",
+                            found_id, self.clock() - 86400)["n"]
+        if recent >= MAX_QUESTIONS:
+            return  # someone in a shelter is not a help desk: the rest waits for tomorrow or a coordinator
+        for m in queued:
+            if self._its_turn(m):
+                self._ask(m, found, proxy=False)
+                return
+
+    def _its_turn(self, m: dict) -> bool:
+        """For each person someone looks for, ask the two best candidates at a time, not everybody with that name."""
+        busy = self.s.rows("SELECT * FROM matches WHERE sought=? AND state IN ('asked','approval','connected')", m["sought"])
+        busy = [x for x in busy if x["sought_person"] == m["sought_person"]
+                and not (x["state"] == "asked" and self.clock() - x["updated"] > NO_ANSWER_AFTER)]  # silence does not hold the line
+        return len(busy) < 2 and not any(x["state"] == "connected" or x["said_yes"] for x in busy)
+
+    def _next_for(self, sought_id: int):
+        """A refusal frees a turn for the next candidate."""
+        for m in self.s.rows("SELECT * FROM matches WHERE sought=? AND state='queued' ORDER BY score DESC, id", sought_id):
+            self._advance(m["found"])
+
+    def _ask(self, m: dict, found: dict, proxy: bool, actor: str = "faro"):
+        f, seeker = found["facts"], self.case(m["sought"])["facts"].get("reporter")
+        es = f["language"] == "es"
+        if proxy:
+            shares = ["que está a salvo" if es and f["intent"] == "safe" else "que está contigo" if es else "that they are safe" if f["intent"] == "safe" else "that they are with you"]
         else:
-            f = found["facts"]
-            es = f["language"] == "es"
             shares = ["tu nombre y que escribiste" if es else "your name and that you wrote"]
-            shares += [x for x in (f.get("location"), f.get("contact")) if x]
-            self._state(m, "asked", f"{m['level']} confidence")
-            self._say(found, f"match:{m['id']}:question", replies.question(f["language"], sought["facts"].get("reporter"), m["sought_person"], shares))
+        shares += [x for x in (f.get("location"), f.get("contact")) if x]
+        self.s.run("UPDATE matches SET proxy=? WHERE id=?", int(proxy), m["id"])
+        self._state(m, "asked", "through the person who reported them" if proxy else f"{m['level']} confidence", actor)
+        text = replies.ask_reporter(f["language"], m["id"], seeker, m["sought_person"], shares) if proxy else replies.question(
+            f["language"], seeker, m["sought_person"], shares)
+        self._say(found, f"match:{m['id']}:question", text)
 
     @staticmethod
     def _minor(m: dict) -> bool:
@@ -271,11 +383,15 @@ class Agent:
         lang = found["facts"]["language"]
         if _NO.match(fold(text)):
             self._state(m, "declined", actor="sender")
+            if not m["proxy"]:
+                self.s.run("INSERT OR IGNORE INTO blocks VALUES(?,?,?)", _hash(self.case(m["sought"])["sender"]), _hash(found["sender"]), self.clock())
             self._say(found, f"match:{m['id']}:declined", replies.note(lang, "declined"))
+            self._next_for(m["sought"])
         elif is_yes(text) and not self._minor(m):
             self._connect(m, confirmed=True, actor="sender", why="replied yes")
         else:
-            why = "a minor is involved" if is_yes(text) else f"answer needs a person: {text[:200]}"
+            why = "a minor is involved" if is_yes(text) else "the answer was not a plain yes"
+            self.s.run("UPDATE cases SET text=text||char(10)||char(10)||? WHERE id=?", text, found["id"])
             self._state(m, "approval", why, "sender")
             self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(is_yes(text)), m["id"])
             self._say(found, f"match:{m['id']}:review", replies.note(lang, "review"))
@@ -288,19 +404,18 @@ class Agent:
         self._state(m, "connected", why, actor)
         self._say(sought, f"match:{m['id']}:reunited", replies.reunited(
             lang, m["found_person"].get("name") or m["sought_person"]["name"], f["intent"], when,
-            f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed))
+            f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed, not found["self_report"]))
         who = sought["facts"].get("reporter") or ("la persona que te busca" if f["language"] == "es" else "the person looking for you")
         self._say(found, f"match:{m['id']}:told", replies.note(f["language"], "told", who=who))
         if len(sought["facts"]["people"]) == 1:
             self.s.run("UPDATE cases SET status='reunited', updated=? WHERE id=?", self.clock(), sought["id"])
-            self.s.run("DELETE FROM matches WHERE sought=? AND state='queued'", sought["id"])
 
     # ------------------------------------------------------------------ people's rights over their data
 
     def _erase(self, c: dict, why: str):
         self.s.run("DELETE FROM matches WHERE sought=? OR found=?", c["id"], c["id"])
         self.s.run("DELETE FROM outbox WHERE case_id=?", c["id"])
-        self.s.run("UPDATE audit SET detail='' WHERE case_id=?", c["id"])
+        self.s.run("DELETE FROM names WHERE case_id=?", c["id"])
         self.s.run("UPDATE cases SET sender='', text='', facts=?, status='erased', review=NULL, updated=? WHERE id=?",
                    Understanding().to_dict(), self.clock(), c["id"])
         self._audit("data erased", c["id"], why)
@@ -323,11 +438,25 @@ class Agent:
             m = self.s.row("SELECT * FROM matches WHERE id=?", match_id)
             if not m or m["state"] not in ("asked", "approval"):
                 return False
-            if action == "approve":
+            if action == "ask":
+                found = self.case(m["found"])
+                if m["state"] != "approval" or m["said_yes"] or found["self_report"] or not found["trusted"]:
+                    return False
+                self._ask(m, found, proxy=True, actor=actor)
+            elif action == "approve":
+                need = self.minor_approvals if self._minor(m) else 1
+                signed = m["approvals"] + ([actor] if actor not in m["approvals"] else [])
+                if len(signed) < need:
+                    if actor in m["approvals"]:
+                        return False
+                    self.s.run("UPDATE matches SET approvals=? WHERE id=?", signed, m["id"])
+                    self._audit("first of two approvals", m["found"], "a minor is involved", actor)
+                    return True
                 # Location travels only if the person said yes; a coordinator alone can confirm status, not whereabouts.
                 self._connect(m, confirmed=bool(m["said_yes"]), actor=actor, why="approved by coordinator")
             elif action == "reject":
                 self._state(m, "rejected", actor=actor)
+                self._next_for(m["sought"])
             else:
                 return False
             self._advance(m["found"])
@@ -348,22 +477,46 @@ class Agent:
             self.s.run("UPDATE cases SET facts=?, review=?, updated=? WHERE id=?", f, None if clear_review else c["review"], self.clock(), case_id)
             self._audit("corrected by coordinator", case_id, f"{before} to {f['intent']}, medical {f['medical']}", actor)
             self._drop_unasked(case_id)
+            self._index(self.case(case_id))
             self._match(self.case(case_id))
             return True
 
-    def snapshot(self) -> dict:
+    def reveal(self, case_id: int, actor: str) -> dict | None:
+        """Contact details stay hidden until someone needs them, and every look is recorded."""
+        with self.s.lock, self.s.db:
+            c = self.case(case_id)
+            if not c or c["status"] == "erased":
+                return None
+            self._audit("contact details opened", case_id, "", actor)
+            return {"id": case_id, "email": c["sender"], "contact": c["facts"].get("contact")}
+
+    def snapshot(self, places: bool = True) -> dict:
         now = self.clock()
-        cases = self.s.rows("SELECT id,sender,text,facts,status,review,created FROM cases WHERE status<>'erased'")
+        cases = self.s.rows("SELECT id,text,facts,status,review,created,self_report FROM cases WHERE status<>'erased'")
         rank = {"medical": 0, "help": 2, "search": 3, "other": 4, "offer": 5, "safe": 6}
         for c in cases:
             f = c["facts"]
             c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] else rank[f["intent"]]
+            c["has_contact"], f["contact"] = bool(f.get("contact")), None
+            c["text"] = hide(c["text"])
+            c["count"] = len(f["people"])
+            if c["count"] > 12:
+                f["people"] = f["people"][:12]
+            if not places:
+                f["location"], c["text"] = None, ""
         cases.sort(key=lambda c: (c["priority"], c["created"]))
         matches = self.s.rows("SELECT * FROM matches WHERE state<>'queued' ORDER BY updated DESC")
         for m in matches:
             m["late"] = m["state"] == "asked" and now - m["updated"] > NO_ANSWER_AFTER
             m["minor"] = self._minor(m)
-        q = self.s.row("SELECT (SELECT count(*) FROM inbox WHERE status='new') waiting, (SELECT count(*) FROM outbox WHERE status='new') unsent, "
-                       "(SELECT count(*) FROM outbox WHERE status='failed')+(SELECT count(*) FROM inbox WHERE status='failed') failed")
-        return {"now": now, "model": self.understand.name, "cases": cases, "matches": matches, "queue": q,
-                "audit": self.s.rows("SELECT * FROM audit ORDER BY id DESC LIMIT 60")}
+            m["wants_family_told"] = bool(self.case(m["found"])["pre_ok"])
+            m["need"] = self.minor_approvals if m["minor"] else 1
+        n = lambda sql: self.s.row(sql)["n"]  # noqa: E731
+        stats = {"people_safe": sum(c["count"] for c in cases if c["facts"]["intent"] == "safe" and not c["review"]),
+                 "searching": sum(1 for c in cases if c["facts"]["intent"] == "search" and c["status"] == "open"),
+                 "reunited": sum(1 for m in matches if m["state"] == "connected"),
+                 "urgent": sum(1 for c in cases if c["priority"] <= 1)}
+        return {"now": now, "model": self.understand.name, "cases": cases, "matches": matches, "stats": stats,
+                "queue": {"waiting": n("SELECT count(*) n FROM inbox WHERE status='new'"), "unsent": n("SELECT count(*) n FROM outbox WHERE status='new'"),
+                          "failed": n("SELECT (SELECT count(*) FROM outbox WHERE status='failed')+(SELECT count(*) FROM inbox WHERE status='failed') n")},
+                "audit": self.s.rows("SELECT * FROM audit ORDER BY id DESC LIMIT 60"), "audit_ok": self.s.verify_audit() is None}

@@ -24,8 +24,12 @@ def normalize(msg: dict, inbox_id: str) -> dict | None:
     if not address:
         return None
     return {"id": msg["id"], "thread_id": msg.get("thread_id") or msg["id"], "inbox_id": inbox_id, "from": address.group(0).lower(),
-            "text": text or "", "trusted": not (labels & FORGED), "risky": bool(labels & RISKY),
+            "text": text or "", "attachments": [a["id"] for a in msg.get("attachments") or [] if a.get("id")][:5], "trusted": not (labels & FORGED), "risky": bool(labels & RISKY),
             "auto": bool(msg.get("auto_reply")) or bool(labels & {"ai:auto-reply", "bounce-report"})}
+
+
+class NotReady(Exception):
+    """The attachment text is still being extracted."""
 
 
 class AgentboxdMail:
@@ -37,6 +41,18 @@ class AgentboxdMail:
 
     def reply(self, inbox_id, message_id, recipient, text, key):
         self.client.messages.reply(inbox_id, message_id, text=text, idempotency_key=f"faro-{key}")
+
+    def attachment_texts(self, mail: dict) -> list[str]:
+        """Text of lists sent as files. Agentboxd reads CSV, XLSX, PDF and DOCX, and runs OCR on photos of paper."""
+        out = []
+        for a in mail.get("attachments") or []:
+            r = self.client.messages.attachment_text(mail["id"], a, max_chars=40_000)
+            status = (r.get("extraction") or {}).get("status")
+            if r.get("text"):
+                out.append(r["text"])
+            elif status not in ("failed", "unsupported", "skipped", "done"):
+                raise NotReady()
+        return out
 
     def missed(self, known) -> list[dict]:
         """Recent mail the webhook may have failed to deliver, e.g. while the machine was asleep."""
@@ -55,6 +71,9 @@ class LocalMail:
 
     def __init__(self):
         self.sent: list[dict] = []
+
+    def attachment_texts(self, mail: dict) -> list[str]:
+        return []
 
     def reply(self, inbox_id, message_id, recipient, text, key):
         if not any(m["key"] == key for m in self.sent):

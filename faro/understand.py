@@ -58,6 +58,13 @@ MEDICAL = re.compile(
     r"asma|asthma|inhal|epilep|diabet|ambulanc|medico|medic\b|doctor|medicina|medicine|medication|fiebre|fever|"
     r"deshidrat|dehydrat|embarazad|pregnant"
 )
+# Kept apart from everything else: only a person may talk to a family about a death.
+DEATH = re.compile(
+    r"\b(?:murio|murieron|fallecio|fallecid[oa]s?|cadaver(?:es)?|sin vida|died|deceased|passed away|killed|body of|bodies|lifeless)\b|"
+    r"\b(?:esta|estan|encontraron|encontramos|vi) (?:\w+ ){0,3}?muert[oa]s?\b(?! de (?:miedo|hambre|sed|frio|cansancio|sueno))|"
+    r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b"
+)
+SELF_HARM = re.compile(r"quiero morir|matarme|quitarme la vida|suicid|kill myself|want to die|end my life|hurt myself")
 SEARCH = re.compile(
     r"\bbusc|no (?:lo |la |los |las )?encuentr|no (?:me )?contesta|no aparece|desaparecid|"
     r"alguien (?:ha visto|sabe|vio)|han visto|no se nada de|sin noticias de|"
@@ -143,7 +150,15 @@ def detect_language(text: str) -> str:
 
 
 def medical_signal(text: str) -> bool:
-    return bool(MEDICAL.search(fold(text)))
+    t = fold(text)
+    return bool(MEDICAL.search(t) or SELF_HARM.search(t))
+
+
+_THING_DIED = re.compile(r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la) (?:telefono|bateria|celular)")
+
+
+def death_signal(text: str) -> bool:
+    return bool(DEATH.search(_THING_DIED.sub(" ", fold(text))))
 
 
 def _clean_name(raw: str | None) -> str | None:
@@ -266,6 +281,10 @@ class Understander:
         return parse_model_output(r.json()["choices"][0]["message"]["content"], text)
 
     def __call__(self, text: str) -> Understanding:
+        from .roster import read_list  # here to avoid a circular import
+        listed = read_list(text)
+        if listed:
+            return listed
         text = text.strip()[:4000]
         if self.name == "rules":
             return by_rules(text)
