@@ -1,0 +1,46 @@
+"""SQLite storage: the queue, the cases and the audit trail live in one file on the agent's disk."""
+import json
+import sqlite3
+import threading
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY, mail TEXT, status TEXT DEFAULT 'new', attempts INT DEFAULT 0,
+  next_at REAL DEFAULT 0, error TEXT, created REAL);
+CREATE TABLE IF NOT EXISTS outbox(key TEXT PRIMARY KEY, case_id INT, recipient TEXT, inbox_id TEXT, message_id TEXT, text TEXT,
+  status TEXT DEFAULT 'new', attempts INT DEFAULT 0, next_at REAL DEFAULT 0, error TEXT, created REAL, sent REAL);
+CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, thread_id TEXT, inbox_id TEXT, message_id TEXT,
+  text TEXT, facts TEXT, status TEXT DEFAULT 'open', review TEXT, trusted INT DEFAULT 1, pre_ok INT DEFAULT 0,
+  self_report INT DEFAULT 1, created REAL, updated REAL);
+CREATE TABLE IF NOT EXISTS matches(id INTEGER PRIMARY KEY AUTOINCREMENT, sought INT, found INT, sought_person TEXT, found_person TEXT,
+  level TEXT, score REAL, reasons TEXT, state TEXT, said_yes INT DEFAULT 0, created REAL, updated REAL, UNIQUE(sought, found));
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, actor TEXT, action TEXT, case_id INT, detail TEXT);
+CREATE INDEX IF NOT EXISTS cases_thread ON cases(thread_id);
+"""
+
+
+class Store:
+    def __init__(self, path: str):
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=FULL")
+        self.db.executescript(SCHEMA)
+
+    def rows(self, sql: str, *args) -> list[dict]:
+        with self.lock:
+            return [self._load(dict(r)) for r in self.db.execute(sql, args)]
+
+    def row(self, sql: str, *args) -> dict | None:
+        found = self.rows(sql, *args)
+        return found[0] if found else None
+
+    @staticmethod
+    def _load(r: dict) -> dict:
+        for k in ("mail", "facts", "sought_person", "found_person", "reasons"):
+            if isinstance(r.get(k), str):
+                r[k] = json.loads(r[k])
+        return r
+
+    def run(self, sql: str, *args) -> int:
+        return self.db.execute(sql, [json.dumps(a, ensure_ascii=False) if isinstance(a, (dict, list)) else a for a in args]).lastrowid
