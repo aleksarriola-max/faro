@@ -9,6 +9,8 @@ Steps marked "check" come from the sponsors' documentation and have not been run
 4. `python scripts/adaption_train.py download`, then serve the weights behind an OpenAI-compatible endpoint (vLLM or llama.cpp). The run may return a LoRA adapter, which needs its base model. Adaption advertises serving trained models, but its SDK only lists hosted models for stacks: ask in their Discord (check).
 5. `FARO_MODEL_URL=... python scripts/benchmark.py --model <name>`, and `--full <name>` for the whole system. Publish both, whatever they say.
 
+6. Run it in shadow first: `FARO_MODEL_SHADOW=1` lets it read every mail and decide nothing. `/health` shows how often it agrees. Remove the line to promote it.
+
 ## 2. Maritime
 ```
 npm install -g maritime-cli && maritime login
@@ -18,6 +20,8 @@ maritime env import faro ./prod.env --reload
 - The image follows the contract for custom containers: it listens on `$PORT`, answers `/health`, `/chat` and `/schedules`, and writes only to `/data`.
 - Send the first email after the machine has slept and confirm that it is answered (check). Agentboxd waits 10 seconds, then retries.
 - Confirm in the dashboard that the `faro-work` schedule appears (check).
+- FARO's own reader needs about 600 MB of memory. Under a limit of 900 MB it is not loaded and the fallback reader answers; `/health` says which one is working (check).
+- Set `FARO_ALERT_EMAILS` and `FARO_URL` so that coordinators hear about emergencies nobody has taken.
 - The free Growth month needs a card and renews at the full price. Set the cancellation reminder the same day.
 
 ## 3. Agentboxd

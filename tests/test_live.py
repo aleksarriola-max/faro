@@ -306,4 +306,6 @@ def test_numbers_on_the_site_match_the_published_results():
     for i, f in ((0, "careless0"), (1, "careless1")):
         r = json.loads((root / f"docs/simulation-misread0-{f}.json").read_text())
         assert [int(shown(f"s{i}-{k}")) for k in ("told", "noyes", "wrong")] == [r["families told"], r["told without a yes"], r.get("told about the wrong person", 0)]
-    assert float(shown("acc")) / 100 == json.loads((root / "docs/benchmark-built-in-reader.json").read_text())["intent_accuracy"]
+    assert float(shown("acc")) / 100 == json.loads((root / "docs/benchmark-multilingual-reader.json").read_text())["intent_accuracy"]
+    blind = json.loads((root / "docs/blind-test.json").read_text())
+    assert blind["intent_accuracy"] == 0.75 and blind["medical_recall"] == "11/11" and "75%" in html and "all 11 health" in html

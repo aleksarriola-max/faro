@@ -53,8 +53,10 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
     if u.get("medical") and u["intent"] != "medical":
         lines.append("- Hay un riesgo de salud" if es else "- Someone's health is at risk")
     then = {
-        "search": ("Sigo buscando. Te escribo en cuanto la persona confirme que quiere que te avise.",
-                   "I keep looking. I will write as soon as the person confirms they want you to know."),
+        "search": ("Sigo buscando. Te escribo en cuanto la persona confirme que quiere que te avise. "
+                   "Si no te escribo, solo significa que aún no tengo datos: mucha gente está sin señal.",
+                   "I keep looking. I will write as soon as the person confirms they want you to know. "
+                   "If I don't write, it only means I have no data yet: many people have no signal."),
         "safe": ("Si alguien te busca, te preguntaré antes de decirle nada.",
                  "If someone is looking for you, I will ask you before telling them anything."),
         "help": ("Tu caso ya está en la lista del equipo de coordinación.", "Your case is now on the coordination team's list."),
@@ -147,3 +149,11 @@ def note(lang: str, key: str, **kw) -> str:
     }
     text = texts[key][0 if lang == "es" else 1].format(**kw)
     return text if key == "erased" else _wrap(lang, text)
+
+
+def alarm(ids: list[int], minutes: int, panel: str) -> tuple[str, str]:
+    """To coordinators only. Case numbers and nothing about people: mailboxes are not the place for that."""
+    n, cases = len(ids), ", ".join(map(str, ids[:20])) + (" ..." if len(ids) > 20 else "")
+    subject = f"FARO: {n} emergenc{'y' if n == 1 else 'ies'} with nobody on {'it' if n == 1 else 'them'} / {n} urgencia{'' if n == 1 else 's'} sin atender"
+    return subject, (f"The oldest has waited {minutes} minutes. Open the panel and press \"I have it\". Cases: {cases}\n\n"
+                     f"La más antigua lleva {minutes} minutos. Abre el panel y presiona «Yo lo atiendo». Casos: {cases}\n\n{panel}").strip()

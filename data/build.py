@@ -16,8 +16,10 @@ sys.path.insert(0, str(HERE.parent))
 from faro.understand import SYSTEM_PROMPT, fold  # noqa: E402
 from phrases import CLOSE, CORES, OPEN, SIGN  # noqa: E402
 from phrases import OTHER as OTHER_MORE  # noqa: E402
+from playbook import PLAYBOOK  # noqa: E402
 
-N_TRAIN = 9000
+N_TRAIN = 12000
+FROM_PLAYBOOK = 0.4
 rnd = random.Random(2026)
 
 
@@ -109,6 +111,9 @@ for lang, more in OTHER_MORE.items():
     OTHER[lang] += more.split("|")
 
 
+HARD = {lang: [(intent, risk, core) for _, intent, risk, es, en in PLAYBOOK for core in (es if lang == "es" else en).split("|")] for lang in ("es", "en")}
+
+
 def noisy(text: str, lang: str, keep: list[str]) -> str:
     """Damage the message the way a phone at 4% does, without damaging the labelled values beyond case and accents."""
     if rnd.random() < 0.35:
@@ -148,14 +153,17 @@ def train() -> list[dict]:
              "l": rnd.choice(PLACES[lang]).format(x=invented() if rnd.random() < 0.4 else rnd.choice(PLACE_X[lang]), h=rnd.randint(1, 240), o=rnd.choice(ORD[lang])), "q": rnd.choice(REL[lang]), "i": rnd.choice(ILL[lang]),
              "n": rnd.choice(NEED[lang]), "g": rnd.choice(GIVE[lang])}
         template = rnd.choice(OTHER[lang] if intent == "other" else T[(intent, lang)])
+        hard = rnd.random() < FROM_PLAYBOOK
+        if hard:
+            intent, risk, template = rnd.choice(HARD[lang])
         if intent != "other" and "{r}" not in template and rnd.random() < 0.3:
             template += rnd.choice(SIGN[lang])
         used = set(re.findall(r"{(\w+)}", template))
         text = template.format(**v)
         if rnd.random() < 0.6:
             text = rnd.choice(OPEN[lang]) + text + rnd.choice(CLOSE[lang])
-        medical = intent == "medical"
-        if intent == "search" and rnd.random() < 0.15:
+        medical = risk if hard else intent == "medical"
+        if intent == "search" and not hard and rnd.random() < 0.15:
             text += (" tiene una enfermedad y " if lang == "es" else " they are sick and ") + v["i"]
             medical = True
         text += rnd.choice(TAIL[lang]) if intent != "other" or rnd.random() < 0.3 else ""
@@ -169,6 +177,8 @@ def train() -> list[dict]:
             people = [{"name": seen_as(reporter), "age": None}]
         elif "p2" in used and "r" in used and intent == "safe":
             people.insert(0, {"name": seen_as(reporter), "age": None})
+        if intent == "other":
+            people = []
         elif not people and "r" in used and intent == "help":
             people = [{"name": seen_as(reporter), "age": None}]
         if "a" in used:
@@ -186,11 +196,30 @@ def train() -> list[dict]:
     return rows
 
 
+COMMON = set("mi my the a el la los las de en un una y and i que no is at to we of for in on se al con por me it he she are was su lo le "
+             "soy tengo puedo para anos alguien quien ahi casa cuando nadie numer habla don know who how many got out last tell mom medic some agua water pero hay esta estoy estamos have has does do sin with from there here this that ya son era nos les ni or our his her".split())
+
+
+def stems(t: str) -> set[str]:
+    return {w[:5] for w in re.findall(r"[a-z]{3,}", fold(re.sub(r"{\w+}", " ", t))) if w not in COMMON and w[:5] not in COMMON}
+
+
+def leaks(bench, dev, blind):
+    """Stop paraphrases of a test from reaching the training phrases. We caught ourselves doing it once."""
+    exams = [stems(t) for t in [b["text"] for b in bench] + dev + blind]
+    cores = [(c, stems(c)) for lang in HARD for _, _, c in HARD[lang]]
+    bad = [(c, sorted(e)) for c, s in cores for e in exams if len(s & e) >= 2 and len(s & e) / min(len(s), len(e)) >= 0.5]
+    assert not bad, "too close to a test message:\n" + "\n".join(f"{c}  ~  {e}" for c, e in bad)
+
+
 def check(bench: list[dict], rows: list[dict]):
     dev = [x.split("|", 1)[1] for x in (HERE / "dev.txt").read_text().splitlines() if x and x[0] != "#"]
     norm = lambda t: " ".join(re.findall(r"\w+", fold(t)))  # noqa: E731
     texts = {norm(r["text"]) for r in rows}
     dup = [t for t in [b["text"] for b in bench] + dev if norm(t) in texts]
+    blind = [x.split("|", 4)[4].strip("| ") for x in (HERE / "blind.txt").read_text().splitlines() if x and x[0] != "#"]
+    assert not [t for t in blind if norm(t) in texts]
+    leaks(bench, dev, blind)
     seen_names = {fold(p["name"]) for r in rows for p in json.loads(r["completion"])["people"] if p["name"] and " " in p["name"]}
     shared = [p["name"] for b in bench for p in b["gold"]["people"] if p["name"] and fold(p["name"]) in seen_names]
     assert not shared, shared

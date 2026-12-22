@@ -44,8 +44,7 @@ def load():
     return _weights
 
 
-def classify(text: str) -> tuple[str, float, float] | None:
-    """Best intent, how sure, and the chance that it is medical."""
+def probabilities(text: str) -> list[float] | None:
     w = load()
     if not w:
         return None
@@ -54,5 +53,13 @@ def classify(text: str) -> tuple[str, float, float] | None:
     z = [bias[c] + scale * sum(v * table[k * n + c] for k, v in f.items()) for c in range(n)]
     top = max(z)
     p = [math.exp(x - top) for x in z]
-    best = max(range(n), key=lambda c: p[c])
-    return INTENTS[best], p[best] / sum(p), p[INTENTS.index("medical")] / sum(p)
+    return [x / sum(p) for x in p]
+
+
+def classify(text: str) -> tuple[str, float, float] | None:
+    """Best intent, how sure, and the chance that it is medical."""
+    p = probabilities(text)
+    if not p:
+        return None
+    best = max(range(len(p)), key=lambda c: p[c])
+    return INTENTS[best], p[best], p[INTENTS.index("medical")]

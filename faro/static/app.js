@@ -15,8 +15,8 @@ const T = {
     stats: { people_safe: "reported safe", searching: "searches open", reunited: "reunited", urgent: "urgent" },
     ask: "Have them asked first", sign: (n, k) => `${n} of ${k} coordinators signed.`, wants: "They asked FARO to tell their family.", proxy: "Asked through the shelter.",
     find: "Find a case", all: "All", nothing: "No case matches. Clear the search or pick another group.",
-    guideH: "How to decide", guide: ["Start with the red cases. FARO puts any health risk first, even when it is not sure.", "A yellow band needs you. Read both names, ages and the reasons before you sign.", "If someone else reported the person, choose “Have them asked first”. It costs one email and protects them.", "Without a clear yes you can only share that the person wrote, never where they are.", "For a minor, two different coordinators sign.", "If a message mentions a death, call the family yourself. FARO will not say a word.", "If the reading is wrong, correct it. FARO looks for matches again at once."],
-    doubt: "FARO is not sure about this one", show: "Show contact", none_c: "No phone given", more: (n) => `and ${n} more`,
+    guideH: "How to decide", guide: ["Start with the red cases. FARO puts any health risk first, even when it is not sure. Press “I have it” so nobody goes twice.", "A yellow band needs you. Read both names, ages and the reasons before you sign.", "If someone else reported the person, choose “Have them asked first”. It costs one email and protects them.", "Without a clear yes you can only share that the person wrote, never where they are.", "For a minor, two different coordinators sign.", "If a message mentions a death, call the family yourself. FARO will not say a word.", "If the reading is wrong, correct it. FARO looks for matches again at once."],
+    doubt: "FARO is not sure about this one", take: "I have it", taken: (w) => w ? `Taken by ${w}` : "You have this case", letgo: "Let it go", whole: "FARO read this risk from the whole message, not from one word.", show: "Show contact", none_c: "No phone given", more: (n) => `and ${n} more`,
     chain: (ok) => ok ? "The record is intact: no past line was changed." : "Warning: a past line of this record was changed.",
     turn: "Your turn: decide as the coordinator, in the yellow band.",
     done: "Story finished. Pick another one, or write your own email.",
@@ -28,7 +28,7 @@ const T = {
     states: { asked: "Asked, waiting for a yes", approval: "Needs your decision", connected: "Both told", declined: "Said no, nothing shared", rejected: "Not the same person" },
     approve: "Tell the family", status: "Tell the family, without the place", reject: "Not the same person", minor: "A minor is involved: consent and a coordinator are both required.",
     late: "No answer for over 30 minutes.", yes: "They said yes.", noyes: "There is no clear yes, so the place will not be shared.",
-    reading: (m) => m === "built-in reader" ? "Built-in reader, trained model not connected" : `Reading with ${m}`,
+    reading: (m) => m.endsWith(" reader") ? "FARO’s own reader, Adaption model not connected" : `Reading with ${m}`,
     waiting: (n) => `${n} waiting to send`, failed: (n) => `${n} failed`, ago: (m) => m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`,
     reasons: {}, foot: "FARO connects people and orders cases. It does not send rescue or give medical advice. In immediate danger, call emergency services.",
     try: (a) => ` To try the real inbox, write to ${a}.`, offline: "The server did not answer. Your text is still here; try again.",
@@ -45,8 +45,8 @@ const T = {
     stats: { people_safe: "a salvo", searching: "búsquedas abiertas", reunited: "reunidos", urgent: "urgentes" },
     ask: "Que le pregunten primero", sign: (n, k) => `Firmaron ${n} de ${k} coordinadores.`, wants: "Pidió que avisaran a su familia.", proxy: "Preguntado a través del refugio.",
     find: "Buscar un caso", all: "Todos", nothing: "Ningún caso coincide. Borra la búsqueda o elige otro grupo.",
-    guideH: "Cómo decidir", guide: ["Empieza por los casos rojos. FARO pone primero cualquier riesgo de salud, aunque tenga dudas.", "Una franja amarilla te necesita. Lee los nombres, las edades y las razones antes de firmar.", "Si otra persona reportó el caso, elige «Que le pregunten primero». Cuesta un correo y la protege.", "Sin un sí claro solo puedes contar que la persona escribió, nunca dónde está.", "Con un menor firman dos coordinadores distintos.", "Si un mensaje menciona una muerte, llama tú a la familia. FARO no dirá nada.", "Si la lectura está mal, corrígela. FARO vuelve a buscar coincidencias al instante."],
-    doubt: "FARO no está seguro de este caso", show: "Ver contacto", none_c: "No dio teléfono", more: (n) => `y ${n} más`,
+    guideH: "Cómo decidir", guide: ["Empieza por los casos rojos. FARO pone primero cualquier riesgo de salud, aunque tenga dudas. Presiona «Yo lo atiendo» para que nadie vaya dos veces.", "Una franja amarilla te necesita. Lee los nombres, las edades y las razones antes de firmar.", "Si otra persona reportó el caso, elige «Que le pregunten primero». Cuesta un correo y la protege.", "Sin un sí claro solo puedes contar que la persona escribió, nunca dónde está.", "Con un menor firman dos coordinadores distintos.", "Si un mensaje menciona una muerte, llama tú a la familia. FARO no dirá nada.", "Si la lectura está mal, corrígela. FARO vuelve a buscar coincidencias al instante."],
+    doubt: "FARO no está seguro de este caso", take: "Yo lo atiendo", taken: (w) => w ? `Lo atiende ${w}` : "Tú atiendes este caso", letgo: "Dejar el caso", whole: "FARO dedujo este riesgo del mensaje completo, no de una palabra.", show: "Ver contacto", none_c: "No dio teléfono", more: (n) => `y ${n} más`,
     chain: (ok) => ok ? "El registro está intacto: nadie cambió una línea pasada." : "Atención: se cambió una línea pasada de este registro.",
     turn: "Te toca: decide como coordinador, en la franja amarilla.",
     done: "Historia terminada. Elige otra o escribe tu propio correo.",
@@ -58,9 +58,9 @@ const T = {
     states: { asked: "Preguntado, esperando un sí", approval: "Requiere tu decisión", connected: "Ambos avisados", declined: "Dijo que no, nada compartido", rejected: "No es la misma persona" },
     approve: "Avisar a la familia", status: "Avisar a la familia, sin el lugar", reject: "No es la misma persona", minor: "Hay un menor: hacen falta su consentimiento y un coordinador.",
     late: "Sin respuesta en más de 30 minutos.", yes: "Dijo que sí.", noyes: "No hay un sí claro, así que el lugar no se comparte.",
-    reading: (m) => m === "built-in reader" ? "Lector incluido, modelo entrenado sin conectar" : `Lectura con ${m}`,
+    reading: (m) => m.endsWith(" reader") ? "Lector propio de FARO, modelo de Adaption sin conectar" : `Lectura con ${m}`,
     waiting: (n) => `${n} por enviar`, failed: (n) => `${n} fallidos`, ago: (m) => m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`,
-    reasons: { "first name matches": "nombre coincide", "surname matches": "apellido coincide", "a surname is missing": "falta un apellido", "both surnames match": "ambos apellidos coinciden", "the other surname differs": "el otro apellido difiere", "same names in a different order": "mismos nombres en otro orden", "may go by a middle name": "quizá usa su segundo nombre", "mentions a death: only a person may speak with the family": "menciona una muerte, solo una persona puede hablar con la familia", "sender could not be verified": "no se pudo verificar quién escribe", "message flagged as suspicious": "mensaje marcado como sospechoso", "many searches from one address": "muchas búsquedas desde una misma dirección", "several people refused contact with this address": "varias personas rechazaron el contacto con esta dirección", "age matches": "edad coincide", "same place mentioned": "mencionan el mismo lugar" },
+    reasons: { "first name matches": "nombre coincide", "surname matches": "apellido coincide", "a surname is missing": "falta un apellido", "both surnames match": "ambos apellidos coinciden", "the other surname differs": "el otro apellido difiere", "same names in a different order": "mismos nombres en otro orden", "may go by a middle name": "quizá usa su segundo nombre", "mentions a death: only a person may speak with the family": "menciona una muerte, solo una persona puede hablar con la familia", "sender could not be verified": "no se pudo verificar quién escribe", "message flagged as suspicious": "mensaje marcado como sospechoso", "many searches from one address": "muchas búsquedas desde una misma dirección", "several people refused contact with this address": "varias personas rechazaron el contacto con esta dirección", "the middle names differ": "los segundos nombres difieren", "the messages speak of a man and a woman": "un mensaje habla de un hombre y el otro de una mujer", "age matches": "edad coincide", "same place mentioned": "mencionan el mismo lugar" },
     foot: "FARO conecta personas y ordena casos. No envía rescate ni da consejo médico. En peligro inmediato, llama a emergencias.",
     try: (a) => ` Para probar el buzón real, escribe a ${a}.`, offline: "El servidor no respondió. Tu texto sigue aquí; intenta de nuevo.",
     steps: { reunion: ["Rosa escribe: busca a Diego, 14 años", "Diego escribe desde el refugio", "Diego responde que sí"],
@@ -179,6 +179,12 @@ function drawLinks() {
   known = new Set(list.map((m) => m.id + m.state)).add("ready");
 }
 
+function marked(c) {  // the words FARO based its reading on
+  const p = el("p", "text"), chars = Array.from(c.text); let at = 0;
+  for (const [a, b, kind] of c.marks) { p.append(chars.slice(at, a).join(""), el("mark", kind, chars.slice(a, b).join(""))); at = b; }
+  p.append(chars.slice(at).join("")); return p;
+}
+
 function drawCases() {
   const t = T[lang];
   if (!state.cases.length) { $("cases").replaceChildren(el("p", "", t.none)); return; }
@@ -194,7 +200,9 @@ function drawCases() {
     if (f.people.length) bits.push(`${t.person}: ${f.people.map(who).join("; ")}${c.count > f.people.length ? " " + t.more(c.count - f.people.length) : ""}`);
     if (f.location) bits.push(`${t.place}: ${f.location}`);
     if (f.reporter && !f.people.some((p) => p.name === f.reporter)) bits.push(`${t.from}: ${f.reporter}`);
-    mid.append(el("p", "text", c.text), el("p", "facts", bits.join(". ")));
+    mid.append(marked(c), el("p", "facts", bits.join(". ")));
+    if (c.taken_by) mid.append(el("p", "taken", t.taken(c.taken_by === (state.user || "coordinator") ? "" : c.taken_by)));
+    if (f.medical && c.text && !c.marks.some((m) => m[2] === "health")) mid.append(el("p", "facts", t.whole));
     if (f.unsure) mid.append(el("p", "doubt", t.doubt));
     if (opened[c.id]) mid.append(el("p", "facts", `${opened[c.id].email}. ${t.contact}: ${opened[c.id].contact || t.none_c}`));
     if (c.review) mid.append(el("p", "flag", `${t.review}: ${t.reasons[c.review] || c.review}`));
@@ -202,6 +210,8 @@ function drawCases() {
     s.id = "fix" + c.id; l.htmlFor = s.id;
     for (const [v, n] of Object.entries(t.kinds)) { const o = el("option", "", n); o.value = v; o.selected = v === f.intent; s.append(o); }
     s.onchange = () => call(`/cases/${c.id}`, { intent: s.value });
+    const me = state.user || "coordinator";
+    if (state.role !== "viewer" && c.priority <= 1 && (!c.taken_by || c.taken_by === me)) side.append(btn(c.taken_by ? t.letgo : t.take, c.taken_by ? "" : "take", () => call(`/cases/${c.id}/take`, {})));
     if (state.role !== "viewer") side.append(l, s);
     if (state.role !== "viewer" && !opened[c.id]) side.append(btn(t.show, "", () => reveal(c.id)));
     if (c.review && state.role !== "viewer") side.append(btn(t.clear, "", () => call(`/cases/${c.id}`, { clear_review: true })));

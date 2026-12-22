@@ -20,6 +20,12 @@ For the people who sit at the desk. The short version is inside the panel, under
 | Mentions a death | FARO has gone silent on purpose | Confirm with the authority on site. Then one person calls the family. Never by email |
 | Sender could not be verified | The address may be forged | Reach the person another way before you trust it |
 
+## Emergencies
+- Press "I have it" when you take a red case. The others see your name and the reminder emails stop.
+- If the writer sends more news about it, the case is free again: look at it once more.
+- The underlined words are what FARO based its reading on. If no word is marked in red, it judged by the whole message: read it with care.
+- FARO marks some calm messages red. Correct them, it takes one click.
+
 ## Never
 - Tell a family "we found them". Say "someone with this name wrote to us".
 - Open contact details without needing them. Every look is recorded with your name.

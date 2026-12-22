@@ -3,6 +3,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY faro faro
+# The open language model, checked by hash. If the download fails the image still builds and FARO uses its small reader.
+RUN python -m faro.get_model || echo "no language model: small reader only"
 ENV FARO_DB=/data/faro.db
 RUN mkdir -p /data
 ENV PORT=8080

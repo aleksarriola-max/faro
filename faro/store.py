@@ -38,6 +38,10 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript(SCHEMA)
+        have = {r["name"] for r in self.db.execute("PRAGMA table_info(cases)")}
+        for col in ("taken_by TEXT", "alerted REAL DEFAULT 0"):  # added after the first release
+            if col.split()[0] not in have:
+                self.db.execute(f"ALTER TABLE cases ADD COLUMN {col}")
 
     def rows(self, sql: str, *args) -> list[dict]:
         with self.lock:

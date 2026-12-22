@@ -1,0 +1,21 @@
+{
+ "messages": 60,
+ "intent_accuracy": 0.75,
+ "intent_recall": {
+  "safe": "7/10",
+  "help": "7/10",
+  "medical": "10/10",
+  "search": "6/10",
+  "offer": "6/10",
+  "other": "9/10"
+ },
+ "medical_recall": "11/11",
+ "medical_false_alarms": 9,
+ "extraction_f1_exact": {
+  "person name": 0.818,
+  "age": 1.0,
+  "reporter": 0.706,
+  "location": 0.333,
+  "contact": null
+ }
+}

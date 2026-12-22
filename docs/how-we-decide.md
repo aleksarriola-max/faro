@@ -13,6 +13,17 @@ Code decides, not the model. Every link shows its reasons in the panel.
 
 Spellings that sound alike in Spanish are the same (Torrez and Torres, Bictor and Víctor), and so are common nicknames (Pepe and José). Lists that write the surname first are understood.
 
+## The skeptic
+
+`faro/match.py` adds up what agrees. `faro/skeptic.py` then looks only for what does not fit, and can never make a link stronger.
+
+| What does not fit | Result |
+| --- | --- |
+| They look for a small child, the person found is an adult | No question |
+| They look for a grandparent, the person found is under 30 | No question |
+| Middle names differ (Ana María, Ana Lucía) | Medium at most, shown to the coordinator |
+| One message speaks of a man, the other of a woman | Medium at most, shown to the coordinator |
+
 ## What the simulation taught us
 
 `scripts/simulate.py` creates a town where we know who is who: few names, two surnames, slips, missing ages, shelter lists and impostors. Our first version passed all its tests and still told 22 families in 2,000 people about the wrong person. That led to four rules:

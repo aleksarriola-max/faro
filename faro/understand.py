@@ -10,6 +10,8 @@ import json
 import logging
 import re
 import unicodedata
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
 import httpx
@@ -66,7 +68,7 @@ DEATH = re.compile(
     r"\b(?:esta|estan|encontraron|encontramos|vi) (?:\w+ ){0,3}?muert[oa]s?\b(?! de (?:miedo|hambre|sed|frio|cansancio|sueno))|"
     r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b"
 )
-SELF_HARM = re.compile(r"quiero morir|matarme|quitarme la vida|suicid|kill myself|want to die|end my life|hurt myself")
+SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|killing (?:my|him|her)self|end my life|hurt myself")
 SEARCH = re.compile(
     r"\bbusc|no (?:lo |la |los |las )?encuentr|no (?:me )?contesta|no aparece|desaparecid|"
     r"alguien (?:ha visto|sabe|vio)|han visto|no se nada de|sin noticias de|"
@@ -151,8 +153,13 @@ def detect_language(text: str) -> str:
     return "en" if en > es else "es"
 
 
+_DENIED = re.compile(
+    r"\b(?:sin|ni|ningun[oa]?|nadie|no (?:hay|hubo|tengo|tiene|tenemos|esta|estoy|estan|estamos)|no one|nobody|not|no|never|without)\b(?: \w+){0,2}? "
+    r"(?:herid\w*|lastimad\w*|enferm\w*|ambulanc\w*|injur\w*|wound\w*|hurt|sick|ill|burn\w*|bleeding|fever|fiebre|sangre)\b(?:,? (?:ni|or|nor|o) \w+)?")
+
+
 def medical_signal(text: str) -> bool:
-    t = fold(text)
+    t = _DENIED.sub(" ", fold(text))
     return bool(MEDICAL.search(t) or SELF_HARM.search(t))
 
 
@@ -174,7 +181,7 @@ def _clean_name(raw: str | None) -> str | None:
 
 def by_rules(text: str) -> Understanding:
     """Transparent baseline: the number the trained model has to beat, and the fallback if it is down."""
-    t = fold(text)
+    t = _DENIED.sub(" sin heridas ", fold(text))
     medical = medical_signal(text)
     if SEARCH.search(t):
         intent = "search"
@@ -235,6 +242,30 @@ def _supported(value: str | None, source: str) -> str | None:
     return value if words and all(w in have for w in words) else None
 
 
+def problem(raw: str, text: str) -> str | None:
+    """What is wrong with a completion, in words the model can act on. None if nothing is."""
+    try:
+        parse_model_output(raw, text)
+        data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+    except ValueError as e:
+        return str(e)[:120]
+    people = [p for p in data.get("people") or [] if isinstance(p, dict)]
+    for label, v in [("name", p.get("name")) for p in people] + [(k, data.get(k)) for k in ("reporter", "location", "contact")]:
+        v = _text_or_none(v)
+        if v and not _supported(v, text):
+            return f"the {label} {v[:60]!r} is not in the email"
+    for p in people:
+        if p.get("age") is not None and not _age(p["age"], text):
+            return f"the age {str(p['age'])[:10]} is not in the email"
+    return None
+
+
+def _age(age, text: str) -> int | None:
+    """The number must stand alone in the message: 4 is not in "14"."""
+    ok = isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 120 and re.search(rf"(?<!\d){age}(?!\d)", text)
+    return age if ok else None
+
+
 def parse_model_output(raw: str, text: str) -> Understanding:
     """Validate a completion. Raises ValueError if it is unusable."""
     start, end = raw.find("{"), raw.rfind("}")
@@ -248,8 +279,7 @@ def parse_model_output(raw: str, text: str) -> Understanding:
         if not isinstance(p, dict):
             continue
         name = _supported(_text_or_none(p.get("name"), 80), text)
-        age = p.get("age")
-        age = age if isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 120 and str(age) in text else None
+        age = _age(p.get("age"), text)
         if name or age is not None:
             people.append({"name": name, "age": age})
     language = data.get("language")
@@ -262,10 +292,10 @@ def parse_model_output(raw: str, text: str) -> Understanding:
     )
 
 
-def _with_context(u: Understanding, text: str) -> Understanding:
+def _with_context(u: Understanding, text: str, found=None) -> Understanding:
     """Names and places from the tagger, which reads context; the rules fill in what it leaves empty."""
     from .tagger import spans
-    found = spans(text)
+    found = found or spans(text)
     if not found:
         return u
     def tidy(v):
@@ -297,44 +327,86 @@ def _with_context(u: Understanding, text: str) -> Understanding:
 
 _PLURAL = re.compile(r"\b(?:estamos|salimos|llegamos|nosotros|somos|we|we're|us|both)\b")
 _BARE_AGE = re.compile(r"[\s,(]{1,3}(\d{1,3})\b(?![-\d:])")
-MEDICAL_DOUBT = 0.15
+MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
+MEDICAL_DOUBT_DEEP = 0.5  # on data/dev.txt real emergencies start at 0.65 and ordinary messages stop at 0.47
 
 
 def read_offline(text: str) -> Understanding:
-    """What FARO uses without the trained model: a small classifier for the intent, a small tagger for names and places, rules for the rest."""
-    from .local_reader import classify
-    u, guess = by_rules(text), classify(text)
+    """What FARO uses without the trained model: an open multilingual model with our own heads, and rules for the rest.
+    If the language model file is missing, a 400 KB classifier and tagger take its place."""
+    from . import semantic
+    from .local_reader import classify, probabilities
+    u, guess, deep = by_rules(text), None, None
+    if semantic.ready():
+        deep = semantic.read(text)
+        small = probabilities(text) or [1 / 6] * 6
+        p = [a ** 0.7 * b ** 0.3 for a, b in zip(deep["intent"].tolist(), small)]  # the small reader gets a minority vote; share chosen on data/dev.txt
+        best = p.index(max(p))
+        guess = INTENTS[best], p[best] / sum(p), deep["risk"]
+    else:
+        guess = classify(text)
     if guess:
         intent, sure, risk = guess
         if sure < 0.4 and u.intent != "other":
             intent = u.intent
         calm = intent in ("offer", "other")
-        u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= MEDICAL_DOUBT))  # a false alarm costs a minute
-        u.intent, u.unsure, u.source = intent, sure < 0.5, "built-in reader"
+        u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= (MEDICAL_DOUBT_DEEP if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
+        u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]
-    return _with_context(u, text)
+    return _with_context(u, text, deep["spans"] if deep else None)
+
+
+def _disagree(a: Understanding, b: Understanding) -> bool:
+    """Both name someone, and not the same people: the likely sign of a swapped writer and missing person."""
+    x, y = ({fold(p["name"]).split()[0] for p in u.people if p["name"]} for u in (a, b))
+    writer = {fold(b.reporter).split()[0]} if b.reporter else set()
+    return bool(x and y and not x & y) or (a.intent == "search" and bool(x & writer))  # nobody looks for themselves
 
 
 class Understander:
     """Calls any OpenAI-compatible endpoint serving the trained weights. Without one, uses rules."""
 
-    def __init__(self, base_url: str = "", model: str = "", api_key: str = "", timeout: float = 45):
-        self.base_url, self.model, self.api_key, self.timeout = base_url.rstrip("/"), model, api_key, timeout
+    def __init__(self, base_url: str = "", model: str = "", api_key: str = "", timeout: float = 45, shadow: bool = False):
+        self.base_url, self.model, self.api_key, self.timeout, self.shadow = base_url.rstrip("/"), model, api_key, timeout, shadow
+        self.stats, self._pool = Counter(), ThreadPoolExecutor(1) if shadow else None
 
     @property
     def name(self) -> str:
-        return self.model if self.base_url and self.model else "built-in reader"
+        from . import semantic
+        own = "multilingual reader" if semantic.ready() else "built-in reader"
+        return own if self.shadow or not (self.base_url and self.model) else self.model
 
-    def ask_model(self, text: str) -> Understanding:
+    def _compare(self, text: str, own: Understanding):
+        """Shadow mode: the new model reads the same mail and decides nothing. Only totals are kept."""
+        try:
+            u = self.ask_model(text)
+        except Exception:
+            self.stats["shadow failed"] += 1
+            return
+        self.stats["shadow read"] += 1
+        self.stats["same intent"] += u.intent == own.intent
+        self.stats["health risk only we saw"] += own.medical and not u.medical
+        self.stats["health risk only the model saw"] += u.medical and not own.medical
+
+    def _call(self, text: str, again: list | None = None) -> str:
         r = httpx.post(
             f"{self.base_url}/chat/completions", timeout=self.timeout,
             headers={"Authorization": f"Bearer {self.api_key}"} if self.api_key else {},
             json={"model": self.model, "temperature": 0, "max_tokens": 400,
-                  "messages": [{"role": "user", "content": f"{SYSTEM_PROMPT}\n\nEmail:\n{text}"}]},  # same shape as data/train.jsonl
+                  "messages": [{"role": "user", "content": f"{SYSTEM_PROMPT}\n\nEmail:\n{text}"}] + (again or [])},  # same shape as data/train.jsonl
         )
         r.raise_for_status()
-        return parse_model_output(r.json()["choices"][0]["message"]["content"], text)
+        return r.json()["choices"][0]["message"]["content"]
+
+    def ask_model(self, text: str) -> Understanding:
+        """Ask, check, and if a check fails ask once more saying exactly what was wrong. A second failure is a failure."""
+        raw = self._call(text)
+        why = problem(raw, text)
+        if why:
+            self.stats["asked again"] += 1
+            raw = self._call(text, [{"role": "assistant", "content": raw[:1500]}, {"role": "user", "content": f"That answer was rejected: {why}. Return the corrected JSON only."}])
+        return parse_model_output(raw, text)
 
     def __call__(self, text: str) -> Understanding:
         from .roster import read_list  # here to avoid a circular import
@@ -344,6 +416,10 @@ class Understander:
         text = text.strip()[:4000]
         if not (self.base_url and self.model):
             return read_offline(text)
+        if self.shadow:
+            own = read_offline(text)
+            self._pool.submit(self._compare, text, own)
+            return own
         try:
             u = self.ask_model(text)
         except Exception as e:  # the case must survive any model failure
@@ -351,6 +427,9 @@ class Understander:
             u = read_offline(text)
             u.source += " (trained model unavailable)"
             return u
-        if u.intent not in ("offer", "other") and not u.medical and medical_signal(text):
+        own = read_offline(text)  # a second opinion that costs milliseconds
+        if u.intent not in ("offer", "other") and not u.medical and (medical_signal(text) or own.medical):
             u.medical, u.source = True, "model + medical safety net"
+        if u.intent != own.intent or _disagree(u, own):
+            u.unsure = True  # two readers, two answers: a person looks
         return u

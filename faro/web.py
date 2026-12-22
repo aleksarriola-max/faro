@@ -29,7 +29,7 @@ log = logging.getLogger("faro.web")
 STATIC = Path(__file__).parent / "static"
 env = os.environ.get
 
-understander = Understander(env("FARO_MODEL_URL", ""), env("FARO_MODEL_NAME", ""), env("FARO_MODEL_KEY", ""))
+understander = Understander(env("FARO_MODEL_URL", ""), env("FARO_MODEL_NAME", ""), env("FARO_MODEL_KEY", ""), shadow=env("FARO_MODEL_SHADOW") == "1")
 OIDC = all(env(k) for k in ("SSOJET_ISSUER", "SSOJET_CLIENT_ID", "SSOJET_CLIENT_SECRET", "SESSION_SECRET"))
 ROLES = ("viewer", "coordinator", "admin")  # each one can do everything the previous one can
 PEOPLE = {e.strip().lower(): role for role in ROLES for e in env(f"FARO_{role.upper()}S", "").split(",") if e.strip()}
@@ -37,6 +37,7 @@ FRESH = int(env("FARO_FRESH_MINUTES", "30")) * 60  # decisions about people need
 REQUIRE_MFA = env("FARO_REQUIRE_MFA") == "1"
 RETENTION = int(env("FARO_RETENTION_DAYS", "30"))
 LIVE_ADDRESS = env("FARO_ADDRESS", "")
+ALERT_TO = [e.strip() for e in env("FARO_ALERT_EMAILS", "").split(",") if e.strip()]
 
 live: Agent | None = None
 wake = threading.Event()
@@ -50,7 +51,7 @@ def start_live() -> Agent | None:
     path = env("FARO_DB", "data/faro.db")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     return Agent(Store(path), understander, AgentboxdMail(env("AGENTBOXD_INBOX_ID"), env("AGENTBOXD_WEBHOOK_SECRET")),
-                 retention_days=RETENTION, minor_approvals=2)
+                 retention_days=RETENTION, minor_approvals=2, alert_to=ALERT_TO, panel=env("FARO_URL", "").rstrip("/") + "/coordination" if env("FARO_URL") else "")
 
 
 def worker():
@@ -125,6 +126,10 @@ def health():
     out = {"ok": True, "mail": bool(live), "model": understander.name}
     if live:  # anyone can note this value today and check tomorrow that the past was not rewritten
         out["audit_head"] = live.s.head()
+        late = live.untaken()
+        out["oldest_untaken_emergency_minutes"] = int((time.time() - late[0]["created"]) // 60) if late else 0
+        if understander.stats:
+            out["reader"] = dict(understander.stats)
     return out
 
 
@@ -154,7 +159,7 @@ def schedules():
     if live:
         n = live.s.row("SELECT (SELECT count(*) FROM inbox WHERE status='new')+(SELECT count(*) FROM outbox WHERE status='new')"
                        "+(SELECT count(*) FROM matches WHERE state IN ('queued','asked')) n")["n"]
-        busy = n > 0
+        busy = n > 0 or bool(live.untaken())
     return [{"id": "faro-work", "cron": "*/5 * * * *" if busy else "0 * * * *", "tz": "UTC", "prompt": "Check mail and retries", "enabled": True}]
 
 
@@ -227,6 +232,12 @@ def demo_contact(cid: int, request: Request):
     if not found:
         raise HTTPException(404, "That case no longer exists.")
     return found
+
+
+@app.post("/api/demo/cases/{cid}/take")
+def demo_take(cid: int, request: Request):
+    r = room(request)
+    return act(r.agent, r.agent.take(cid, "coordinator"), r.state)
 
 
 @app.post("/api/demo/matches/{mid}")
@@ -334,6 +345,12 @@ def live_contact(cid: int, request: Request):
     if not found:
         raise HTTPException(404, "That case no longer exists.")
     return found
+
+
+@app.post("/api/live/cases/{cid}/take")
+def live_take(cid: int, request: Request):
+    who = member(request, "coordinator")
+    return act(live, live.take(cid, who), lambda: live_view(who))
 
 
 @app.post("/api/live/matches/{mid}")

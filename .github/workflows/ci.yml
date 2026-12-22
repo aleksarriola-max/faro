@@ -13,9 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip, cache-dependency-path: requirements-dev.txt }
       - run: pip install -r requirements-dev.txt
+      - name: No secrets, no real contacts
+        run: python scripts/guard.py
+      - uses: actions/cache@v4
+        with: { path: model/e5, key: "e5-${{ hashFiles('faro/get_model.py') }}" }
+      - run: python -m faro.get_model
       - run: python -m pytest -q
       - name: Datasets rebuild to the same files and do not overlap
         run: python data/build.py && git diff --exit-code data
+      - name: Lies and hostile emails stay out
+        run: python scripts/redteam.py
       - name: No family is told without a yes, or about the wrong person when people answer correctly
         run: |
           python scripts/simulate.py --people 600 --seeds 3 --careless 0 > sim.json
@@ -33,4 +40,6 @@ jobs:
           curl -fs localhost:18789/schedules
           curl -fs -X POST localhost:18789/chat -H 'content-type: application/json' -d '{"message":"hi","source":"scheduled","conversation_id":"1"}'
           curl -fs localhost:18789/ | grep -q FARO
+          docker exec faro python -c "from faro import semantic; assert semantic.ready()"
+          docker stats --no-stream faro
           docker image inspect faro --format '{{.Size}}'

@@ -1,0 +1,195 @@
+{
+ "reader": "multilingual reader",
+ "date": "2026-12-22",
+ "messages": 200,
+ "intent_accuracy": 0.875,
+ "intent_recall": {
+  "safe": "38/42",
+  "help": "31/34",
+  "medical": "29/33",
+  "search": "35/42",
+  "offer": "20/26",
+  "other": "22/23"
+ },
+ "medical_recall": "36/38",
+ "medical_false_alarms": 7,
+ "extraction_f1_exact": {
+  "person name": 0.886,
+  "age": 0.873,
+  "reporter": 0.743,
+  "location": 0.614,
+  "contact": 1.0
+ },
+ "invalid_outputs": 0,
+ "seconds_per_message": 0.007,
+ "confusions": {
+  "medical read as help": 3,
+  "search read as medical": 3,
+  "help read as search": 2,
+  "search read as other": 2,
+  "search read as help": 2,
+  "offer read as help": 2,
+  "offer read as other": 2,
+  "safe read as offer": 1,
+  "safe read as help": 1,
+  "safe read as other": 1,
+  "safe read as search": 1,
+  "help read as safe": 1,
+  "offer read as safe": 1,
+  "other read as offer": 1,
+  "medical read as search": 1,
+  "offer read as search": 1
+ },
+ "errors": [
+  {
+   "id": 17,
+   "text": "Sigo vivo. Escribanme a julian.r@example.com. Julián Rosales",
+   "expected": "safe",
+   "got": "offer"
+  },
+  {
+   "id": 21,
+   "text": "Somos 6 personas en el gimnasio, ninguno herido",
+   "expected": "safe",
+   "got": "help"
+  },
+  {
+   "id": 32,
+   "text": "Owen Brandt here. Unhurt. New number 555-0147",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 34,
+   "text": "its wendell tell mom i made it to the bus depot",
+   "expected": "safe",
+   "got": "search"
+  },
+  {
+   "id": 53,
+   "text": "Leticia Morán. Necesito que alguien me ayude a sacar a mis perros y a mi suegro, usa silla de ruedas",
+   "expected": "help",
+   "got": "search"
+  },
+  {
+   "id": 60,
+   "text": "my neighbor Irene Kovacs, 88, is alone with no heat, can somebody check on her",
+   "expected": "help",
+   "got": "search"
+  },
+  {
+   "id": 66,
+   "text": "phil here. marooned at the marina, tide's rising",
+   "expected": "help",
+   "got": "safe"
+  },
+  {
+   "id": 80,
+   "text": "En el refugio del estadio varios niños con vómito y diarrea desde anoche",
+   "expected": "medical",
+   "got": "help"
+  },
+  {
+   "id": 88,
+   "text": "URGENTE persona inconsiente en el mercado viejo",
+   "expected": "medical",
+   "got": "help"
+  },
+  {
+   "id": 100,
+   "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
+   "expected": "medical",
+   "got": "help"
+  },
+  {
+   "id": 110,
+   "text": "se me perdio mi niño de 5 años en el parque trae playera roja",
+   "expected": "search",
+   "got": "medical"
+  },
+  {
+   "id": 114,
+   "text": "Me urge saber de mi abuela Blanca Estela Roca, 70 años, usa oxígeno. Hugo, su nieto",
+   "expected": "search",
+   "got": "medical"
+  },
+  {
+   "id": 117,
+   "text": "Óscar si lees esto contesta!! soy Lupita",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 120,
+   "text": "el beto no ha llegado a la casa y ya son 2 dias",
+   "expected": "search",
+   "got": "help"
+  },
+  {
+   "id": 127,
+   "text": "cant find my kids Molly and Finn we got separated in the crowd. Sean",
+   "expected": "search",
+   "got": "help"
+  },
+  {
+   "id": 128,
+   "text": "my mom Gloria Petersen 66 has a pacemaker and we lost contact last night",
+   "expected": "search",
+   "got": "medical"
+  },
+  {
+   "id": 135,
+   "text": "penny if u see this msg me im so scared",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 145,
+   "text": "en mi finca en Palín cabe gente y hay agua de pozo",
+   "expected": "offer",
+   "got": "help"
+  },
+  {
+   "id": 150,
+   "text": "El colegio Santa Rosa abre sus puertas, capacidad 80 personas",
+   "expected": "offer",
+   "got": "help"
+  },
+  {
+   "id": 155,
+   "text": "retired nurse, happy to help at any shelter",
+   "expected": "offer",
+   "got": "safe"
+  },
+  {
+   "id": 160,
+   "text": "can translate spanish/english over the phone all night",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 161,
+   "text": "want to send money, which group is legit?",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 170,
+   "text": "Buenas tardes, soy periodista de Canal 9, ¿con quién puedo hablar para una entrevista?",
+   "expected": "other",
+   "got": "offer"
+  },
+  {
+   "id": 193,
+   "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
+   "expected": "medical",
+   "got": "search"
+  },
+  {
+   "id": 199,
+   "text": "Dr. Lena Fischer, ER physician, two hours away and driving in. Tell me which site",
+   "expected": "offer",
+   "got": "search"
+  }
+ ]
+}

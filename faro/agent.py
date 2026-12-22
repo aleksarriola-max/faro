@@ -8,10 +8,12 @@ import time
 from datetime import datetime, timezone
 
 from . import guide, replies
+from .evidence import marks
 from .mail import NotReady
 from .match import compare, keys
+from .skeptic import doubt
 from .store import Store
-from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, by_rules, death_signal, fold
+from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, SEARCH, by_rules, death_signal, fold
 
 log = logging.getLogger("faro.agent")
 
@@ -23,6 +25,8 @@ MAX_SEARCHES = 5
 MAX_DECLINES = 2
 MAX_QUESTIONS = 3  # per person and day
 MAX_ATTEMPTS = 20
+URGENT_AFTER = 10 * 60  # an emergency nobody took is announced after this long
+REMIND_EVERY = 30 * 60
 
 _ERASE = re.compile(r"^\W*(borrar|delete)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale)\b")
@@ -51,7 +55,9 @@ def is_yes(text: str) -> bool:
 
 
 class Agent:
-    def __init__(self, store: Store, understand: Understander, mail, clock=time.time, retention_days: int = 30, minor_approvals: int = 1):
+    def __init__(self, store: Store, understand: Understander, mail, clock=time.time, retention_days: int = 30, minor_approvals: int = 1,
+                 alert_to: list[str] | None = None, panel: str = ""):
+        self.alert_to, self.panel = alert_to or [], panel
         self.minor_approvals = minor_approvals
         self.s, self.understand, self.mail, self.clock, self.retention = store, understand, mail, clock, retention_days
 
@@ -88,6 +94,7 @@ class Agent:
                 log.warning("reply not sent, will retry: %s", type(e).__name__)
                 self._retry("outbox", "key", r["key"], r["attempts"], e)
         self._wake_waiting()
+        self._raise_alarm()
         self._purge()
         return done
 
@@ -99,6 +106,28 @@ class Agent:
         with self.s.lock, self.s.db:
             for r in self.s.rows("SELECT DISTINCT found FROM matches WHERE state='queued'"):
                 self._advance(r["found"])
+
+    def untaken(self) -> list[dict]:
+        """Open emergencies that no coordinator has said "I have it" to, oldest first."""
+        return self.s.rows("SELECT id, created, alerted FROM cases WHERE status='open' AND taken_by IS NULL AND json_extract(facts,'$.medical')=1 "
+                           "AND json_extract(facts,'$.intent') NOT IN ('offer','other') ORDER BY created")
+
+    def _raise_alarm(self):
+        """A red case on a screen nobody watches helps no one: write to the coordinators until somebody takes it."""
+        now = self.clock()
+        late = [c for c in self.untaken() if now - c["created"] >= URGENT_AFTER]
+        if not self.alert_to or not any(now - c["alerted"] >= REMIND_EVERY for c in late):
+            return
+        subject, text = replies.alarm([c["id"] for c in late], int((now - late[0]["created"]) // 60), self.panel)
+        try:
+            self.mail.alert(self.alert_to, subject, text, f"alarm-{late[0]['id']}-{int(now // REMIND_EVERY)}-{len(late)}")
+        except Exception as e:
+            log.warning("alarm not sent, will retry: %s", type(e).__name__)
+            return
+        with self.s.lock, self.s.db:
+            for c in late:
+                self.s.run("UPDATE cases SET alerted=? WHERE id=?", now, c["id"])
+            self._audit("coordinators alerted", None, f"{len(late)} emergencies without anyone on them")
 
     def _retry(self, table, col, key, attempts, error):
         n = attempts + 1
@@ -186,6 +215,11 @@ class Agent:
             found = here or found
         return found[0] if len(found) == 1 else None
 
+    @staticmethod
+    def _mentions_death(text: str, intent: str) -> bool:
+        """The silence about a death does not depend on the reader: only a search in plain words may speak of one and go on."""
+        return death_signal(text) and not (intent == "search" and SEARCH.search(fold(text)))
+
     def _open(self, text: str, u: Understanding, m: dict):
         t, now = fold(text), self.clock()
         review = None
@@ -199,7 +233,7 @@ class Agent:
                 review = "many searches from one address"
             elif self.s.row("SELECT count(*) n FROM blocks WHERE seeker=?", _hash(m["from"]))["n"] >= MAX_DECLINES:
                 review = "several people refused contact with this address"
-        dead = u.intent != "search" and death_signal(text)
+        dead = self._mentions_death(text, u.intent)
         if dead:
             review = "mentions a death: only a person may speak with the family"
         first = not u.source.startswith("list") and bool(_FIRST_PERSON.search(t)) and not re.match(r"\W*(vi a|i saw)\b", t)
@@ -249,13 +283,15 @@ class Agent:
                     people.append(p)
             for k in ("location", "contact", "reporter"):
                 old[k] = getattr(u, k) or old.get(k)
+            if u.medical:  # news about an emergency: whoever had it must look again
+                self.s.run("UPDATE cases SET taken_by=NULL WHERE id=?", case["id"])
             old["medical"] = old["medical"] or u.medical
         case.update(message_id=m["id"], facts=old, trusted=int(case["trusted"] and m["trusted"]))
         self.s.run("UPDATE cases SET facts=?, message_id=?, text=text||char(10)||char(10)||?, trusted=?, updated=? WHERE id=?",
                    old, m["id"], text, case["trusted"], self.clock(), case["id"])
         self._audit("case updated by sender", case["id"])
         self._drop_unasked(case["id"])
-        if old["intent"] != "search" and death_signal(text):
+        if self._mentions_death(text, old["intent"]):
             self.s.run("UPDATE cases SET review='mentions a death: only a person may speak with the family' WHERE id=?", case["id"])
             self._say(case, f"{case['id']}:receipt:{m['id']}", replies.held(old["language"]))
             return
@@ -313,6 +349,9 @@ class Agent:
                 best = None
                 for b in found["facts"]["people"]:
                     r = compare(a, b, sought["facts"]["location"], found["facts"]["location"])
+                    if r:
+                        r = doubt(r, a, b, sought["text"], found["text"], len(sought["facts"]["people"]) == 1,
+                                  bool(found["self_report"]) and len(found["facts"]["people"]) == 1)
                     if r and r.level != "low" and (not best or r.score > best[0].score):
                         best = (r, b)
                 if best:
@@ -496,6 +535,17 @@ class Agent:
             self._match(self.case(case_id))
             return True
 
+    def take(self, case_id: int, actor: str) -> bool:
+        """"I have it": the alarm stops and the others see who is on it. Again by the same person: let it go."""
+        with self.s.lock, self.s.db:
+            c = self.case(case_id)
+            if not c or c["status"] == "erased" or c["taken_by"] not in (None, actor):
+                return False
+            mine = c["taken_by"] is None
+            self.s.run("UPDATE cases SET taken_by=? WHERE id=?", actor if mine else None, case_id)
+            self._audit("case taken" if mine else "case let go", case_id, "", actor)
+            return True
+
     def reveal(self, case_id: int, actor: str) -> dict | None:
         """Contact details stay hidden until someone needs them, and every look is recorded."""
         with self.s.lock, self.s.db:
@@ -507,7 +557,7 @@ class Agent:
 
     def snapshot(self, places: bool = True) -> dict:
         now = self.clock()
-        cases = self.s.rows("SELECT id,text,facts,status,review,created,self_report FROM cases WHERE status<>'erased'")
+        cases = self.s.rows("SELECT id,text,facts,status,review,created,self_report,taken_by FROM cases WHERE status<>'erased'")
         rank = {"medical": 0, "help": 3, "search": 4, "other": 5, "offer": 6, "safe": 7}
         for c in cases:
             f = c["facts"]
@@ -519,6 +569,7 @@ class Agent:
                 f["people"] = f["people"][:12]
             if not places:
                 f["location"], c["text"] = None, ""
+            c["marks"] = marks(c["text"], f)
         cases.sort(key=lambda c: (c["priority"], c["created"]))
         matches = self.s.rows("SELECT * FROM matches WHERE state<>'queued' ORDER BY updated DESC")
         for m in matches:

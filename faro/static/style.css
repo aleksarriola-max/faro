@@ -78,7 +78,7 @@ input,textarea,select{border:1px solid var(--soft);background:#fff;border-radius
 .case .flag{color:var(--red);font-weight:600}
 .case label{font-size:.88rem;color:var(--soft);display:block}
 .case select{min-height:42px;padding:.35rem}
-.case button{background:none;border:0;text-decoration:underline;padding:.5rem 0}
+.case button{margin-right:1rem;background:none;border:0;text-decoration:underline;padding:.5rem 0}
 #log{border-top:1px solid var(--line);padding-top:.9rem}
 summary{cursor:pointer;font-weight:600}
 #audit{padding-left:0;list-style:none;font-size:.95rem}
@@ -87,3 +87,8 @@ footer{padding:1.200rem clamp(1rem,3vw,2.200rem);max-width:80ch}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}header p{display:none}.case{grid-template-columns:minmax(0,1fr)}#thread{height:18rem}}
 @media(max-width:480px){.link{grid-template-columns:1fr}.link .b,.link .mid{text-align:left}}
 @media(prefers-reduced-motion:no-preference){.link.fresh{animation:beam .9s ease-out}@keyframes beam{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+.case mark{background:none;color:inherit;border-bottom:2px solid var(--line);padding-bottom:1px}
+.case mark.health{border-color:var(--red);font-weight:600;color:var(--red)}
+.case mark.place{border-bottom-style:dashed}
+.case .taken{color:var(--green);font-weight:600}
+.case button.take{background:var(--red);color:#fff;border-radius:6px;padding:.55rem .9rem;text-decoration:none;font-weight:600;display:block;margin-bottom:.5rem}

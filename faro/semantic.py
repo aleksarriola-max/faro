@@ -1,0 +1,151 @@
+"""The multilingual reader: an open language model (multilingual-e5-small, MIT) with FARO's own small heads on top.
+
+The language model knows that "se le pusieron morados los labios" and "his lips went purple" mean the same. Our heads, trained on our
+synthetic messages, decide intent and health risk from the whole message, and mark names and places word by word.
+Files: model_quantized.onnx and tokenizer.json in FARO_E5_DIR (python -m faro.get_model), and faro/heads.npz in this repository.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import re
+import threading
+from pathlib import Path
+
+log = logging.getLogger("faro.semantic")
+HEADS = Path(__file__).parent / "heads.npz"
+TAGS = ("O", "B-R", "I-R", "B-P", "I-P", "B-L", "I-L")
+WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
+_lock = threading.Lock()
+_state: dict = {}
+
+
+def folder() -> Path:
+    return Path(os.environ.get("FARO_E5_DIR") or Path(__file__).parent.parent / "model/e5")
+
+
+def roomy(limit: Path = Path("/sys/fs/cgroup/memory.max")) -> bool:
+    """A small machine that runs out of memory answers nobody: below 900 MB the small reader does the work."""
+    try:
+        return int(limit.read_text()) >= 900 * 2 ** 20
+    except (OSError, ValueError):  # no container, or no limit
+        return True
+
+
+def encoder():
+    """(tokenizer, session) or None. Loaded once; about 500 MB of memory."""
+    with _lock:
+        if "enc" not in _state:
+            _state["enc"] = None
+            d = folder()
+            if (d / "model_quantized.onnx").exists() and roomy():
+                try:
+                    import onnxruntime as ort
+                    from tokenizers import Tokenizer
+                    tok = Tokenizer.from_file(str(d / "tokenizer.json"))
+                    tok.enable_truncation(256)
+                    getattr(tok, "no_padding", lambda: None)()
+                    o = ort.SessionOptions()
+                    o.intra_op_num_threads = int(os.environ.get("FARO_THREADS", "2"))
+                    _state["enc"] = tok, ort.InferenceSession(str(d / "model_quantized.onnx"), o, providers=["CPUExecutionProvider"])
+                except Exception as e:
+                    log.warning("language model not loaded: %s", type(e).__name__)
+        return _state["enc"]
+
+
+def encode(text: str):
+    """Sentence vector, and one vector per word with its place in the text. Both from a single pass."""
+    import numpy as np
+    tok, net = encoder()
+    prefix = "query: "
+    e = tok.encode(prefix + text)
+    ids = np.array([e.ids], dtype=np.int64)
+    feed = {"input_ids": ids, "attention_mask": np.ones_like(ids), "token_type_ids": np.zeros_like(ids)}
+    names = {i.name for i in net.get_inputs()}
+    h = net.run(None, {k: v for k, v in feed.items() if k in names})[0][0].astype(np.float32)
+    sent = h.mean(0)
+    sent /= np.linalg.norm(sent) + 1e-9
+    words = []
+    spans = [(a - len(prefix), b - len(prefix), i) for i, (a, b) in enumerate(e.offsets) if b > len(prefix)]
+    for m in WORD.finditer(text):
+        inside = [i for a, b, i in spans if a < m.end() and b > m.start()]
+        if inside:
+            v = h[inside].mean(0)
+            words.append((m.group(), m.start(), m.end(), v / (np.linalg.norm(v) + 1e-9)))
+    return sent, words
+
+
+def shape(text: str, words, i: int) -> list[float]:
+    """What the language model cannot see well: capitals, digits, the punctuation before a word, and family words nearby."""
+    from .tagger import _PLACE, _REL
+    from .understand import _STOP, fold
+    w, a, _, _ = words[i]
+    gap = text[words[i - 1][2]:a] if i else "^"
+    lower = not any(x[0][:1].isupper() for x in words[1:])
+    prev, nxt = fold(words[i - 1][0]) if i else "", fold(words[i + 1][0]) if i + 1 < len(words) else ""
+    f = fold(w)
+    return [float(x) for x in (w[:1].isupper(), w.isupper() and len(w) > 1, w.isdigit(), any(c.isdigit() for c in w), lower, i == 0, i == len(words) - 1,
+                               "\n" in gap, any(c in gap for c in ".!?"), "," in gap, "(" in gap or ":" in gap, f in _STOP, f in _PLACE, bool(_REL.match(w)),
+                               prev in _STOP, bool(_REL.match(prev)), prev in _PLACE, nxt in _STOP, nxt in _PLACE, len(w) <= 2)]
+
+
+def word_matrix(text: str, words):
+    import numpy as np
+    n, d = len(words), len(words[0][3])
+    zero = np.zeros(d, np.float32)
+    rows = []
+    for i in range(n):
+        rows.append(np.concatenate([words[i][3], words[i - 1][3] if i else zero, words[i + 1][3] if i + 1 < n else zero, np.array(shape(text, words, i), np.float32) * 0.5]))
+    return np.stack(rows)
+
+
+def heads():
+    if "heads" not in _state:
+        _state["heads"] = None
+        if HEADS.exists():
+            import numpy as np
+            with np.load(HEADS) as z:
+                _state["heads"] = {k: z[k].astype(np.float32) for k in z.files}
+    return _state["heads"]
+
+
+def ready() -> bool:
+    return encoder() is not None and heads() is not None
+
+
+def _soft(z):
+    import numpy as np
+    z = np.exp(z - z.max(-1, keepdims=True))
+    return z / z.sum(-1, keepdims=True)
+
+
+def read(text: str) -> dict:
+    """{"intent": probabilities, "risk": probability, "spans": {"R": [...], "P": [...], "L": [...]}}"""
+    import numpy as np
+    h = heads()
+    sent, words = encode(text)
+    intent = _soft(sent @ h["intent_w"] + h["intent_b"])
+    risk = float(1 / (1 + np.exp(-(sent @ h["risk_w"] + h["risk_b"]))).item())
+    found = {"R": [], "P": [], "L": []}
+    if words:
+        logp = np.log(_soft(word_matrix(text, words) @ h["tag_w"] + h["tag_b"]) + 1e-9)
+        best, back = logp[0] + h["start"], []
+        for row in logp[1:]:  # Viterbi: the best whole sentence of tags, not the best tag at each word
+            step = best[:, None] + h["trans"]
+            back.append(step.argmax(0))
+            best = step.max(0) + row
+        path = [int(best.argmax())]
+        for b in reversed(back):
+            path.append(int(b[path[-1]]))
+        cur = None
+        for (w, a, b, _), t in zip(words, reversed(path)):
+            tag = TAGS[t]
+            if tag[0] == "I" and cur and cur[0] == tag[2:]:
+                cur[2] = b
+                continue
+            if cur:
+                found[cur[0]].append((text[cur[1]:cur[2]], cur[1], cur[2]))
+            cur = [tag[2:], a, b] if tag != "O" else None
+        if cur:
+            found[cur[0]].append((text[cur[1]:cur[2]], cur[1], cur[2]))
+    return {"intent": intent, "risk": risk, "spans": found}

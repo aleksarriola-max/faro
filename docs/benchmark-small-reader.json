@@ -1,51 +1,55 @@
 {
- "reader": "built-in reader",
+ "reader": "small reader",
  "date": "2026-12-22",
  "messages": 200,
- "intent_accuracy": 0.815,
+ "intent_accuracy": 0.82,
  "intent_recall": {
-  "safe": "39/42",
-  "help": "29/34",
-  "medical": "26/33",
-  "search": "32/42",
+  "safe": "37/42",
+  "help": "28/34",
+  "medical": "25/33",
+  "search": "38/42",
   "offer": "16/26",
-  "other": "21/23"
+  "other": "20/23"
  },
- "medical_recall": "31/38",
- "medical_false_alarms": 8,
+ "medical_recall": "32/38",
+ "medical_false_alarms": 4,
  "extraction_f1_exact": {
-  "person name": 0.788,
-  "age": 0.806,
-  "reporter": 0.657,
-  "location": 0.571,
+  "person name": 0.774,
+  "age": 0.866,
+  "reporter": 0.647,
+  "location": 0.537,
   "contact": 1.0
  },
  "invalid_outputs": 0,
  "seconds_per_message": 0.001,
  "confusions": {
+  "help read as safe": 3,
   "medical read as help": 3,
-  "search read as offer": 3,
-  "search read as medical": 3,
+  "medical read as search": 3,
   "offer read as help": 3,
+  "offer read as other": 3,
+  "safe read as search": 2,
+  "safe read as other": 2,
   "help read as search": 2,
-  "help read as safe": 2,
-  "medical read as search": 2,
   "search read as other": 2,
   "offer read as safe": 2,
   "offer read as search": 2,
-  "offer read as other": 2,
   "other read as offer": 2,
-  "safe read as search": 1,
-  "safe read as medical": 1,
-  "safe read as other": 1,
-  "help read as medical": 1,
+  "safe read as help": 1,
+  "help read as offer": 1,
   "medical read as safe": 1,
-  "medical read as offer": 1,
   "search read as help": 1,
-  "offer read as medical": 1,
+  "other read as help": 1,
+  "medical read as other": 1,
   "search read as safe": 1
  },
  "errors": [
+  {
+   "id": 4,
+   "text": "toy bn no se preocupen soy Gerardo Pinto 52 años ando en la cancha de futbol",
+   "expected": "safe",
+   "got": "help"
+  },
   {
    "id": 17,
    "text": "Sigo vivo. Escribanme a julian.r@example.com. Julián Rosales",
@@ -53,22 +57,22 @@
    "got": "search"
   },
   {
-   "id": 21,
-   "text": "Somos 6 personas en el gimnasio, ninguno herido",
+   "id": 32,
+   "text": "Owen Brandt here. Unhurt. New number 555-0147",
    "expected": "safe",
-   "got": "medical"
+   "got": "other"
+  },
+  {
+   "id": 34,
+   "text": "its wendell tell mom i made it to the bus depot",
+   "expected": "safe",
+   "got": "search"
   },
   {
    "id": 36,
    "text": "Don't worry about me. Power is out, that's all. Stanley Novak",
    "expected": "safe",
    "got": "other"
-  },
-  {
-   "id": 42,
-   "text": "mi vecina Eugenia Salas de 81 no puede bajar las gradas y el edificio tiene grietas",
-   "expected": "help",
-   "got": "search"
   },
   {
    "id": 44,
@@ -83,16 +87,34 @@
    "got": "search"
   },
   {
+   "id": 64,
+   "text": "this is Alma Reyes I have three kids and nowhere to go tonight",
+   "expected": "help",
+   "got": "offer"
+  },
+  {
    "id": 66,
    "text": "phil here. marooned at the marina, tide's rising",
    "expected": "help",
    "got": "safe"
   },
   {
-   "id": 69,
-   "text": "elevator is dead and grandpa can't do stairs, apartment 3C",
+   "id": 67,
+   "text": "smell gas in the whole building don't know who to tell",
    "expected": "help",
-   "got": "medical"
+   "got": "search"
+  },
+  {
+   "id": 68,
+   "text": "Naomi Fields: tree fell through our house. Nobody hurt but we can't stay here",
+   "expected": "help",
+   "got": "safe"
+  },
+  {
+   "id": 85,
+   "text": "Efraín se quemó las manos y la cara con el cilindro de gas",
+   "expected": "medical",
+   "got": "help"
   },
   {
    "id": 88,
@@ -113,34 +135,16 @@
    "got": "safe"
   },
   {
-   "id": 97,
-   "text": "Emmett hit his head and keeps throwing up and forgetting where he is",
+   "id": 95,
+   "text": "type 1 diabetic, last vial broke. Victor Lindqvist 555-0110",
    "expected": "medical",
-   "got": "offer"
+   "got": "search"
   },
   {
    "id": 100,
    "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
    "expected": "medical",
    "got": "search"
-  },
-  {
-   "id": 105,
-   "text": "Soy Pablo Ruano. Mis hijos Santiago Ruano y Camila Ruano estaban en la guardería Arcoíris",
-   "expected": "search",
-   "got": "offer"
-  },
-  {
-   "id": 108,
-   "text": "donde esta César Augusto Batres su familia lo espera",
-   "expected": "search",
-   "got": "offer"
-  },
-  {
-   "id": 114,
-   "text": "Me urge saber de mi abuela Blanca Estela Roca, 70 años, usa oxígeno. Hugo, su nieto",
-   "expected": "search",
-   "got": "medical"
   },
   {
    "id": 117,
@@ -155,22 +159,10 @@
    "got": "help"
   },
   {
-   "id": 132,
-   "text": "This is Tom Abernathy in Ohio. Trying to reach my sister Ruth Abernathy. No answer for two days",
-   "expected": "search",
-   "got": "medical"
-  },
-  {
    "id": 135,
    "text": "penny if u see this msg me im so scared",
    "expected": "search",
    "got": "other"
-  },
-  {
-   "id": 138,
-   "text": "my son Samuel Ortega, 8, is missing. He has asthma. Rosa Ortega",
-   "expected": "search",
-   "got": "medical"
   },
   {
    "id": 141,
@@ -197,22 +189,22 @@
    "got": "help"
   },
   {
-   "id": 152,
-   "text": "pueden usar mi planta electrica para cargar telefonos",
+   "id": 151,
+   "text": "yo cocino para 50 si me dan los ingredientes. Nery",
    "expected": "offer",
-   "got": "help"
+   "got": "other"
   },
   {
    "id": 153,
    "text": "Greg Tillman here, I have a truck and chainsaw, where do you need me",
    "expected": "offer",
-   "got": "search"
+   "got": "help"
   },
   {
-   "id": 159,
-   "text": "my pharmacy can give free insulin to anyone affected. Yusuf",
+   "id": 155,
+   "text": "retired nurse, happy to help at any shelter",
    "expected": "offer",
-   "got": "medical"
+   "got": "safe"
   },
   {
    "id": 160,
@@ -239,22 +231,22 @@
    "got": "offer"
   },
   {
+   "id": 184,
+   "text": "when will power be back in the north side",
+   "expected": "other",
+   "got": "help"
+  },
+  {
    "id": 192,
    "text": "Nora Blum 34 took too many pills by mistake in the dark, she is very sleepy",
    "expected": "medical",
-   "got": "help"
+   "got": "other"
   },
   {
    "id": 193,
    "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
    "expected": "medical",
    "got": "search"
-  },
-  {
-   "id": 195,
-   "text": "Theo Lang, 30, red beard. If he checks in tell him write tlang.family@example.com",
-   "expected": "search",
-   "got": "offer"
   },
   {
    "id": 197,
@@ -266,7 +258,7 @@
    "id": 199,
    "text": "Dr. Lena Fischer, ER physician, two hours away and driving in. Tell me which site",
    "expected": "offer",
-   "got": "safe"
+   "got": "search"
   }
  ]
 }

@@ -42,6 +42,9 @@ class AgentboxdMail:
     def reply(self, inbox_id, message_id, recipient, text, key):
         self.client.messages.reply(inbox_id, message_id, text=text, idempotency_key=f"faro-{key}")
 
+    def alert(self, to: list[str], subject: str, text: str, key: str):
+        self.client.messages.send(self.inbox_id, to, subject, text=text, idempotency_key=f"faro-{key}")
+
     def attachment_texts(self, mail: dict) -> list[str]:
         """Text of lists sent as files. Agentboxd reads CSV, XLSX, PDF and DOCX, and runs OCR on photos of paper."""
         out = []
@@ -72,6 +75,10 @@ class LocalMail:
     def __init__(self):
         self.sent: list[dict] = []
         self.keys: set[str] = set()
+        self.alerts: list[dict] = []
+
+    def alert(self, to, subject, text, key):
+        self.alerts.append({"to": to, "subject": subject, "text": text, "key": key})
 
     def attachment_texts(self, mail: dict) -> list[str]:
         return []
