@@ -5,3 +5,4 @@ __pycache__/
 *.db*
 model/
 data/adaption-run.json
+docs/plan.md
