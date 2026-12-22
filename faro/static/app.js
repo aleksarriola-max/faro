@@ -16,6 +16,7 @@ const T = {
     ask: "Have them asked first", sign: (n, k) => `${n} of ${k} coordinators signed.`, wants: "They asked FARO to tell their family.", proxy: "Asked through the shelter.",
     doubt: "FARO is not sure about this one", show: "Show contact", none_c: "No phone given", more: (n) => `and ${n} more`,
     chain: (ok) => ok ? "The record is intact: no past line was changed." : "Warning: a past line of this record was changed.",
+    turn: "Your turn: decide as the coordinator, in the yellow band.",
     done: "Story finished. Pick another one, or write your own email.",
     who: "Your name", text: "Your email to FARO", send: "Send email", reset: "Start over", empty: "No mail here yet.",
     desk: "Coordination desk", live: "Live coordination desk", log: "Activity record", none: "No cases yet. They appear here as emails arrive.",
@@ -43,6 +44,7 @@ const T = {
     ask: "Que le pregunten primero", sign: (n, k) => `Firmaron ${n} de ${k} coordinadores.`, wants: "Pidió que avisaran a su familia.", proxy: "Preguntado a través del refugio.",
     doubt: "FARO no está seguro de este caso", show: "Ver contacto", none_c: "No dio teléfono", more: (n) => `y ${n} más`,
     chain: (ok) => ok ? "El registro está intacto: nadie cambió una línea pasada." : "Atención: se cambió una línea pasada de este registro.",
+    turn: "Te toca: decide como coordinador, en la franja amarilla.",
     done: "Historia terminada. Elige otra o escribe tu propio correo.",
     who: "Tu nombre", text: "Tu correo a FARO", send: "Enviar correo", reset: "Empezar de nuevo", empty: "Aún no hay correos aquí.",
     desk: "Mesa de coordinación", live: "Mesa de coordinación en vivo", log: "Registro de actividad", none: "Aún no hay casos. Aparecen aquí cuando llegan correos.",
@@ -117,7 +119,7 @@ function drawPost() {
     b.setAttribute("aria-pressed", String(k === story)); return b;
   }));
   const script = SCRIPT[story];
-  $("story-p").textContent = step >= script.length ? t.done : t.stories[story][1];
+  $("story-p").textContent = state.matches.some((m) => m.state === "approval") ? t.turn : step >= script.length ? t.done : t.stories[story][1];
   $("steps").replaceChildren(...t.steps[story].map((s, i) => {
     const text = typeof script[i][1] === "function" ? script[i][1](state) : script[i][1];
     const b = btn(s, i < step ? "done" : "", async () => { box = script[i][0].toLowerCase(); if (await call("/mail", { sender: script[i][0], text })) { step = i + 1; draw(); } });
