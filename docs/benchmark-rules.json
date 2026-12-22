@@ -1,0 +1,720 @@
+{
+ "reader": "rules",
+ "date": "2026-12-22",
+ "messages": 200,
+ "intent_accuracy": 0.435,
+ "intent_recall": {
+  "safe": "21/42",
+  "help": "10/34",
+  "medical": "16/33",
+  "search": "14/42",
+  "offer": "3/26",
+  "other": "23/23"
+ },
+ "medical_recall": "19/38",
+ "medical_false_alarms": 5,
+ "extraction_f1_exact": {
+  "person name": 0.392,
+  "age": 0.48,
+  "reporter": 0.4,
+  "location": 0.314,
+  "contact": 1.0
+ },
+ "invalid_outputs": 0,
+ "seconds_per_message": 0.0,
+ "confusions": {
+  "search read as other": 24,
+  "help read as other": 22,
+  "safe read as other": 20,
+  "offer read as other": 19,
+  "medical read as other": 16,
+  "search read as help": 3,
+  "offer read as medical": 2,
+  "offer read as help": 2,
+  "safe read as medical": 1,
+  "help read as medical": 1,
+  "medical read as help": 1,
+  "search read as medical": 1,
+  "help read as search": 1
+ },
+ "errors": [
+  {
+   "id": 3,
+   "text": "hola soy Nayeli Campos, ya salimos, estoy con mi hija Rubí en casa de mi suegra en Mixco",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 4,
+   "text": "toy bn no se preocupen soy Gerardo Pinto 52 años ando en la cancha de futbol",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 8,
+   "text": "Me llamo Rogelio Ávila y me encuentro sano y salvo, mi numero nuevo es 5512-8890",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 12,
+   "text": "llegue al albergue municipal. todo bien. Tomás Figueroa",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 13,
+   "text": "ya no me busquen soy la Zulma estoy en el parque central",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 17,
+   "text": "Sigo vivo. Escribanme a julian.r@example.com. Julián Rosales",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 18,
+   "text": "tenemos a una niña que dice llamarse Ximena Ochoa, 7 años, esta tranquila en la escuela Benito Juárez",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 19,
+   "text": "marcos tun aki, no me paso nada, la casa si se cayo pero yo no estaba",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 20,
+   "text": "q bueno q hay esto. soy silvia lemus, estoy en casa de los vecinos, bien",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 21,
+   "text": "Somos 6 personas en el gimnasio, ninguno herido",
+   "expected": "safe",
+   "got": "medical"
+  },
+  {
+   "id": 23,
+   "text": "Les habla Rosalinda Mejía desde Villa Nueva, aqui no se sintio tan fuerte, estoy perfectamente",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 28,
+   "text": "Priya Raman and Anand Raman checking in, we got out and we're at my sister's place",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 29,
+   "text": "Saw Colin Mercer, 64, at the VFW hall this morning. He is alright.",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 31,
+   "text": "all four of us are fine, at the evacuation center on 5th",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 32,
+   "text": "Owen Brandt here. Unhurt. New number 555-0147",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 36,
+   "text": "Don't worry about me. Power is out, that's all. Stanley Novak",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 38,
+   "text": "joel abrams alive and well",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 39,
+   "text": "hola its Rita Colón im good, en el refugio on Main",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 41,
+   "text": "estamos en el techo de la escuela rural, el agua sigue subiendo, manden una lancha",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 42,
+   "text": "mi vecina Eugenia Salas de 81 no puede bajar las gradas y el edificio tiene grietas",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 44,
+   "text": "soy wilmer cano toy atrapado en calle 8 numero 14 no toy herido pero no puedo abrir la puerta",
+   "expected": "help",
+   "got": "medical"
+  },
+  {
+   "id": 45,
+   "text": "hay un derrumbe en km 22 de la carretera vieja, estamos varados 3 carros",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 46,
+   "text": "no tenemos comida desde el martes somos 5. Berta Luz 4410-2231",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 47,
+   "text": "En el albergue de la feria faltan pañales y leche, hay como 20 bebes",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 49,
+   "text": "nos quedamos arriba en el cerro no hay paso y ya va a anochecer",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 50,
+   "text": "a la aldea Las Pozas nadie ha llegado, no hay luz ni agua, somos 30 familias",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 51,
+   "text": "estoy solo en mi casa tengo 15 años y no se que hacer hay olor a gas, soy mateo girón",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 52,
+   "text": "se cayó la pared de atras y no tenemos donde dormir, barrio San Antonio",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 54,
+   "text": "no hay como salir el puente se fue",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 55,
+   "text": "rufino xol finca La Esperanza urge gasolina para la bomba de agua",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 56,
+   "text": "estamos encerrados en el sótano del centro comercial, somos como diez",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 57,
+   "text": "Bernice Hall, 14 Oak Lane. Water is coming up fast and we have no boat",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 60,
+   "text": "my neighbor Irene Kovacs, 88, is alone with no heat, can somebody check on her",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 61,
+   "text": "we ran out of water yesterday please send someone",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 62,
+   "text": "tyrone biggs on the roof cant get down stairs collapsed",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 64,
+   "text": "this is Alma Reyes I have three kids and nowhere to go tonight",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 66,
+   "text": "phil here. marooned at the marina, tide's rising",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 67,
+   "text": "smell gas in the whole building don't know who to tell",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 68,
+   "text": "Naomi Fields: tree fell through our house. Nobody hurt but we can't stay here",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 69,
+   "text": "elevator is dead and grandpa can't do stairs, apartment 3C",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 72,
+   "text": "mi esposo Ramiro Castañeda, 60 años, le duele el pecho y suda frio, estamos en la 12 avenida",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 74,
+   "text": "Elías no despierta le cayo una viga",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 78,
+   "text": "hay un señor debajo de los escombros en la bodega de la esquina, habla pero dice q no siente las piernas",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 80,
+   "text": "En el refugio del estadio varios niños con vómito y diarrea desde anoche",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 82,
+   "text": "mi mama se tomo agua sucia y esta muy mal no retiene nada",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 84,
+   "text": "un muchacho con la pierna quebrada se le ve el hueso, estamos en la escuela",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 85,
+   "text": "Efraín se quemó las manos y la cara con el cilindro de gas",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 87,
+   "text": "Soy Olga Marina Sic, soy hipertensa y llevo 3 días sin mi pastilla, me siento mareada y veo borroso",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 88,
+   "text": "URGENTE persona inconsiente en el mercado viejo",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 91,
+   "text": "Jada Collins. deep cut on my arm, wrapped it but the towel is soaked through",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 92,
+   "text": "need epipen kid got stung and his lips are swelling",
+   "expected": "medical",
+   "got": "help"
+  },
+  {
+   "id": 93,
+   "text": "Rosemary Pike, 80, fell and can't move her hip. 22 Hill Road",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 97,
+   "text": "Emmett hit his head and keeps throwing up and forgetting where he is",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 98,
+   "text": "my wife stopped answering she is under the wall please hurry",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 100,
+   "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 105,
+   "text": "Soy Pablo Ruano. Mis hijos Santiago Ruano y Camila Ruano estaban en la guardería Arcoíris",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 108,
+   "text": "donde esta César Augusto Batres su familia lo espera",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 110,
+   "text": "se me perdio mi niño de 5 años en el parque trae playera roja",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 112,
+   "text": "Escribo desde Madrid. Mi hermana Verónica Lara se hospedaba en Hotel Colonial. ¿Tienen alguna lista? Mónica Lara",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 113,
+   "text": "ayudenme a encontrar a mi hermano Lencho porfa",
+   "expected": "search",
+   "got": "help"
+  },
+  {
+   "id": 114,
+   "text": "Me urge saber de mi abuela Blanca Estela Roca, 70 años, usa oxígeno. Hugo, su nieto",
+   "expected": "search",
+   "got": "medical"
+  },
+  {
+   "id": 115,
+   "text": "mi cuñado Jorge Mario Pineda manejaba un bus por el puente Belice y no volvio",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 116,
+   "text": "andrea monzón 16 años se separo de nosotros en colonia Jardines, soy su mama lidia monzón",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 117,
+   "text": "Óscar si lees esto contesta!! soy Lupita",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 118,
+   "text": "Quisiera información de Noé Ixcot, 38 años, minero, estaba de turno en la mina",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 120,
+   "text": "el beto no ha llegado a la casa y ya son 2 dias",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 121,
+   "text": "En que refugio pusieron a los del asilo Santa Clara? Mi mamá es Amparo Luna, 83 años. Inés",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 122,
+   "text": "perdimos contacto con mis papás Joaquín Estrada y Lucía Estrada",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 123,
+   "text": "necesito saber si mi hijo Manuel esta vivo vive en la zona 18",
+   "expected": "search",
+   "got": "help"
+  },
+  {
+   "id": 126,
+   "text": "My grandfather Harold Simms (79) lives alone in Maple Court and isn't picking up",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 128,
+   "text": "my mom Gloria Petersen 66 has a pacemaker and we lost contact last night",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 129,
+   "text": "Any word on Luis Ángel Rivera? He was on night shift at the cannery. Thanks, Carmen",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 130,
+   "text": "Zoe Chambers, 12 yo, never came home from school. Call 555-0166",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 131,
+   "text": "my roommate Nikolai was on the ferry please any info",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 132,
+   "text": "This is Tom Abernathy in Ohio. Trying to reach my sister Ruth Abernathy. No answer for two days",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 133,
+   "text": "lost my little girl at the mall, she is 3, pink shoes",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 134,
+   "text": "where is Ibrahim Saleh 41 his wife is with us and she is desperate",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 135,
+   "text": "penny if u see this msg me im so scared",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 136,
+   "text": "Was Jerome Watts moved out of Riverside clinic? family needs to know",
+   "expected": "search",
+   "got": "help"
+  },
+  {
+   "id": 139,
+   "text": "tengo dos cuartos libres en zona 10 para una familia",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 141,
+   "text": "en la panadería La Espiga estamos regalando pan y cafe a los damnificados",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 142,
+   "text": "Dra. Elena Prado, médica general, me pongo a disposición para atender heridos",
+   "expected": "offer",
+   "got": "medical"
+  },
+  {
+   "id": 144,
+   "text": "Grupo Scout 14: somos 25 jóvenes listos para remover escombros o repartir comida",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 145,
+   "text": "en mi finca en Palín cabe gente y hay agua de pozo",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 146,
+   "text": "soy electricista si ocupan que revise un albergue me avisan",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 148,
+   "text": "tengo una lancha con motor diganme donde hace falta",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 149,
+   "text": "hablo q'eqchi' y español, puedo traducir para las familias",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 150,
+   "text": "El colegio Santa Rosa abre sus puertas, capacidad 80 personas",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 151,
+   "text": "yo cocino para 50 si me dan los ingredientes. Nery",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 152,
+   "text": "pueden usar mi planta electrica para cargar telefonos",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 153,
+   "text": "Greg Tillman here, I have a truck and chainsaw, where do you need me",
+   "expected": "offer",
+   "got": "help"
+  },
+  {
+   "id": 154,
+   "text": "you can bring horses and livestock to our barn off Route 9",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 155,
+   "text": "retired nurse, happy to help at any shelter",
+   "expected": "offer",
+   "got": "help"
+  },
+  {
+   "id": 156,
+   "text": "40 hot meals ready for pickup, call 555-0133",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 157,
+   "text": "we have a spare bedroom, pets welcome",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 158,
+   "text": "First Baptist is open tonight with cots and showers",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 159,
+   "text": "my pharmacy can give free insulin to anyone affected. Yusuf",
+   "expected": "offer",
+   "got": "medical"
+  },
+  {
+   "id": 160,
+   "text": "can translate spanish/english over the phone all night",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 161,
+   "text": "want to send money, which group is legit?",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 162,
+   "text": "Lakeview Rotary has 3 generators to lend out",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 185,
+   "text": "aurelio cifuentes, mi mujer Tita y yo dormimos en el rancho, ni un rasguño",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 186,
+   "text": "Bea Hollis, 55, is with me and she's doing fine, just tired",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 187,
+   "text": "Im gabriel oxlaj estoy ok no se preocupen, my phone is dead uso el de un amigo",
+   "expected": "safe",
+   "got": "other"
+  },
+  {
+   "id": 188,
+   "text": "Yesenia Folgar. Se llevó el río nuestra casa en el Peñón. Buscamos donde quedarnos",
+   "expected": "help",
+   "got": "search"
+  },
+  {
+   "id": 190,
+   "text": "se va la luz y se nos acaba la pila, somos 4 y no sabemos a donde ir",
+   "expected": "help",
+   "got": "other"
+  },
+  {
+   "id": 192,
+   "text": "Nora Blum 34 took too many pills by mistake in the dark, she is very sleepy",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 193,
+   "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
+   "expected": "medical",
+   "got": "other"
+  },
+  {
+   "id": 194,
+   "text": "Wendy Paola Istupe 24 a. salia de turno del call center a las 5, si alguien la vio",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 195,
+   "text": "Theo Lang, 30, red beard. If he checks in tell him write tlang.family@example.com",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 196,
+   "text": "soy Alma, mi esposo Rigoberto fue por los niños y no regresaron ninguno",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 197,
+   "text": "mi suegra Eva Marroquín de 61 con marcapasos, ya fui a dos hospitales y no esta en las listas",
+   "expected": "search",
+   "got": "other"
+  },
+  {
+   "id": 198,
+   "text": "tenemos sillas de ruedas y muletas para prestar",
+   "expected": "offer",
+   "got": "other"
+  },
+  {
+   "id": 199,
+   "text": "Dr. Lena Fischer, ER physician, two hours away and driving in. Tell me which site",
+   "expected": "offer",
+   "got": "other"
+  }
+ ]
+}
