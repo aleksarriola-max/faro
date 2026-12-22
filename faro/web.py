@@ -387,6 +387,11 @@ def demo_page():
     return FileResponse(STATIC / "demo.html")
 
 
+@app.get("/you")
+def you_page():
+    return FileResponse(STATIC / "you.html")
+
+
 @app.get("/api/address")
 def address():
     return {"address": LIVE_ADDRESS}
@@ -408,6 +413,6 @@ def coordination(request: Request):
 
 @app.get("/{name}")
 def asset(name: str):
-    if name not in ("app.js", "style.css", "home.js", "home.css", "icon.svg"):
+    if name not in ("app.js", "style.css", "home.js", "home.css", "you.js", "you.css", "icon.svg"):
         raise HTTPException(404)
     return FileResponse(STATIC / name)

@@ -312,3 +312,33 @@ def test_webhook_signature_and_sandbox(monkeypatch, tmp_path):
 
 def test_withheld_mail_waits():
     assert normalize({"id": "1", "from": "a@x.com", "screening": {"state": "pending"}}, "i") is None
+
+
+def test_one_minute_as_the_found_person():
+    """The /you page: the same search twice, two answers. Its texts are read from the page itself."""
+    import json
+    import re
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from faro.web import app
+    js = (Path(__file__).parent.parent / "faro/static/you.js").read_text()
+    pick = lambda key: [json.loads(x) for x in re.findall(rf'\b{key}: ("(?:[^"\\]|\\.)*")', js)]  # noqa: E731
+    people = zip(pick("me"), pick("seeker"), pick("full"), pick("search"), pick("write"), pick("yes")[::3], pick("no")[::3], pick("part")[::3], ("north school", "escuela Norte"))
+    n = 0
+    for me, seeker, full, search, write, yes, no, part, place in people:
+        for answer, told in ((yes, True), (no, False), (part, False)):
+            c = TestClient(app, base_url="https://testserver")
+            assert c.get("/you").status_code == c.get("/you.js").status_code == c.get("/you.css").status_code == 200
+            c.post("/api/demo/reset")
+            c.post("/api/demo/mail", json={"sender": seeker, "text": search})
+            s = c.post("/api/demo/mail", json={"sender": me, "text": write}).json()
+            inbox = lambda s, who: [m["text"] for m in s["boxes"][who.lower()] if m["from"] == "faro"]  # noqa: E731
+            assert any(full in m for m in inbox(s, me))
+            before = len(inbox(s, seeker))
+            s = c.post("/api/demo/mail", json={"sender": me, "text": answer}).json()
+            news = " ".join(inbox(s, seeker)[before:])
+            assert (place in news) == told and (told or news == ""), (answer, news)
+            n += 1
+    assert n == 6

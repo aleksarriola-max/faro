@@ -23,6 +23,7 @@ const ES = {
   m2: "Entrena el modelo que entiende los mensajes. El entrenamiento es el siguiente paso; hoy responde el lector propio de FARO, con un modelo de idioma abierto dentro.",
   m3: "Hace correr al agente. Duerme, despierta con cada correo y no pierde ninguno: nuestras pruebas lo matan a mitad del trabajo para comprobarlo.",
   m4: "Protege la mesa de coordinación, donde cada decisión lleva firma y no se puede reescribir en silencio.",
+  be: "Ponte en su lugar", be2: "Respóndela tú, en un minuto",
   limh: "Lo que FARO no hace", limp: "No envía rescate, no diagnostica y no reemplaza a emergencias. El correo también necesita algo de señal: el teléfono guarda el mensaje y lo envía cuando vuelve. Si hay peligro inmediato, llama a emergencias.",
   foot: "Todas las personas de la escena, la demo y las pruebas son ficticias.", code: "Código, pruebas y límites en GitHub",
 };

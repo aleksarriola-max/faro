@@ -6,6 +6,8 @@ After a disaster, people write to FARO in their own words, in Spanish or English
 
 ![The FARO coast](docs/coast.jpg)
 
+**Try it as the person who was found:** open `/you`. It takes one minute, and every reply comes from the real agent.
+
 ## The idea that shapes everything
 
 Telling someone "we found Diego, he is at the school" can reunite a family. It can also lead a violent ex-partner to a door, or give false hope about a different Diego. So when two cases look alike, FARO writes to the *found* person first:
