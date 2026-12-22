@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest
+scikit-learn
+adaption>=0.21
