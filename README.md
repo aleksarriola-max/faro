@@ -14,7 +14,7 @@ But finding someone can also hurt them. A mother looks for her son. A violent ma
 
 ## Try it in one minute
 
-Open the first page. You are the one who was found. You send one email, and someone is already looking for you. Your answer is a pair of shutters: open them, or keep them closed. Then see the street from outside. Every reply comes from the real agent.
+**[Open FARO](https://faro-six-drab.vercel.app)**. You are the one who was found. You send one email, and someone is already looking for you. Your answer is a pair of shutters: open them, or keep them closed. Then see the street from outside. Every reply comes from the real agent.
 
 ![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 

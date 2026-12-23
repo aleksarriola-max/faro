@@ -30,3 +30,9 @@ def test_a_shared_link_shows_its_picture():
     assert "{site}" not in c.get("/", headers={"host": 'x"><script>'}).text and "<script>/" not in c.get("/", headers={"host": 'x"><script>'}).text
     assert c.get("/art/cover.jpg").status_code == c.get("/fonts/atkinson-400.woff2").status_code == 200
     assert c.get("/fonts/../web.py").status_code == 404
+
+
+def test_publishing_never_leaves_out_a_file_the_site_needs():
+    """A bare "art" in .vercelignore also removed faro/static/art, and the site went out without its pictures."""
+    rules = (Path(web.__file__).parent.parent / ".vercelignore").read_text().split()
+    assert rules and all(r.startswith("/") and not r.startswith("/faro") for r in rules)
