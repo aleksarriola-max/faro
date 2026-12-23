@@ -30,6 +30,7 @@ URGENT_AFTER = 10 * 60  # an emergency nobody took is announced after this long
 REMIND_EVERY = 30 * 60
 
 _ERASE = re.compile(r"^\W*(borrar|delete|apagar|effacer)\W*$")
+_DATA = re.compile(r"^\W*(my data|mis datos|meus dados|mes donnees)\W*$")
 _NO_WORD = re.compile(r"^\W*(no word|sin palabra|sem palavra|sans mot)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
 _NO = re.compile(r"^\W*(no|nope|nao|non|claro que no|claro que nao)\b")
@@ -74,6 +75,7 @@ class Agent:
         self.alert_to, self.panel = alert_to or [], panel
         self.minor_approvals = minor_approvals
         self.s, self.understand, self.mail, self.clock, self.retention = store, understand, mail, clock, retention_days
+        replies.KEEP_DAYS = retention_days
 
     # ------------------------------------------------------------------ queue
 
@@ -189,7 +191,8 @@ class Agent:
         answer = bool(pending) and m["trusted"] and (_YES.match(fold(text)) or _NO.match(fold(text)))
         erase = bool(_ERASE.match(fold(text)))
         stray = bool(case) and not answer and len(text.split()) <= 3 and bool(_YES.match(fold(text)) or _NO.match(fold(text)))
-        skip = m.get("auto") or not text or answer or erase or stray
+        data = bool(_DATA.match(fold(text)))
+        skip = m.get("auto") or not text or answer or erase or stray or data
         u = None if skip else self.understand(text)  # slow call: outside the transaction
 
         with self.s.lock, self.s.db:
@@ -197,6 +200,8 @@ class Agent:
                 self._audit("ignored automatic reply")
             elif erase:
                 self._erase_sender(m)
+            elif data:
+                self._show_data(m)
             elif answer:
                 self._answer(pending, text, m)
             elif case and case["status"] == "reunited" and _WRONG.search(fold(text)):
@@ -556,6 +561,20 @@ class Agent:
         self.s.run("UPDATE cases SET sender='', text='', facts=?, status='erased', review=NULL, updated=? WHERE id=?",
                    Understanding().to_dict(), self.clock(), c["id"])
         self._audit("data erased", c["id"], why)
+
+    def _show_data(self, m: dict):
+        """Only to the address that wrote it, and only if the email is really from there."""
+        cases = self.s.rows("SELECT * FROM cases WHERE sender=? AND status<>'erased' AND trusted=1 ORDER BY id", m["from"]) if m["trusted"] else []
+        if not cases:
+            self._audit("asked for their data: nothing kept, or an unverified sender")
+            return
+        told = []
+        for x in self.s.rows("SELECT m.* FROM matches m JOIN cases c ON c.id=m.found WHERE c.sender=? AND m.state='connected' ORDER BY m.id", m["from"]):
+            f = self.case(x["sought"])["facts"]
+            told.append(f.get("reporter") or replies.say(cases[-1]["facts"]["language"], "someone"))
+        last = {**cases[-1], "message_id": m["id"]}
+        self._audit("showed a person their own data", last["id"])
+        self._say(last, f"{last['id']}:data:{m['id']}", replies.my_data(last["facts"]["language"], [c["facts"] for c in cases], told))
 
     def _erase_sender(self, m: dict):
         if not m["trusted"]:

@@ -32,25 +32,28 @@ When it happens, the family can answer "not them" and the search reopens. Most m
 
 It brings more families together and it has a price: a father and son who share name and word can be mixed up. If FARO sees both, it asks. No simulated impostor knows a word; the ones who were told got a careless yes. The counts of impostors are too small to say if the difference is chance. The runs with a word draw slightly different people (3,197 possible reunions instead of 3,167), so compare the percentages.
 
-**Does it understand people?** 200 synthetic messages in Spanish and English, written one by one and kept out of training:
+**Does it understand real people?** Until December 23 every message in our tests was written by us. Then we ran FARO on messages that people sent in real disasters (Haiti 2010, Pakistan 2010, Sandy 2012), [published by Robert Munro](https://github.com/rmunro/disaster_response_messages) (CC BY 4.0) with personal data already removed. The reader we were proud of did badly, worse than our plain rules:
 
-| Reader | Intent accuracy | Health risks caught |
+| 387 real messages, chosen at random | Our reader before | Plain rules | FARO now |
+| --- | --- | --- | --- |
+| Understood what the person wants | 188 (49%) | 280 (72%) | **315 (81%; between 77 and 85)** |
+| Saw that someone is hurt, sick or trapped, of 27 | 12 | 18 | **20 (74%; between 55 and 87)** |
+| False alarms | 24 | 4 | 17 |
+| Pleas for help read as an offer of help, of 161 | 36 | 0 | 1 |
+| Speaks of a death: held for a person, of 7 | 5 | 5 | 6 |
+
+It had missed "people alive under the rubble" and read "we need food" as an offer. We learned from the training part of that collection, wrote the rules again, froze the reader (commit `6f731a8`), and only then drew the 387 messages from the test part and labelled them before running anything. We have not read its misses. What this test does not show: the messages are in English, many translated by volunteers; one of us labelled them; nobody in the sample looks for a person by name. It still misses 7 of 27 people in danger, so the team must read every email. The volunteers' own labels from 2010 are less strict (hunger counts as medical help): with those FARO sees 40 of 76, before 26.
+
+Our own messages, 200 written one by one and kept out of training, and 60 harder ones:
+
+| | Before | Now |
 | --- | --- | --- |
-| Rules only | 43.5% | 19 of 38 |
-| Fallback reader (a classifier and a tagger, 620 KB) | 82.0% | 32 of 38 |
-| **FARO's reader** (open multilingual model with our own heads, no GPU, 7 ms) | **87.5%** | **36 of 38** |
-| Adaption model | pending | pending |
+| 200 messages: intent | 87.5% | 87.0% |
+| 200 messages: health risks caught, false alarms | 36 of 38, 4 | 36 of 38, 9 |
+| 60 harder ones: intent | 75% | 70% |
+| 60 harder ones: health risks caught, false alarms | 11 of 11, 8 | 11 of 11, 9 |
 
-The same team wrote the messages, the rules and the training phrases, so this is a yardstick and not a promise. So we also wrote 60 harder messages before improving the reader, and we look only at the totals, never at the errors:
-
-| Blind test, 60 messages | Before | Now |
-| --- | --- | --- |
-| Intent | 57% | 75% |
-| Health risks caught | 6 of 11 | 11 of 11 |
-| False health alarms | 4 | 8 |
-| Names, places (F1) | 0.77, 0.27 | 0.82, 0.42 |
-
-It raises more false alarms because a missed emergency costs more than a wasted minute. Places are its weak side (0.75 on the 200 messages, after we fixed the rules by looking at its mistakes there), which is what the Adaption model is for. While improving the reader we caught ourselves writing training lines that echoed the blind test: we threw that run away, and `data/build.py` now refuses lines that resemble any test message. The same authors wrote both sets, so real messages will be harder still. The 200-message errors are listed in [this folder](.).
+Learning from real people cost a little on the messages we invented. We think that is the right trade.
 
 The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT), which knows that "se le pusieron morados los labios" and "his lips went purple" mean the same, plus small heads we train on our synthetic messages. It runs inside the container, so no message leaves it.
 

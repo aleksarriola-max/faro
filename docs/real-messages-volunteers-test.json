@@ -1,0 +1,45 @@
+{
+ "messages": 1069,
+ "split": "test",
+ "reader": "FARO",
+ "hurt, sick or trapped: goes to the top": {
+  "caught": "40 of 76",
+  "share": 53,
+  "95% between": [
+   42,
+   63
+  ],
+  "flagged": 111,
+  "of the flagged, right": 36
+ },
+ "looks for someone: read as a search": {
+  "caught": "0 of 4",
+  "share": 0,
+  "95% between": [
+   0,
+   49
+  ],
+  "flagged": 19,
+  "of the flagged, right": 0
+ },
+ "speaks of a death: held for a person": {
+  "caught": "13 of 25",
+  "share": 52,
+  "95% between": [
+   33,
+   70
+  ],
+  "flagged": 19,
+  "of the flagged, right": 68
+ },
+ "asks for something: read as a request": {
+  "caught": "364 of 422",
+  "share": 86,
+  "95% between": [
+   83,
+   89
+  ],
+  "flagged": 506,
+  "of the flagged, right": 72
+ }
+}

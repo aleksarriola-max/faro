@@ -308,6 +308,5 @@ def test_numbers_on_the_site_match_the_published_results():
         r["list search: families who see the right person"], r["reunited"], r["list search: families who see a stranger"], r["told about the wrong person"],
         r["list search: impostors who see the person"], r["impostors told"]]
     assert "3,167" in html and r["families searching for someone who reported"] == 3167 and "out of 301" in html and r["list search: impostors"] == 301
-    assert shown("acc") == json.loads((root / "docs/benchmark-multilingual-reader.json").read_text())["intent_accuracy"] * 200
-    blind = json.loads((root / "docs/blind-test.json").read_text())
-    assert blind["intent_accuracy"] * 60 == 45 and blind["medical_recall"] == "11/11" and "understood 45" in html and "all 11" in html
+    real = json.loads((root / "docs/real-messages.json").read_text())
+    assert shown("acc") == real["understood"] and f"FARO saw {real['seen by FARO']}." in html and f"In {real['hurt, sick or trapped']} of them" in html

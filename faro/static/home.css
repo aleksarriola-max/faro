@@ -43,7 +43,8 @@ td:last-child{color:var(--beam)}
 .pairs p{display:grid;grid-template-columns:minmax(0,1.100fr) minmax(0,1fr);gap:.4rem clamp(1.500rem,4vw,4rem);padding:1.150rem 0;margin:0;border-top:1px solid var(--line)}
 .pairs strong{font-size:1.250rem;font-weight:600}
 .pairs q{font-size:1.250rem;font-weight:600;quotes:"“" "”"}
-#read>p:last-child{max-width:44rem}
+#read>p{max-width:44rem}
+#read .src{color:var(--soft)}
 #made{background:var(--shoal)}
 #made dl{display:grid;grid-template-columns:1fr 1fr;gap:1.800rem clamp(1.500rem,4vw,4rem);margin:2rem 0 0}
 #made dt{font-weight:800;font-size:1.300rem}

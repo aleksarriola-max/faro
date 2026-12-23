@@ -55,9 +55,9 @@ We made a pretend town of 9,000 people, with same names, mistakes and liars. We 
 | Families sent to a stranger | 894 | **38** |
 | Liars who learned where someone is, of 301 | 120 | **1** |
 
-The reader understands 175 of 200 test messages and 45 of 60 harder ones. In those 60 it found all 11 people who were hurt or sick.
+**With real messages.** We also tested the reader on 387 messages that people sent in real disasters (Haiti, Pakistan, New York). It understood 315. In 27 of them someone was hurt, sick or trapped, and it saw 20. Our first reader understood only 188: it had learned from sentences we invented.
 
-This is a computer test with made-up people, not a real disaster. We wrote the messages ourselves, so real ones will be harder. All the numbers, and what still fails: [docs/results.md](docs/results.md).
+The town is a computer test with made-up people, not a real disaster. All the numbers, and what still fails: [docs/results.md](docs/results.md).
 
 ## How it is built
 
@@ -76,7 +76,7 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 
 In the tests we kill the agent in the middle of its work: 20 of 20 people still get exactly one reply. We also run 60 random conversations of 120 steps with forged senders and tricks. No place leaves without a yes, the family word, or a decision by the team.
 
-More: [how we decide](docs/how-we-decide.md), [security](docs/security.md), [guide for the team](docs/coordinator-guide.md), [deploy](docs/deploy.md).
+More: [how we decide](docs/how-we-decide.md), [security](docs/security.md), [privacy check against the Red Cross rules](docs/privacy-check.md), [guide for the team](docs/coordinator-guide.md), [deploy](docs/deploy.md).
 
 ## Run it
 
@@ -93,6 +93,7 @@ Open http://localhost:8080 to play the scene, and /demo to see what the team see
 python -m pytest                      # tests
 python data/build.py                  # rebuild both datasets
 python scripts/benchmark.py --builtin # score the reader
+python scripts/real_test.py FOLDER --ours  # real messages, see the file
 python scripts/redteam.py             # attack the checks
 python scripts/guard.py               # secrets and real contacts
 python scripts/simulate.py            # look for wrong reunions
@@ -107,9 +108,10 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 - Email needs some signal. The phone keeps the message and sends it later.
 - Matching handles spelling variants, two surnames and common nicknames in Spanish and English. It will miss others.
 - A person who replies yes could be lying. FARO reduces that risk; it cannot remove it.
-- Data is erased when the sender replies DELETE, or after 30 days without activity.
+- Anyone can reply MY DATA to see what FARO keeps, or DELETE to erase it. After 30 days without emails it is erased.
+- The reader misses some people in danger (7 of 27 in the real messages). A person must read every email.
 - All people in the demo and the datasets are fictional.
 
 ## Built with
 
-multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The town is three.js ([web/town.src.js](web/town.src.js)) and plays a recording made by [scripts/night.py](scripts/night.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.
+multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), Disaster Response Messages (Robert Munro, CC BY 4.0; used to train and test the reader, none of the messages are here), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The town is three.js ([web/town.src.js](web/town.src.js)) and plays a recording made by [scripts/night.py](scripts/night.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.

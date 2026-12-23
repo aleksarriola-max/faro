@@ -1,0 +1,20 @@
+{
+ "messages": 387,
+ "understood": 315,
+ "understood, 95% between": [
+  77,
+  85
+ ],
+ "hurt, sick or trapped": 27,
+ "seen by FARO": 20,
+ "seen, 95% between": [
+  55,
+  87
+ ],
+ "false alarms": 17,
+ "speak of a death": 7,
+ "held for a person": 6,
+ "pleas for help": 161,
+ "pleas read as an offer": 1,
+ "read as a search (nobody in the sample looks for a person)": 6
+}

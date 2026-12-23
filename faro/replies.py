@@ -11,10 +11,16 @@ T: dict[str, tuple[str, str, str, str]] = {
                   "If you are in danger now, call emergency services. FARO connects families. It does not send help.",
                   "Se há perigo agora, ligue para a emergência. O FARO une famílias. Ele não manda ajuda.",
                   "En cas de danger, appelez les secours. FARO réunit des familles. Il n'envoie pas d'aide."),
-    "footer": ("¿Entendí algo mal? Responde y dime cómo es. Para borrar tus datos, responde BORRAR.",
-               "Did I get something wrong? Reply and tell me. To erase your data, reply DELETE.",
-               "Entendi algo errado? Responda e me diga. Para apagar seus dados, responda APAGAR.",
-               "J'ai mal compris ? Répondez et dites-le-moi. Pour effacer vos données, répondez EFFACER."),
+    "footer": ("¿Entendí algo mal? Responde y dime cómo es. MIS DATOS: te digo qué guardo. BORRAR: lo borro. Si no escribes en {days} días, borro todo.",
+               "Did I get something wrong? Reply and tell me. MY DATA: I show you what I keep. DELETE: I erase it. If you don't write for {days} days, I erase it all.",
+               "Entendi algo errado? Responda e me diga. MEUS DADOS: digo o que guardo. APAGAR: eu apago. Se você não escrever em {days} dias, apago tudo.",
+               "J'ai mal compris ? Répondez et dites-le-moi. MES DONNÉES : je dis ce que je garde. EFFACER : j'efface. Sans email pendant {days} jours, j'efface tout."),
+    "data": ("Esto es todo lo que guardo de ti:", "This is all I keep about you:", "Isto é tudo o que guardo sobre você:", "Voici tout ce que je garde sur vous :"),
+    "data_word": ("- Una palabra de familia. No la puedo leer.", "- A family word. I can't read it.", "- Uma palavra da família. Não consigo ler.", "- Un mot de famille. Je ne peux pas le lire."),
+    "data_mail": ("- El texto de tus correos y tu dirección", "- The text of your emails and your address", "- O texto dos seus e-mails e seu endereço", "- Le texte de vos emails et votre adresse"),
+    "data_told": ("Le conté de ti a: {who}.", "I told these people about you: {who}.", "Contei sobre você a: {who}.", "J'ai parlé de vous à : {who}."),
+    "data_nobody": ("No le he contado de ti a nadie.", "I have told nobody about you.", "Não contei sobre você a ninguém.", "Je n'ai parlé de vous à personne."),
+    "data_team": ("Lo uso solo para unir familias. El equipo también lo puede ver.", "I use it only to connect families. The team can see it too.", "Uso isso só para unir famílias. A equipe também pode ver.", "Je m'en sers seulement pour réunir des familles. L'équipe peut le voir aussi."),
     "is_safe": ("está a salvo", "safe", "está a salvo", "à l'abri"),
     "is_help": ("necesita ayuda", "needs help", "precisa de ajuda", "a besoin d'aide"),
     "is_medical": ("urgencia médica", "medical emergency", "emergência médica", "urgence médicale"),
@@ -111,8 +117,11 @@ def date(lang: str, at) -> str:
     return (f"{month} {at.day}" if lang == "en" else f"{at.day} {month}") + f", {at:%H:%M} UTC"
 
 
+KEEP_DAYS = 30  # the agent sets the real number
+
+
 def _wrap(lang: str, *parts: str) -> str:
-    return "\n\n".join([p for p in parts if p] + [say(lang, "emergency"), say(lang, "footer")])
+    return "\n\n".join([p for p in parts if p] + [say(lang, "emergency"), say(lang, "footer", days=KEEP_DAYS)])
 
 
 def person(p: dict, lang: str) -> str:
@@ -141,6 +150,18 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
         items = [say(lang, m) for m in missing]
         ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
     return _wrap(lang, note or "", then, word, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
+
+
+def my_data(lang: str, cases: list[dict], told: list[str]) -> str:
+    """Everything FARO holds about the person who asks, in their words. The family word is only a fingerprint, so it cannot be shown."""
+    lines = [say(lang, "data")]
+    for f in cases:
+        lines.append("- " + say(lang, "is_" + f["intent"]) + (": " + "; ".join(person(p, lang) for p in f["people"]) if f["people"] else ""))
+        lines += [say(lang, k) + f[x] for k, x in (("place", "location"), ("contact", "contact")) if f.get(x)]
+    if any(f.get("word") for f in cases):
+        lines.append(say(lang, "data_word"))
+    lines.append(say(lang, "data_mail"))
+    return _wrap(lang, "\n".join(lines), say(lang, "data_told", who=", ".join(told)) if told else say(lang, "data_nobody"), say(lang, "data_team"))
 
 
 def narrow(lang: str, sought: dict) -> str:
