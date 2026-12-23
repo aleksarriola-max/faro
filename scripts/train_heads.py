@@ -1,5 +1,14 @@
-"""Train faro/heads.npz: small linear heads over multilingual-e5-small. Settings are chosen on data/dev.txt only."""
+"""Train faro/heads.npz: small linear heads over multilingual-e5-small.
+
+  python scripts/train_heads.py ../disaster_response_messages
+
+The folder holds real messages from real disasters (Robert Munro, CC BY 4.0, personal data already removed by the author; see scripts/real_test.py).
+We learn from its training split and keep none of the messages: only the weights are in this repository. Without the folder, only our synthetic
+messages are used. Settings for names and places are chosen on data/dev.txt; how much the real messages count, on our labels in data/real_labels.txt.
+"""
+import csv
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -11,7 +20,35 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from faro import semantic  # noqa: E402
 from faro.semantic import HEADS, TAGS, encode, word_matrix  # noqa: E402
-from faro.understand import INTENTS  # noqa: E402
+from faro.understand import INTENTS, MEDICAL, OFFER, SEARCH, fold  # noqa: E402
+
+HURT = re.compile(MEDICAL.pattern + r"|\bsick|\bill\b|medic|medec|disease|hospital|infect|pneumon|diarr|first aid|health|clinic|rub+l|debris|rescue|buried|trapped|hurt|pain")
+
+
+def with_real_messages(folder: Path, S, yi, yr):
+    """Our own labels count 3, the volunteers' labels 0.3 because they were given in a hurry and for another purpose, a synthetic message 1."""
+    own = dict(x.split() for x in (ROOT / "data/real_labels.txt").read_text().splitlines() if x and x[0] != "#")
+    kind = {"H": "help", "M": "medical", "S": "search", "O": "offer", "X": "other"}
+    a, b = ([], [], []), ([], [], [])  # vectors, answers and weights for the intent and for the danger
+    for r in csv.DictReader(open(folder / "disaster_response_training.csv", encoding="utf-8-sig")):
+        if r["genre"] != "direct" or not r["message"].strip():
+            continue
+        v, t, mine = encode(r["message"])[0], fold(r["message"]), own.get(r["id"])
+        crowd = "1" in (r["medical_help"], r["medical_products"], r["search_and_rescue"])
+        intent = kind[mine[0]] if mine else None if SEARCH.search(t) else "help" if r["request"] == "1" else "other" if r["related"] == "0" and not OFFER.search(t) else None
+        hurt = "+" in mine if mine else crowd if crowd == bool(HURT.search(t)) else None  # volunteers and words must agree
+        for (x, y, w), answer in ((a, intent and INTENTS.index(intent)), (b, hurt)):
+            if answer is not None:
+                x.append(v), y.append(int(answer)), w.append(3 if mine else 0.3)
+    out = []
+    for (x, y, w), old, balance in ((a, yi, len(yi) / (6 * np.bincount(yi))[yi]), (b, yr, np.ones(len(yr)))):
+        X, Y, weight = np.vstack([S, *x]), np.concatenate([old, y]).astype(int), np.concatenate([balance, w])
+        if old is yr:
+            weight *= len(Y) / (2 * np.bincount(Y))[Y]
+        out.append(LogisticRegression(C=10, max_iter=4000).fit(X, Y, sample_weight=weight))
+    print(f"with {len(a[1])} real messages for the intent and {len(b[1])} for the danger", flush=True)
+    return out
+
 
 t0 = time.time()
 rows = [json.loads(x) for x in (ROOT / "data/train.jsonl").read_text().splitlines()]
@@ -45,6 +82,8 @@ for C in (1, 3, 10, 30, 100, 300):
         best = s, m
 m = best[1]
 risk = LogisticRegression(C=10, max_iter=4000, class_weight="balanced").fit(S, yr)
+if len(sys.argv) > 1:
+    m, risk = with_real_messages(Path(sys.argv[1]), S, np.array(yi), np.array(yr))
 tag = LogisticRegression(C=1, max_iter=300).fit(W, yt)
 trans, start = np.ones((7, 7)), np.ones(7)
 for q in seqs:

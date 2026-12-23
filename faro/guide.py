@@ -26,7 +26,8 @@ SAFETY = [
     ("rising water", r"agua[^.]{0,30}(?:sub|entr|metiendo|alcanz|crec)|inund|(?:water|river|tide)[^.]{0,30}(?:rising|coming|getting in|up fast)|flood",
      "Si el agua sube: vayan al piso más alto. No entren a un ático cerrado, el agua puede atraparlos. Suban al techo solo si hace falta y hagan señas.",
      "If water is rising: go to the highest floor. Stay out of a closed attic, water can trap you there. Use the roof only if you must, and signal for help.", READY_FLOOD),
-    ("trapped", r"atrapad|escombro|derrumb|sepultad|encerrad|trapped|rubble|debris|collapsed|buried",
+    ("trapped", r"(?:under|beneath|below|in|inside|beneth) (?:\w+ ){0,3}?(?:rub+[a-z]*les?|rubbles?|debris|wreckage|concrete|collapsed \w+|crumbled \w+)|alive (?:\w+ ){0,2}?(?:under|beneath|inside)|(?:people|someone|somebody|child\w*|men|women) (?:\w+ ){0,3}?(?:still )?under (?:the |a |their )?(?:\w+ )?(?:house|houses|building|school|church|wall|walls)\b|"
+                r"(?:house|wall|roof|building|blocks?|truck) (?:\w+ ){0,2}?(?:fell|collapsed|crumbled|came down) (?:on|over|with)|need (?:a )?(?:rescue|search)|vivos? (?:bajo|debajo)|vivantes? sous|vivos? (?:embaixo|debaixo)|atrapad|escombro|derrumb|sepultad|encerrad|trapped|rubble|debris|collapsed|buried",
      "Si estás atrapado: cúbrete la boca. Golpea un tubo o una pared, usa un silbato o manda mensajes. Es mejor que gritar.",
      "If you are trapped: cover your mouth. Bang on a pipe or wall, use a whistle or send texts. That is better than shouting.", READY_QUAKE),
     ("power line", r"cable\w*[^.]{0,20}(?:caid|suelt|tirad|electric)|poste caido|power line|downed line|live wire",
@@ -113,7 +114,8 @@ def safety_note(text: str, intent: str, lang: str) -> str | None:
 
 # Danger right now that is not a health case. It only changes the order of the desk and who gets warned, so a false alarm costs a minute.
 PERIL = [
-    ("trapped", r"atrapad|encerrad|(?:bajo|debajo de|entre) (?:los |el )?(?:escombros?|derrumbe)|sepultad|\btrapped|(?:under|beneath) (?:the |all the )?(?:rubble|debris)|buried|\bpres[oa]s? (?:no|na|em|debaixo|dentro)|(?:sob|debaixo d)\w* (?:os )?escombros|soterrad|coince|bloque(?:e|s|es)? (?:au|dans|sous)|sous les decombres|enseveli|"
+    ("trapped", r"(?:under|beneath|below|in|inside|beneth) (?:\w+ ){0,3}?(?:rub+[a-z]*les?|rubbles?|debris|wreckage|concrete|collapsed \w+|crumbled \w+)|alive (?:\w+ ){0,2}?(?:under|beneath|inside)|(?:people|someone|somebody|child\w*|men|women) (?:\w+ ){0,3}?(?:still )?under (?:the |a |their )?(?:\w+ )?(?:house|houses|building|school|church|wall|walls)\b|"
+                r"(?:house|wall|roof|building|blocks?|truck) (?:\w+ ){0,2}?(?:fell|collapsed|crumbled|came down) (?:on|over|with)|need (?:a )?(?:rescue|search)|vivos? (?:bajo|debajo)|vivantes? sous|vivos? (?:embaixo|debaixo)|atrapad|encerrad|(?:bajo|debajo de|entre) (?:los |el )?(?:escombros?|derrumbe)|sepultad|\btrapped|(?:under|beneath) (?:the |all the )?(?:rubble|debris)|buried|\bpres[oa]s? (?:no|na|em|debaixo|dentro)|(?:sob|debaixo d)\w* (?:os )?escombros|soterrad|coince|bloque(?:e|s|es)? (?:au|dans|sous)|sous les decombres|enseveli|"
                 r"(?:nao (?:conseguimos|consigo|podemos|posso|da para)) (?:sair|descer)|(?:ne (?:peut|peux|pouvons) pas) (?:sortir|descendre)|"
                 r"(?:no podemos|no puedo|no puede|no pueden) (?:salir|bajar)|(?:can'?t|cannot|can not|unable to) (?:get out|get down|escape)"),
     ("gas", r"(?:olor|huele|smell\w*)[^.]{0,25}\bgas\b|\bgas (?:leak|smell)|fuga de gas|vazamento de gas|cheiro de gas|sent le gaz|odeur de gaz|fuite de gaz"),
@@ -123,13 +125,19 @@ PERIL = [
 _PAST = re.compile(r"(?:ya no|no estoy|no estamos|not|never|no longer|estuve|estuvimos|was|were|no hay|there is no|ja nao (?:estou|estamos)|nao ha|nao estamos|ne sommes (?:plus|pas)|ne suis (?:plus|pas)|n'y a pas)\W+(?:\w+\W+){0,2}$")
 
 
+_OTHERS_ALIVE = re.compile(r"\balive\b|\bstill hear|\bviv[oa]s?\b (?:bajo|debajo|entre|sous|debaixo|embaixo)|oimos|on entend")  # the writer is fine, someone under the rubble is not
+_BODIES = re.compile(r"\b(?:dead|bod(?:y|ies)|cadavers?|corpses?|deads|muertos|cuerpos|cadaveres|corps|mortos|corpos)\b")
+
+
 def peril(text: str, intent: str) -> str | None:
     """What threatens this person now, or None. People who are safe or offering help are never in it."""
-    if intent not in ("help", "medical", "search"):
-        return None
     t = fold(text)
+    if intent not in ("help", "medical", "search") and not (intent in ("other", "safe") and _OTHERS_ALIVE.search(t)):
+        return None
     for name, pattern in PERIL:
         for m in re.finditer(pattern, t):
+            if name == "trapped" and _BODIES.search(t[max(0, m.start() - 45):m.end() + 10]) and "alive" not in t:
+                continue  # the dead under a house are for a person, not for the rescue list
             if not _PAST.search(t[max(0, m.start() - 30):m.start()]) and not (m.group().startswith("hay") and t[:m.start()].endswith("no ")):
                 return name
     return None

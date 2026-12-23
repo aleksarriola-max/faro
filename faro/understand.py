@@ -61,6 +61,8 @@ MEDICAL = re.compile(
     r"herid|injur|wound|dolor (?:de|en el) pecho|chest pain|parto|in labor|giving birth|contraccion|contractions|"
     r"asma|asthma|inhal|epilep|diabet|ambulanc|medico|medic\b|doctor|medicina|medicine|medication|fiebre|fever|"
     r"deshidrat|dehydrat|embarazad|pregnant|"
+    r"\b(?:is|are|am|i'?m|we'?re|getting|got|falling|fallen|feel(?:ing)?|become|very|quite|babies|children|kids) (?:\w+ )?(?:sick|ill)\b|\bsick (?:people|child|children|bab(?:y|ies)|kids?)|diarr|pneumon|\binfect(?:ion|ed)|blood pressure|"
+    r"\b(?:medical|first aid|health ?care|\bmedec\w+|medicat\w+|clinics?)\b|need (?:a |an )?(?:doctors?|hospital|nurse)|atencion medica|primeros auxilios|neumon|\binfeccion|atendimento medico|primeiros socorros|soins medicaux|premiers secours|"
     r"sangue|ferid[oa]|machucad|falta de ar|dor (?:no|de) peito|desidrat|gravida\b|queimad|desmai|remedio|"
     r"saign|bless[eu]|mal a la poitrine|evanoui|enceinte|brule|deshydrat|medicament|crise cardiaque|accouch"
 )
@@ -75,6 +77,11 @@ DEATH = re.compile(
     r"\bfound (?:\w+ ){1,6}?dead\b|\bfound (?:a|the|his|her|their) bod(?:y|ies)\b|\bdead (?:man|woman|person|people|child|boy|girl|body|bodies)\b|(?:did not|didn'?t|won'?t) (?:make it\b(?! (?:to|out|there|home|back|in))|survive)|lost (?:his|her|their) li(?:fe|ves)|"
     r"\b(?:encontr|hall)\w+ (?:\w+ ){1,6}?muert[oa]s?\b|\b(?:hay|un|una|unos|dos|tres|varios) muert[oa]s?\b(?! de)|no (?:sobrevivi|la libr)\w*|perdi(?:o|eron) la vida|\bel cuerpo (?:de|del)\b|"
     r"\bencontr\w+ (?:\w+ ){1,6}?mort[oa]s?\b|nao sobreviv\w+|perde(?:u|ram) a vida|\btrouvee? (?:\w+ ){0,5}?morte?\b|(?:n'a|n'ont) pas survecu|perdu la vie|"
+    # what people wrote after real disasters: everyone is dead, all my family perished, dead people under the houses, it crushed my child
+    r"\b(?:every(?:body|one)|all|both|some|many|lots?|people|parents|father|mother|husband|wife|son|daughter|child|children|brother|sister|family|students) (?:\w+ ){0,3}?(?:dead|perished)\b|\bcadavers?\b|"
+    r"\b(?:perished|lots? of deads?)\b|\blost (?:my|our) (?:\w+ )?(?:father|mother|dad|mom|parents|son|daughter|child|children|kids?|baby|husband|wife|brothers?|sisters?|family|entire family|whole family|grand\w+|uncle|aunt|cousins?)\b(?! (?:in the crowd|at the|when we))|"
+    r"\bcrushed (?:my|our|his|her) (?:child|son|daughter|bab\w+|mother|father|wife|husband|brother|sister)|"
+    r"\b(?:todos|toda mi familia|mis padres|mi familia) (?:\w+ ){0,2}?(?:muri\w+|muert[oa]s)\b(?! de)|\bperdi a (?:mi|mis|toda mi) (?:padres?|madre|papas?|mama|hij\w+|familia|esposo|esposa|herman\w+)\b(?! (?:en la multitud|entre))|"
     r"(?:perdimos|perdi|perdemos|we lost|i lost|nous avons perdu|on a perdu) (?:a |o )?(?:mi|my|our|nuestr[oa]|meu|minha|mon|ma) [\w-]+(?: (?:anoche|ayer|hoy|last night|yesterday|today|this morning|ontem|hoje|hier))\W*(?:$|[.\n])"
 )
 SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|killing (?:my|him|her)self|end my life|hurt myself")
@@ -210,6 +217,10 @@ _NOBODY_DIED = re.compile(r"\b(?:nobody|no one|none|nadie|ninguem|personne n(?:'
 
 def death_signal(text: str) -> bool:
     return bool(DEATH.search(_NOBODY_DIED.sub(" ", _THING_DIED.sub(" ", fold(text).replace("’", "'")))))
+
+
+_SOMEONE = re.compile(r"\b(?:" + fold(_RELATION)[3:-1] + r"|him|her|them|they|he|she|someone|somebody|people|person|family|familia|kids?|child\w*|parents|relatives?|alguien|personas?|gente|el|ella|ellos|padres|nin[oa]s?|"
+                      r"alguem|pessoas?|crianca\w*|eles?|elas?|quelqu'un|personnes?|gens|enfants?|ils?|elles?|famille)s?\b")
 
 
 def _clean_name(raw: str | None) -> str | None:
@@ -425,6 +436,9 @@ def read_offline(text: str) -> Understanding:
         intent, sure, risk = guess
         if sure < 0.4 and u.intent != "other":
             intent = u.intent
+        if deep and intent == "search" and not SEARCH.search(fold(text)) and not deep["spans"]["P"] and not _SOMEONE.search(fold(text)):
+            p[INTENTS.index("search")] = 0  # "I would like some information" looks for something, not for someone
+            intent = INTENTS[p.index(max(p))]
         calm = intent in ("offer", "other")
         if deep and intent != "medical" and risk >= MEDICAL_DOUBT_DEEP and not medical_signal(text):
             risk = min(risk, semantic.read(_nameless(text, deep["spans"]))["risk"])  # a surname must not look like an illness
