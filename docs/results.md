@@ -20,6 +20,18 @@ Everything here can be run again with the scripts in this repository. All people
 
 When it happens, the family can answer "not them" and the search reopens. Most missed reunions come from a detail nobody gave or a question nobody answered. These are simulated decisions, not field results.
 
+**What does a family word change?** A person who is found may have battery for one email, and then nobody answers FARO's question. If that email carries a word the family agreed on before, whoever knows it is told at once. Same town, same mistakes (1% careless yes):
+
+| Families that have a word | None | Half | All |
+| --- | --- | --- | --- |
+| Reunited, of those who could be | 64% | 69% | **75%** |
+| Questions sent | 7,672 | 6,839 | 5,568 |
+| Told about the wrong person | 38 | 57 | 65 |
+| Of them, a relative with the same name and the same word | 0 | 17 | 26 |
+| Impostors told, of about 300 | 1 | 6 | 5 |
+
+It brings more families together and it has a price: a father and son who share name and word can be mixed up. If FARO sees both, it asks. No simulated impostor knows a word; the ones who were told got a careless yes. The counts of impostors are too small to say if the difference is chance. The runs with a word draw slightly different people (3,197 possible reunions instead of 3,167), so compare the percentages.
+
 **Does it understand people?** 200 synthetic messages in Spanish and English, written one by one and kept out of training:
 
 | Reader | Intent accuracy | Health risks caught |

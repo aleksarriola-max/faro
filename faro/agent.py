@@ -14,6 +14,7 @@ from .match import compare, keys
 from .skeptic import doubt
 from .store import Store
 from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, SEARCH, by_rules, death_signal, fold
+from .word import MAX_TRIES, mark, take_word
 
 log = logging.getLogger("faro.agent")
 
@@ -29,6 +30,7 @@ URGENT_AFTER = 10 * 60  # an emergency nobody took is announced after this long
 REMIND_EVERY = 30 * 60
 
 _ERASE = re.compile(r"^\W*(borrar|delete|apagar|effacer)\W*$")
+_NO_WORD = re.compile(r"^\W*(no word|sin palabra|sem palavra|sans mot)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
 _NO = re.compile(r"^\W*(no|nope|nao|non|claro que no|claro que nao)\b")
 # Words that may follow a yes and leave it a yes. Anything else ("yes, only my mom", "si es mi hermano") goes to a person.
@@ -153,6 +155,7 @@ class Agent:
             for c in self.s.rows("SELECT * FROM cases WHERE updated<? AND status<>'erased'", limit):
                 self._erase(c, "retention")
             self.s.run("DELETE FROM inbox WHERE created<? AND status<>'new'", limit)
+            self.s.run("DELETE FROM words WHERE at<?", limit)
 
     def _audit(self, action, case_id=None, detail="", actor="faro"):
         """Never put names, places or message text here: this trail is permanent and survives erasure."""
@@ -174,6 +177,14 @@ class Agent:
         case = self.s.row("SELECT * FROM cases WHERE thread_id=? AND sender=? AND status<>'erased' ORDER BY id DESC", m["thread_id"], m["from"])
         if not m["trusted"]:
             case = None  # a forged address must not touch the real person's case: it opens its own, for review
+        word, rest = take_word(text) if m["trusted"] and not m.get("auto") else (None, text)
+        if word:
+            text = rest
+        if case and (_NO_WORD.match(fold(text)) or (word and not text)):  # an email that only gives the word, or takes it back
+            with self.s.lock, self.s.db:
+                self._word_only(case, word, m)
+                self.s.run("UPDATE inbox SET status='done', mail=? WHERE id=?", {}, m["id"])
+            return
         pending = self._pending(case, m["from"], text)
         answer = bool(pending) and m["trusted"] and (_YES.match(fold(text)) or _NO.match(fold(text)))
         erase = bool(_ERASE.match(fold(text)))
@@ -195,9 +206,9 @@ class Agent:
             elif case and case["facts"]["intent"] == "search" and _DONE.search(fold(text)) and not _NOT_DONE.search(fold(text)):
                 self._close(case, m)
             elif case and not u.source.startswith("list") and not case["facts"]["source"].startswith("list"):
-                self._update(case, text, u, m)
+                self._update(case, text, u, m, word)
             else:
-                self._open(text, u, m)
+                self._open(text, u, m, word)
             self.s.run("UPDATE inbox SET status='done', mail=? WHERE id=?", {}, m["id"])  # content now lives only in the case
 
     def _reopen(self, case: dict, m: dict):
@@ -232,7 +243,7 @@ class Agent:
         """The silence about a death does not depend on the reader: only a search in plain words may speak of one and go on."""
         return death_signal(text) and not (intent == "search" and SEARCH.search(fold(text)))
 
-    def _open(self, text: str, u: Understanding, m: dict):
+    def _open(self, text: str, u: Understanding, m: dict, word: str | None = None):
         t, now = fold(text), self.clock()
         review = None
         if not m["trusted"]:
@@ -252,7 +263,7 @@ class Agent:
         cid = self.s.run(
             "INSERT INTO cases(sender,thread_id,inbox_id,message_id,text,facts,review,trusted,pre_ok,self_report,created,updated) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, {**u.to_dict(), "peril": guide.peril(text, u.intent)}, review, int(m["trusted"]),
+            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, {**u.to_dict(), "peril": guide.peril(text, u.intent), "word": self._keep_word(m["from"], word)}, review, int(m["trusted"]),
             int(bool(_PRE_OK.search(t))), int(first), now, now)
         self._audit("case opened", cid, f"{u.intent}, read by {u.source}")
         case = self.case(cid)
@@ -268,7 +279,7 @@ class Agent:
             self.s.db.executemany("INSERT INTO names VALUES(?,?,?)", [
                 (k, case["id"], side) for k in {k for p in case["facts"]["people"] for k in keys(p.get("name"))}])
 
-    def _update(self, case: dict, text: str, u: Understanding, m: dict):
+    def _update(self, case: dict, text: str, u: Understanding, m: dict, word: str | None = None):
         """A reply in the same thread corrects or completes the case."""
         old, people = case["facts"], case["facts"]["people"]
         short = by_rules(text)
@@ -299,6 +310,7 @@ class Agent:
                 self.s.run("UPDATE cases SET taken_by=NULL WHERE id=?", case["id"])
             old["medical"] = old["medical"] or u.medical
         old["peril"] = guide.peril(f"{case['text']}\n\n{text}", old["intent"])
+        old["word"] = self._keep_word(m["from"], word) or old.get("word")
         case.update(message_id=m["id"], facts=old, trusted=int(case["trusted"] and m["trusted"]))
         self.s.run("UPDATE cases SET facts=?, message_id=?, text=text||char(10)||char(10)||?, trusted=?, updated=? WHERE id=?",
                    old, m["id"], text, case["trusted"], self.clock(), case["id"])
@@ -316,7 +328,64 @@ class Agent:
     def _receipt(self, case: dict, text: str) -> str:
         f = case["facts"]
         return replies.receipt({**f, "peril": guide.peril(text, f["intent"])}, self.missing(case), guide.safety_note(text, f["intent"], f["language"]),
-                               guide.about(text, f["language"]) if f["intent"] == "other" else None)
+                               guide.about(text, f["language"]) if f["intent"] == "other" else None, self._word_note(case))
+
+    # ------------------------------------------------------------------ the family word
+
+    def _keep_word(self, sender: str, word: str | None) -> str | None:
+        """A fingerprint of the word, or nothing once this address has tried too many different ones."""
+        if not word:
+            return None
+        self.s.run("INSERT OR IGNORE INTO words VALUES(?,?,?)", _hash(sender), mark(word), self.clock())
+        if self.s.row("SELECT count(*) n FROM words WHERE sender=?", _hash(sender))["n"] > MAX_TRIES:
+            self._audit("too many different family words from one address")
+            return None
+        return mark(word)
+
+    def _word_note(self, case: dict) -> str:
+        f = case["facts"]
+        if not f.get("word") or f["intent"] not in FOUND + ("search",) or (f["intent"] != "search" and not case["self_report"]):
+            return ""
+        if f["intent"] == "search":
+            return replies.say(f["language"], "word_search")
+        if any(p.get("age") is not None and p["age"] < ADULT for p in f["people"]):
+            return replies.say(f["language"], "word_minor")
+        return replies.say(f["language"], "word_saved", give=", ".join(replies.shares(f["language"], False, f["intent"], f.get("location"), f.get("contact"))))
+
+    def _word_only(self, case: dict, word: str | None, m: dict):
+        f = case["facts"]
+        kept = self._keep_word(m["from"], word)
+        f["word"] = kept or (f.get("word") if word else None)
+        self.s.run("UPDATE cases SET facts=?, message_id=?, updated=? WHERE id=?", f, m["id"], self.clock(), case["id"])
+        self._audit("family word given" if word else "family word taken back", case["id"])
+        case = self.case(case["id"])
+        note = self._word_note(case) if word else replies.say(f["language"], "word_gone")
+        if note:
+            self._say(case, f"{case['id']}:word:{m['id']}", replies.word_only(f["language"], note))
+        if case["status"] == "open" and not case["review"]:
+            self._match(case)
+            for r in self.s.rows("SELECT DISTINCT found FROM matches WHERE state IN ('queued','asked') AND (sought=? OR found=?)", case["id"], case["id"]):
+                self._advance(r["found"])
+
+    def _by_word(self, found: dict) -> bool:
+        """Tell at once whoever gave the same word. The person wrote it, so the yes is theirs. Never for a child, never after a no."""
+        mine = found["facts"].get("word")
+        if not mine or not found["self_report"] or not found["trusted"]:
+            return False
+        pairs = [(m, self.case(m["sought"])) for m in self.s.rows("SELECT * FROM matches WHERE found=? AND state NOT IN ('declined','rejected')", found["id"])]
+        wrong = {s["facts"]["word"] for _, s in pairs if s["facts"].get("word") and s["facts"]["word"] != mine}
+        if len(wrong) >= 2 * MAX_TRIES - 1:
+            return False  # somebody is guessing, from one address or from many: go back to asking her
+        told = False
+        for m, sought in pairs:
+            twins = {x["found"] for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected')", sought["id"])
+                     if x["sought_person"] == m["sought_person"] and self.case(x["found"])["facts"].get("word") == mine}
+            if len(twins) > 1:
+                continue  # a father and a son with one name and one word: ask, do not guess
+            if m["state"] in ("queued", "asked") and sought["facts"].get("word") == mine and sought["trusted"] and sought["status"] == "open" and not sought["review"] and not self._minor(m):
+                self._connect(m, confirmed=True, actor="sender", why="knew the family word")
+                told = True
+        return told
 
     @staticmethod
     def missing(case: dict) -> list[str]:
@@ -358,6 +427,7 @@ class Agent:
                 continue
             if self.s.row("SELECT 1 x FROM blocks WHERE seeker=? AND found=?", _hash(sought["sender"]), _hash(found["sender"])):
                 continue  # this person already said no to this address: never ask again
+            same_word = bool(sought["facts"].get("word")) and sought["facts"]["word"] == found["facts"].get("word") and bool(found["self_report"])
             for a in sought["facts"]["people"]:
                 best = None
                 for b in found["facts"]["people"]:
@@ -365,6 +435,10 @@ class Agent:
                     if r:
                         r = doubt(r, a, b, sought["text"], found["text"], len(sought["facts"]["people"]) == 1,
                                   bool(found["self_report"]) and len(found["facts"]["people"]) == 1)
+                    if r and same_word and r.level == "low" and not any("differ" in x for x in r.reasons):
+                        r.level = "medium"  # a first name alone is not enough, but a first name and the family word are
+                    if r and same_word:
+                        r.reasons = [*r.reasons, "same family word"]
                     if r and r.level != "low" and (not best or r.score > best[0].score):
                         best = (r, b)
                 if best:
@@ -381,6 +455,7 @@ class Agent:
         found = self.case(found_id)
         if found["status"] != "open" or found["review"]:
             return
+        self._by_word(found)
         queued = self.s.rows("SELECT * FROM matches WHERE found=? AND state='queued' ORDER BY score DESC, id", found_id)
         if not found["self_report"]:
             for m in queued:
@@ -421,12 +496,13 @@ class Agent:
             self._advance(m["found"])
 
     def _ask(self, m: dict, found: dict, proxy: bool, actor: str = "faro"):
-        f, seeker = found["facts"], self.case(m["sought"])["facts"].get("reporter")
+        f, theirs = found["facts"], self.case(m["sought"])["facts"]
+        seeker = theirs.get("reporter")
         shares = replies.shares(f["language"], proxy, f["intent"], f.get("location"), f.get("contact"))
         self.s.run("UPDATE matches SET proxy=? WHERE id=?", int(proxy), m["id"])
         self._state(m, "asked", "through the person who reported them" if proxy else f"{m['level']} confidence", actor)
         text = replies.ask_reporter(f["language"], m["id"], seeker, m["sought_person"], shares) if proxy else replies.question(
-            f["language"], seeker, m["sought_person"], shares)
+            f["language"], seeker, m["sought_person"], shares, bool(f.get("word")) and theirs.get("word") != f["word"])
         self._say(found, f"match:{m['id']}:question", text)
 
     @staticmethod
@@ -465,9 +541,9 @@ class Agent:
         self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(confirmed), m["id"])
         self._say(sought, f"match:{m['id']}:reunited", replies.reunited(
             lang, m["found_person"].get("name") or m["sought_person"]["name"], f["intent"], when,
-            f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed, not found["self_report"]))
+            f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed, not found["self_report"], why == "knew the family word"))
         who = sought["facts"].get("reporter") or replies.say(f["language"], "seeker_unknown")
-        self._say(found, f"match:{m['id']}:told", replies.note(f["language"], "told", who=who))
+        self._say(found, f"match:{m['id']}:told", replies.note(f["language"], "told_word" if why == "knew the family word" else "told", who=who))
         if len(sought["facts"]["people"]) == 1:
             self.s.run("UPDATE cases SET status='reunited', updated=? WHERE id=?", self.clock(), sought["id"])
 
@@ -570,7 +646,7 @@ class Agent:
         rank = {"medical": 0, "help": 3, "search": 4, "other": 5, "offer": 6, "safe": 7}
         for c in cases:
             f = c["facts"]
-            c["peril"] = f.get("peril")
+            c["peril"], f["word"] = f.get("peril"), bool(f.get("word"))  # the team knows there is a word, never which one
             c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] or c["peril"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
             c["has_contact"], f["contact"] = bool(f.get("contact")), None
             c["text"] = hide(c["text"])

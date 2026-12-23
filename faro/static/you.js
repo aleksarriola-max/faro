@@ -104,8 +104,33 @@ function draw() {
   if (was !== tall) loadRest();
   if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
   if (from && fade < 1) paint(from, 1);
-  paint(shown.pic, from ? fade : 1);
+  if (drift > 0 && shown.pic === "a00" && !from) { const a = Math.floor(drift), n = "a" + String(a + 1).padStart(2, "0"); paint("a" + String(a).padStart(2, "0"), 1); paint(n, drift - a); } else paint(shown.pic, from ? fade : 1);
+  if (alive && !from && !shown.pic.startsWith("street")) glow();
 }
+// While nobody touches anything the room breathes: the beam goes slowly over the town, the lantern flickers, stars and windows shimmer.
+let drift = 0, alive = 0, last = 0;
+const SKY = [[.139, .372], [.163, .399], [.322, .371], [.331, .383], [.403, .379], [.46, .43], [.492, .374], [.25, .41], [.205, .43], [.52, .39]];
+function glow() {
+  const im = pic("a00"); if (!im.ok) return;
+  const [x, y, w, h] = place(im), at = tall ? [0.18, 0.575] : [0.1395, 0.848], s = alive / 1000, f = 0.55 + 0.17 * Math.sin(s * 7.3) + 0.12 * Math.sin(s * 12.7 + 1) + 0.10 * Math.sin(s * 3.1), R = h * (tall ? 0.10 : 0.21);
+  pen.globalCompositeOperation = "lighter"; pen.globalAlpha = Math.max(0, f);
+  const cx = x + w * at[0], cy = y + h * at[1], g = pen.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, "rgba(255,190,90,.75)"); g.addColorStop(0.10, "rgba(255,160,60,.38)"); g.addColorStop(0.4, "rgba(230,120,40,.12)"); g.addColorStop(1, "rgba(200,90,20,0)");
+  pen.fillStyle = g; pen.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  if (shown.pic === "a00") for (const [i, [a, b]] of SKY.entries()) {
+    const u = tall ? 0.13 + (a - 0.11) * 1.72 : a, v = tall ? 0.31 + (b - 0.36) * 0.7 : b, k = Math.max(0, Math.sin(s * (0.7 + (i % 4) * 0.35) + i * 2)); pen.globalAlpha = k * k * 0.9; pen.fillStyle = "#dcecff"; const d = Math.max(1.5, h * 0.0022); pen.beginPath(); pen.arc(x + w * u, y + h * v, d, 0, 7); pen.fill();
+  }
+  pen.globalCompositeOperation = "source-over"; pen.globalAlpha = 1;
+}
+function breathe(now) {
+  requestAnimationFrame(breathe);
+  if (calm.matches) { if (alive) { alive = drift = 0; draw(); } return; }
+  if (now - last < 32 || document.hidden || !onScreen) return;
+  alive += Math.min(80, now - last); last = now;
+  if (shown.pic === "a00" && !busy && all("a", 7).every((n) => pics[src(n)]?.ok)) drift = 5.99 * (0.5 - 0.5 * Math.cos((idle += 33) / 2600));
+  if (!from) draw();
+}
+let onScreen = true, idle = 0;
+new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(room);
 function run(ms, each) {
   if (calm.matches) { each(1); draw(); return Promise.resolve(); }
   const id = ++moving, t0 = performance.now();
@@ -186,7 +211,7 @@ function start() {
   screen(t.yours, 4, label, area, action(t.send, async () => {
     mine = area.value.trim() || t.write;
     const b = phone.querySelector(".send"), answer = open(mine); b.textContent = t.sending; answer.catch(() => { b.textContent = t.send; });
-    if (shown.pic === "a00") { swell(); if (pic("a13").ok) await run(1900, (u) => { from = null; shown = { pic: "a" + String(Math.round(ease(u) * 13)).padStart(2, "0") }; }); }
+    if (shown.pic === "a00") { swell(); const d = drift; if (pic("a13").ok) await run(1900, (u) => { from = null; shown = { pic: "a" + String(Math.round(d + ease(u) * (13 - d))).padStart(2, "0") }; }); drift = idle = 0; }
     let o; try { o = await answer; } catch (e) { shown = { pic: "a00" }; draw(); throw e; }
     await ask(o, false);
   }));
@@ -247,3 +272,4 @@ const label = () => { bell.textContent = sound ? t.quiet : t.loud; bell.setAttri
 bell.onclick = () => { sound = !sound; keep.set("faro-sound", sound ? "on" : "off"); label(); if (sound) thud(); };
 addEventListener("faro-lang", (e) => { t = T[e.detail]; label(); start(); });
 new ResizeObserver(draw).observe(room);
+requestAnimationFrame(breathe);

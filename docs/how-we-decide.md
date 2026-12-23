@@ -13,6 +13,10 @@ Code decides, not the model. Every link shows its reasons in the panel.
 
 Spellings that sound alike in Spanish are the same (Torrez and Torres, Bictor and Víctor), and so are common nicknames (Pepe and José). Lists that write the surname first are understood.
 
+## The family word
+
+A yes can be given before the question. If the person found wrote "our word is ..." and the seeker wrote the same word, FARO tells the seeker at once. It still needs the names to agree, the person must have written themselves, and both emails must pass the sender checks. For a child, after a no, or when two people share the name and the word, FARO asks as always. If the seeker gave no word or another one, the question says so.
+
 ## The skeptic
 
 `faro/match.py` adds up what agrees. `faro/skeptic.py` then looks only for what does not fit, and can never make a link stronger.

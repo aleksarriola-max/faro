@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS matches(id INTEGER PRIMARY KEY AUTOINCREMENT, sought 
   level TEXT, score REAL, reasons TEXT, state TEXT, said_yes INT DEFAULT 0, proxy INT DEFAULT 0, approvals TEXT DEFAULT '[]',
   created REAL, updated REAL, UNIQUE(sought, found, sought_person));
 CREATE TABLE IF NOT EXISTS blocks(seeker TEXT, found TEXT, at REAL, UNIQUE(seeker, found));
+CREATE TABLE IF NOT EXISTS words(sender TEXT, mark TEXT, at REAL, UNIQUE(sender, mark));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, actor TEXT, action TEXT, case_id INT, detail TEXT, hash TEXT);
 CREATE INDEX IF NOT EXISTS cases_thread ON cases(thread_id);
 CREATE INDEX IF NOT EXISTS cases_sender ON cases(sender);

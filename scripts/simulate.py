@@ -112,7 +112,7 @@ def list_search(agent, truth, by_id):
     return out
 
 
-def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
+def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01, word=0.0):
     rnd = random.Random(seed)
     town = []
     while len(town) < people:
@@ -121,6 +121,8 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
             given = [zipf(rnd, GIVEN)] + ([zipf(rnd, GIVEN)] if rnd.random() < 0.5 else [])
             town.append({"id": len(town), "given": given, "last": [a, b], "age": rnd.randint(2, 88), "home": (a, b, len(town) // 3)})
     town = town[:people]
+    homes = {h: rnd.random() < word for h in {p["home"] for p in town}} if word else {}  # families that agreed on a word before
+    secret = lambda p: f" Nuestra palabra es casa{p['home'][0]}{p['home'][2]}." if homes.get(p["home"]) else ""  # noqa: E731
     now = [1_000_000.0]
     oracle = Oracle(misread, rnd)
     agent = Agent(Store(":memory:"), oracle, LocalMail(), clock=lambda: now[0])
@@ -218,6 +220,7 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
             intro = "Soy yo, estoy bien." if own else "Vi a esta persona, esta a salvo."
             if own and rnd.random() < 0.15:
                 intro += " Avisen a mi familia."
+            intro += secret(p) if own else ""
             u = Understanding("safe", people=[name], location=place)
             tell(f"p{p['id'] if own else 'n%d' % i}@x.com", f"f{i}", intro, u)
             complete(f"p{p['id'] if own else 'n%d' % i}@x.com", f"f{i}", u, p)
@@ -232,7 +235,7 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
             before = agent.s.row("SELECT max(id) n FROM cases")["n"] or 0
             truth[before + 1] = {"pid": p["id"], "kind": kind}
             u = Understanding("search", people=[person], reporter="Familiar", location=rnd.choice([None, place]))
-            tell(sender, f"s{i}", "Busco a alguien.", u)
+            tell(sender, f"s{i}", "Busco a alguien." + (secret(p) if kind == "seek" else " Nuestra palabra es adivino." if word else ""), u)
             complete(sender, f"s{i}", u, p)
         react()
     seconds = time.time() - t0
@@ -246,9 +249,11 @@ def run(people=3000, seed=1, noise=0.12, misread=0.0, careless=0.01):
         out["pairs that were the right person"] += right
         if m["state"] == "connected":
             out["families told"] += 1
-            out["told without a yes"] += m["id"] not in yeses
+            out["told without a yes"] += m["id"] not in yeses and not agent.s.row("SELECT 1 x FROM audit WHERE action='match connected' AND case_id=? AND detail='knew the family word'", m["found"])
             if not right:
+                kin = by_id[target["pid"]]["home"] == by_id[m["found_person"]["pid"]]["home"]
                 out["told about the wrong person"] += 1
+                out["of them, a relative with the same name"] += kin
             if target["kind"] == "impostor":
                 out["impostors told"] += 1
             if right and target["kind"] == "seek":
@@ -280,18 +285,19 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--misread", type=float, default=0.0)
     ap.add_argument("--careless", type=float, default=0.01, help="chance that a person says yes to a stranger's question")
+    ap.add_argument("--word", type=float, default=0.0, help="share of families that agreed on a word before the disaster")
     a = ap.parse_args()
     total, most = Counter(), 0
     for s in range(1, a.seeds + 1):
-        r = run(a.people, s, misread=a.misread, careless=a.careless)
+        r = run(a.people, s, misread=a.misread, careless=a.careless, word=a.word)
         total.update({k: v for k, v in r.items() if not isinstance(v, bool)})
         assert r["audit trail intact"]
         most = max(most, r["most questions to one person"])
     total["most questions to one person"] = most
-    result = {"people": a.people * a.seeds, "misread": a.misread, "careless yes": a.careless, **total,
+    result = {"people": a.people * a.seeds, "misread": a.misread, "careless yes": a.careless, **({"families with a word": a.word} if a.word else {}), **total,
               "reunion rate": round(total["reunited"] / total["families searching for someone who reported"], 3),
               "questions about the right person": round(total["pairs that were the right person"] / total["pairs compared and kept"], 3)}
-    slug = f"simulation-misread{int(a.misread * 100)}-careless{int(a.careless * 100)}"
+    slug = f"simulation-misread{int(a.misread * 100)}-careless{int(a.careless * 100)}" + (f"-word{int(a.word * 100)}" if a.word else "")
     if a.people * a.seeds >= 9000:  # a quick try must not replace the published numbers
         (ROOT / "docs" / f"{slug}.json").write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))

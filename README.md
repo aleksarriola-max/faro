@@ -18,6 +18,16 @@ But finding someone can also hurt them. A mother looks for her son. A violent ma
 
 ![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 
+Then watch **one town, the whole first night**: 99 made-up people wrote, and the lights show what the real agent did with each email. Touch a light to read its story.
+
+![A town at night in 3D. Each lit window is a person who wrote. Gold lines join families that got the news.](docs/town.jpg)
+
+## Before it happens: a family word
+
+Your phone may die after one email, and then you can't say yes. So agree on a word today and put it in that email: "our word is blue kite". Whoever knows it gets the news at once. On the page, your word becomes a light: same word, same flashes. Print the card and keep it in your wallet.
+
+In our computer test, families who found the right person went from 64% to 75%. A word can also fail: see [the numbers](docs/results.md).
+
 ## What it does
 
 No app, no account, no form. Write the way you talk, in Spanish, English, Portuguese or French.
@@ -25,6 +35,7 @@ No app, no account, no form. Write the way you talk, in Spanish, English, Portug
 | What happens | What FARO does |
 | --- | --- |
 | The person says yes | The family gets the news and the place |
+| The seeker knows the family word | The family gets the news at once, with no question |
 | The person says no | The family is told nothing, not even that they wrote |
 | "Yes, but don't say where I am" | A person on the team decides. The place stays secret |
 | It is a child | The child and two people on the team must agree |
@@ -63,7 +74,7 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 | SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server |
 | Our reader | A small open model with our own training. It runs inside, so no message leaves | **Working** |
 
-In the tests we kill the agent in the middle of its work: 20 of 20 people still get exactly one reply. We also run 60 random conversations of 120 steps with forged senders and tricks. No place leaves without a yes or a decision by the team.
+In the tests we kill the agent in the middle of its work: 20 of 20 people still get exactly one reply. We also run 60 random conversations of 120 steps with forged senders and tricks. No place leaves without a yes, the family word, or a decision by the team.
 
 More: [how we decide](docs/how-we-decide.md), [security](docs/security.md), [guide for the team](docs/coordinator-guide.md), [deploy](docs/deploy.md).
 
@@ -101,4 +112,4 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 
 ## Built with
 
-multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.
+multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The town is three.js ([web/town.src.js](web/town.src.js)) and plays a recording made by [scripts/night.py](scripts/night.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.

@@ -16,6 +16,7 @@
 <link rel="preload" as="image" href="/art/tall-a00.webp" media="(max-width:760px)">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/you.css">
+<link rel="stylesheet" href="/live.css">
 </head>
 <body>
 <a class="skip" href="#why" data-t="skip">Skip the scene</a>
@@ -38,6 +39,22 @@
     <p class="src"><span data-t="whyc">Light on: no longer missing.</span> <a href="https://news.northeastern.edu/2025/07/25/texas-flash-flood-missing-persons-reporting/" data-t="whys">Where this number comes from</a></p>
   </section>
 
+  <section id="town">
+    <img src="/art/town.webp" alt="" width="1600" height="900" loading="lazy">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="tell">
+      <h2 data-t="towh">One town. The first night.</h2>
+      <p data-t="towp">Each light is a person who wrote to FARO. The people are made up. FARO’s answers are real.</p>
+      <p data-t="towt">Touch a light to read its story.</p>
+    </div>
+    <div class="panel">
+      <p id="line"></p>
+      <div class="drive"><button id="go" class="big" type="button">Play</button><span id="clock">19:00</span><input id="hour" type="range" min="0" max="720" value="0" aria-label="Time of the night"><button id="next" type="button">Read a story</button></div>
+      <div id="counts"></div>
+    </div>
+    <div id="story" hidden></div>
+  </section>
+
   <section id="ask">
     <h2 data-t="askh">You choose who knows</h2>
     <p class="lead" data-t="askp">A mother looks for her son. A violent man looks for his ex-wife. Their emails look the same. So FARO always asks you first.</p>
@@ -48,6 +65,30 @@
     </div>
     <p data-t="w4p">If you don’t answer, the team can say that you wrote. They can never say where you are.</p>
     <p><a class="big" href="#room" data-t="be2">Try it. It takes one minute</a> <span id="address"></span></p>
+  </section>
+
+  <section id="word">
+    <div id="beacon" role="img"><img src="/art/signal-off.webp" alt="" width="1440" height="810" loading="lazy"><img id="lit" src="/art/signal-on.webp" alt="" width="1440" height="810" loading="lazy"></div>
+    <div class="say">
+      <h2 data-t="worh">Choose a family word today</h2>
+      <p class="lead" data-t="worp">Your phone may die after one email. Then you can’t say yes. So put your family word in that email. Whoever knows it gets the news at once.</p>
+      <label for="own-word" data-t="worl">Try a word</label>
+      <input id="own-word" value="mango" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="word-hint">
+      <p id="word-hint" role="status"></p>
+      <div class="dots" role="img"></div>
+      <p data-t="wors">Every lighthouse flashes in its own way. So does your word. Same word, same light. It stays on your screen: nobody else sees it.</p>
+      <div id="card">
+        <h3 data-t="carh">If something bad happens</h3>
+        <p data-t="cart">Write one email to FARO:</p>
+        <p id="card-to" class="blank"></p>
+        <p id="card-line">Write FARO’s address here</p>
+        <ol><li data-t="car1">Say your name and your age.</li><li data-t="car2">Say if you are safe, and where.</li><li data-t="car3">Say “our word is”, and your word.</li></ol>
+        <p data-t="carn">Don’t write the word on this card. Learn it.</p>
+        <div class="dots" role="img"></div>
+      </div>
+      <button id="print" class="big" type="button" data-t="carp">Print the card</button>
+      <p class="small" data-t="worr">In our computer test, 64 of 100 families found the right person. When every family had a word, it was 75. But a word can fail: a father and son with the same name and the same word can be mixed up.</p>
+    </div>
   </section>
 
   <section id="proof">
@@ -94,6 +135,7 @@
 </main>
 <footer><p data-t="foot">All the people here are made up.</p><p><a href="https://github.com/aleksarriola-max/faro" data-t="code">See the code</a></p></footer>
 <script src="/you.js" defer></script>
+<script src="/live.js" defer></script>
 <script src="/home.js" defer></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ def js(name: str, lang: str):
 
 def page():
     h = (STATIC / "home.html").read_text()
-    return [html.unescape(re.sub("<[^>]+>", "", x)) for x in re.findall(r'data-t="\w+"[^>]*>(.*?)</(?:h\d|p|a|span|dd|th|caption|strong|q)>', h, re.S)]
+    return [html.unescape(re.sub("<[^>]+>", "", x)) for x in re.findall(r'data-t="\w+"[^>]*>(.*?)</(?:h\d|p|a|span|dd|th|caption|strong|q|li|label|button)>', h, re.S)]
 
 
 def mail(lang: str):
@@ -55,12 +55,12 @@ def mail(lang: str):
 
 
 def test_english_reads_at_sixth_grade_or_less():
-    for name, texts in (("home", page()), ("scene", js("you.js", "en")), ("emails", mail("en"))):
+    for name, texts in (("home", page()), ("scene", js("you.js", "en")), ("live", js("live.js", "en")), ("emails", mail("en"))):
         assert grade(texts) <= 6, (name, round(grade(texts), 1))
 
 
 def test_sentences_are_short_in_both_languages():
-    for name, texts in (("home en", page()), *((f"{n} {k}", f(k)) for k in ("es", "pt", "fr") for n, f in (("home", lambda x: js("home.js", x)), ("scene", lambda x: js("you.js", x)), ("emails", mail))), ("scene en", js("you.js", "en")), ("emails en", mail("en"))):
+    for name, texts in (("home en", page()), *((f"{n} {k}", f(k)) for k in ("es", "pt", "fr") for n, f in (("home", lambda x: js("home.js", x)), ("scene", lambda x: js("you.js", x)), ("live", lambda x: js("live.js", x)), ("emails", mail))), ("scene en", js("you.js", "en")), ("live en", js("live.js", "en")), ("emails en", mail("en"))):
         ss = [s for t in texts for s in sentences(t)]
         n = [len(s.split()) for s in ss]
         assert sum(n) / len(n) <= 10, (name, sum(n) / len(n))
@@ -69,7 +69,7 @@ def test_sentences_are_short_in_both_languages():
 
 def test_no_office_words():
     office = r"coordina|consent|verif|register|registry|regist|reunif|notif|confirm|submit|process|identif"
-    for texts in (page(), js("you.js", "en"), mail("en"), *(f(k) for k in ("es", "pt", "fr") for f in (lambda x: js("home.js", x), lambda x: js("you.js", x), mail))):
+    for texts in (page(), js("you.js", "en"), js("live.js", "en"), mail("en"), *(f(k) for k in ("es", "pt", "fr") for f in (lambda x: js("home.js", x), lambda x: js("you.js", x), lambda x: js("live.js", x), mail))):
         assert not [t for t in texts if re.search(office, t, re.I)]
 
 
@@ -78,4 +78,5 @@ def test_the_page_and_the_scene_say_the_same_things_in_every_language():
     on_page = set(re.findall(r'data-t="(\w+)"', (STATIC / "home.html").read_text()))
     for k in ("ES", "PT", "FR"):
         assert on_page <= keys("home.js", f"const {k} = {{"), (k, on_page - keys("home.js", f"const {k} = {{"))
+    assert keys("live.js", "  en: {") == keys("live.js", "  es: {") == keys("live.js", "  pt: {") == keys("live.js", "  fr: {")
     assert keys("you.js", "  en: {") == keys("you.js", "  es: {") == keys("you.js", "  pt: {") == keys("you.js", "  fr: {")

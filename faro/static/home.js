@@ -1,5 +1,10 @@
 "use strict";
 const ES = {
+  towh: "Un pueblo. La primera noche.", towp: "Cada luz es una persona que le escribió a FARO. Las personas son inventadas. Las respuestas de FARO son reales.", towt: "Toca una luz para leer su historia.",
+  worh: "Elige hoy una palabra de familia", worp: "Tu teléfono se puede apagar después de un solo correo. Entonces no puedes decir que sí. Por eso, pon la palabra de tu familia en ese correo. Quien la sepa recibe la noticia enseguida.",
+  worl: "Prueba una palabra", wors: "Cada faro tiene su propia luz. Tu palabra también. Misma palabra, misma luz. Se queda en tu pantalla: nadie más la ve.",
+  carh: "Si pasa algo malo", cart: "Escribe un correo a FARO:", car1: "Di tu nombre y tu edad.", car2: "Di si estás a salvo, y dónde.", car3: "Di «nuestra palabra es», y tu palabra.", carn: "No escribas la palabra en esta tarjeta. Apréndela.", carp: "Imprimir la tarjeta",
+  worr: "En nuestra prueba en computadora, 64 de cada 100 familias encontraron a la persona correcta. Cuando todas tenían palabra, fueron 75. Pero la palabra puede fallar: un papá y un hijo con el mismo nombre y la misma palabra se pueden confundir.",
   skip: "Saltar la escena", try: "Para el equipo", try2: "Ver lo que ve el equipo",
   whyh: "Muchos «desaparecidos» solo no pueden llamar",
   whyp: "En los incendios de Hawái de 2023, más de 2,000 personas fueron dadas por desaparecidas. Después, ese número bajó a 66. En un desastre los teléfonos fallan, y a una persona la reportan dos veces.", whyc: "Luz encendida: ya no está desaparecida.",
@@ -27,6 +32,11 @@ const ES = {
   foot: "Todas las personas de aquí son inventadas.", code: "Ver el código",
 };
 const PT = {
+  towh: "Uma cidade. A primeira noite.", towp: "Cada luz é uma pessoa que escreveu ao FARO. As pessoas são inventadas. As respostas do FARO são reais.", towt: "Toque em uma luz para ler a história.",
+  worh: "Escolha hoje uma palavra da família", worp: "Seu telefone pode apagar depois de um só e-mail. Então você não pode dizer sim. Por isso, ponha a palavra da família nesse e-mail. Quem souber a palavra recebe a notícia na hora.",
+  worl: "Teste uma palavra", wors: "Cada farol tem sua própria luz. Sua palavra também. Mesma palavra, mesma luz. Ela fica na sua tela: ninguém mais vê.",
+  carh: "Se algo ruim acontecer", cart: "Escreva um e-mail ao FARO:", car1: "Diga seu nome e sua idade.", car2: "Diga se está a salvo, e onde.", car3: "Diga «nossa palavra é», e a palavra.", carn: "Não escreva a palavra neste cartão. Decore.", carp: "Imprimir o cartão",
+  worr: "No nosso teste em computador, 64 de cada 100 famílias acharam a pessoa certa. Quando todas tinham palavra, foram 75. Mas a palavra pode falhar: um pai e um filho com o mesmo nome e a mesma palavra podem ser confundidos.",
   skip: "Pular a cena", try: "Para a equipe", try2: "Ver o que a equipe vê",
   whyh: "Muitos «desaparecidos» só não conseguem ligar",
   whyp: "Nos incêndios do Havaí em 2023, mais de 2.000 pessoas foram dadas como desaparecidas. Depois, esse número caiu para 66. Em um desastre os telefones falham, e a mesma pessoa é contada duas vezes.",
@@ -54,6 +64,11 @@ const PT = {
   foot: "Todas as pessoas aqui são inventadas.", code: "Ver o código",
 };
 const FR = {
+  towh: "Une ville. La première nuit.", towp: "Chaque lumière est une personne qui a écrit à FARO. Les personnes sont inventées. Les réponses de FARO sont réelles.", towt: "Touchez une lumière pour lire son histoire.",
+  worh: "Choisissez un mot de famille aujourd’hui", worp: "Votre téléphone peut s’éteindre après un seul e-mail. Alors vous ne pouvez plus dire oui. Mettez donc le mot de la famille dans cet e-mail. Qui le connaît reçoit la nouvelle tout de suite.",
+  worl: "Essayez un mot", wors: "Chaque phare a sa propre lumière. Votre mot aussi. Même mot, même lumière. Il reste sur votre écran : personne d’autre ne le voit.",
+  carh: "Si un malheur arrive", cart: "Écrivez un e-mail à FARO :", car1: "Dites votre nom et votre âge.", car2: "Dites si vous allez bien, et où vous êtes.", car3: "Dites « notre mot est », et votre mot.", carn: "N’écrivez pas le mot sur cette carte. Retenez-le.", carp: "Imprimer la carte",
+  worr: "Dans notre test sur ordinateur, 64 familles sur 100 ont trouvé la bonne personne. Quand toutes avaient un mot, c’était 75. Mais le mot peut échouer : un père et un fils avec le même nom et le même mot peuvent être confondus.",
   skip: "Passer la scène", try: "Pour l'équipe", try2: "Voir ce que voit l'équipe",
   whyh: "Beaucoup de « disparus » ne peuvent juste pas appeler",
   whyp: "Après les feux d'Hawaï en 2023, plus de 2 000 personnes ont été dites disparues. Plus tard, ce nombre est tombé à 66. Dans une catastrophe, le téléphone ne marche plus, et la même personne est comptée deux fois.",
@@ -107,7 +122,7 @@ function speak() {
 const tell = () => dispatchEvent(new CustomEvent("faro-lang", { detail: lang }));  // you.js plays the scene in this language
 pick.onchange = () => { lang = pick.value; store.set("faro-lang", lang); speak(); tell(); };
 speak(); tell();
-fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; speak(); }).catch(() => {});
+fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; speak(); if (mailbox) dispatchEvent(new CustomEvent("faro-address", { detail: mailbox })); }).catch(() => {});
 
 
 // 2,000 windows go on, 66 stay dark. It plays once, when you reach it.

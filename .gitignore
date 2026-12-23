@@ -9,3 +9,4 @@ docs/plan.md
 art/*.blend*
 art/frames/
 docs/devpost.md
+web/node_modules/

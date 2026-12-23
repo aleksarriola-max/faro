@@ -18,8 +18,9 @@ def test_the_site_loads_nothing_from_other_places():
 def test_words_are_light():
     """Everything that is needed to read the page and write, without pictures, compressed."""
     import gzip
-    size = sum(len(gzip.compress((STATIC / f).read_bytes())) for f in ("home.html", "home.css", "you.css", "home.js", "you.js"))
+    size = sum(len(gzip.compress((STATIC / f).read_bytes())) for f in ("home.html", "home.css", "you.css", "home.js", "you.js", "live.css", "live.js"))
     assert size < 40_000, size
+    assert len(gzip.compress((STATIC / "town.js").read_bytes())) + len(gzip.compress((STATIC / "night.json").read_bytes())) < 180_000  # only comes when you reach the town, never on a weak signal
     assert max(f.stat().st_size for f in (STATIC / "art").glob("*.webp")) < 60_000
 
 
@@ -36,3 +37,11 @@ def test_publishing_never_leaves_out_a_file_the_site_needs():
     """A bare "art" in .vercelignore also removed faro/static/art, and the site went out without its pictures."""
     rules = (Path(web.__file__).parent.parent / ".vercelignore").read_text().split()
     assert rules and all(r.startswith("/") and not r.startswith("/faro") for r in rules)
+
+
+def test_every_file_the_page_asks_for_is_there():
+    c = TestClient(web.app, base_url="https://testserver")
+    h = c.get("/").text
+    files = set(re.findall(r'(?:src|href)="(/[^"#]+\.\w+)"', h)) | {"/town.js", "/night.json"}
+    assert len(files) > 12
+    assert {f: c.get(f).status_code for f in files if c.get(f).status_code != 200} == {}

@@ -82,6 +82,16 @@ T: dict[str, tuple[str, str, str, str]] = {
     "note_closed": ("Qué bueno. Ya no busco más. No te escribo más sobre esto.", "I'm glad. I will stop looking now. I will not write about this again.", "Que bom. Eu paro de procurar. Não escrevo mais sobre isso.", "Tant mieux. J'arrête de chercher. Je n'écris plus à ce sujet."),
     "note_erased": ("Ya borré tus datos.", "I erased your data.", "Já apaguei seus dados.", "J'ai effacé vos données."),
     "seeker_unknown": ("la persona que te busca", "the person looking for you", "a pessoa que procura você", "la personne qui vous cherche"),
+    # the family word
+    "word_saved": ("Guardé tu palabra. A quien la sepa, le digo enseguida: {give}. Para quitarla, responde SIN PALABRA.", "I saved your word. If someone knows it, I tell them at once: {give}. To take it back, reply NO WORD.",
+                   "Guardei sua palavra. A quem souber, eu digo na hora: {give}. Para tirar, responda SEM PALAVRA.", "J'ai gardé votre mot. À qui le connaît, je dis tout de suite : {give}. Pour l'enlever, répondez SANS MOT."),
+    "word_minor": ("Guardé tu palabra. Como es menor de edad, el equipo también debe decir que sí.", "I saved your word. This is a child, so the team must say yes too.",
+                   "Guardei sua palavra. É uma criança, então a equipe também precisa dizer que sim.", "J'ai gardé votre mot. C'est un enfant : l'équipe doit aussi dire oui."),
+    "word_search": ("Guardé tu palabra.", "I saved your word.", "Guardei sua palavra.", "J'ai gardé votre mot."),
+    "word_gone": ("Quité tu palabra. Ahora siempre te pregunto primero.", "Your word is gone. Now I will always ask you first.", "Tirei sua palavra. Agora sempre pergunto a você primeiro.", "Votre mot est enlevé. Maintenant, je vous demande toujours d'abord."),
+    "no_word": ("Esa persona no dijo tu palabra.", "They did not give your word.", "Essa pessoa não disse sua palavra.", "Cette personne n'a pas donné votre mot."),
+    "knew_word": ("Sabías su palabra.", "You knew their word.", "Você sabia a palavra.", "Vous connaissiez son mot."),
+    "note_told_word": ("Listo. Ya le avisé a {who}. Sabía tu palabra.", "Done. I told {who}. They knew your word.", "Pronto. Já avisei {who}. Sabia sua palavra.", "C'est fait. Je l'ai dit à {who}. Cette personne connaissait votre mot."),
     # what a yes gives away
     "give_self": ("tu nombre, que escribiste", "your name, that you wrote", "seu nome, que você escreveu", "votre nom, que vous avez écrit"),
     "give_safe": ("que está a salvo", "that they are safe", "que está a salvo", "que tout va bien"), "give_with": ("que está contigo", "that they are with you", "que está com você", "que cette personne est avec vous"),
@@ -110,7 +120,7 @@ def person(p: dict, lang: str) -> str:
     return name if p.get("age") is None else say(lang, "aged", name=name, age=p["age"])
 
 
-def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None) -> str:
+def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None, word: str = "") -> str:
     lang = u["language"]
     if u["intent"] == "other":
         return _wrap(lang, answer or say(lang, "unclear"))
@@ -130,15 +140,15 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
     if missing:
         items = [say(lang, m) for m in missing]
         ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
-    return _wrap(lang, note or "", then, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
+    return _wrap(lang, note or "", then, word, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
 
 
 def narrow(lang: str, sought: dict) -> str:
     return _wrap(lang, say(lang, "common", who=person(sought, lang)), say(lang, "tell_more"))
 
 
-def question(lang: str, seeker: str | None, sought: dict, shares: list[str]) -> str:
-    return _wrap(lang, say(lang, "seeks", seeker=seeker or say(lang, "someone"), who=person(sought, lang)), say(lang, "is_it_you"),
+def question(lang: str, seeker: str | None, sought: dict, shares: list[str], no_word: bool = False) -> str:
+    return _wrap(lang, say(lang, "seeks", seeker=seeker or say(lang, "someone"), who=person(sought, lang)) + (" " + say(lang, "no_word") if no_word else ""), say(lang, "is_it_you"),
                  say(lang, "if_yes", give=", ".join(shares)) + "\n" + say(lang, "if_no"))
 
 
@@ -154,15 +164,19 @@ def shares(lang: str, proxy: bool, intent: str, place: str | None, contact: str 
         f"{say(lang, f'{whose}_{k}')} ({v})" for k, v in (("place", place), ("contact", contact)) if v]
 
 
+def word_only(lang: str, text: str) -> str:
+    return _wrap(lang, text)
+
+
 def held(lang: str) -> str:
     """For messages that mention a death. No name, no fact, no condolence: a person takes it from here."""
     return _wrap(lang, say(lang, "held"))
 
 
-def reunited(lang: str, who: str, intent: str, when: str, location: str | None, contact: str | None, confirmed: bool, reported: bool = False) -> str:
+def reunited(lang: str, who: str, intent: str, when: str, location: str | None, contact: str | None, confirmed: bool, reported: bool = False, by_word: bool = False) -> str:
     status = say(lang, ("other_" if reported else "own_") + ("safe" if intent == "safe" else "help"), who=who, when=when)
     more = [say(lang, k) + v for k, v in (("where", location), ("phone", contact)) if v]
-    return _wrap(lang, status, say(lang, "said_yes" if confirmed else "not_yet"), "\n".join(more), say(lang, "not_them"))
+    return _wrap(lang, status, say(lang, "knew_word" if by_word else "said_yes" if confirmed else "not_yet"), "\n".join(more), say(lang, "not_them"))
 
 
 def note(lang: str, key: str, **kw) -> str:
