@@ -70,7 +70,12 @@ DEATH = re.compile(
     r"\b(?:esta|estan|encontraron|encontramos|vi) (?:\w+ ){0,3}?muert[oa]s?\b(?! de (?:miedo|hambre|sed|frio|cansancio|sueno))|"
     r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b|"
     r"\b(?:morreu|morreram|faleceu|faleceram|falecid[oa]s?)\b(?! de (?:medo|fome|rir|cansaco|sono|sede|frio))|\b(?:o )?corpo (?:do|da|de)\b|esta(?:o)? mort[oa]s?\b(?! de)|"
-    r"\bdecede[es]*\b|\b(?:il|elle|ils|elles|on|\w+) (?:est|sont) morte?s?\b(?! de (?:peur|faim|fatigue|soif|froid|rire))|\ble corps (?:de|du)\b|sans vie"
+    r"\bdecede[es]*\b|\b(?:il|elle|ils|elles|on|\w+) (?:est|sont) morte?s?\b(?! de (?:peur|faim|fatigue|soif|froid|rire))|\ble corps (?:de|du)\b|sans vie|"
+    # found dead, did not survive, lost their life
+    r"\bfound (?:\w+ ){1,6}?dead\b|\bfound (?:a|the|his|her|their) bod(?:y|ies)\b|\bdead (?:man|woman|person|people|child|boy|girl|body|bodies)\b|(?:did not|didn'?t|won'?t) (?:make it\b(?! (?:to|out|there|home|back|in))|survive)|lost (?:his|her|their) li(?:fe|ves)|"
+    r"\b(?:encontr|hall)\w+ (?:\w+ ){1,6}?muert[oa]s?\b|\b(?:hay|un|una|unos|dos|tres|varios) muert[oa]s?\b(?! de)|no (?:sobrevivi|la libr)\w*|perdi(?:o|eron) la vida|\bel cuerpo (?:de|del)\b|"
+    r"\bencontr\w+ (?:\w+ ){1,6}?mort[oa]s?\b|nao sobreviv\w+|perde(?:u|ram) a vida|\btrouvee? (?:\w+ ){0,5}?morte?\b|(?:n'a|n'ont) pas survecu|perdu la vie|"
+    r"(?:perdimos|perdi|perdemos|we lost|i lost|nous avons perdu|on a perdu) (?:a |o )?(?:mi|my|our|nuestr[oa]|meu|minha|mon|ma) [\w-]+(?: (?:anoche|ayer|hoy|last night|yesterday|today|this morning|ontem|hoje|hier))\W*(?:$|[.\n])"
 )
 SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|killing (?:my|him|her)self|end my life|hurt myself")
 SEARCH = re.compile(
@@ -120,7 +125,7 @@ _PERSON = re.compile(
     r"(?:\b[Bb]usc\w+ a|\b[Vv]i a|[Ll]ooking for|[Ss]earching for|[Ff]ind|[Ss]een|[Hh]eard from|[Rr]each|I saw|[Pp]rocur\w+(?: por)?|[Vv]iu|[Cc]herch\w+|a vu|nouvelles de|"
     r"[Ss]e llama|[Nn]amed?|called|" + _RELATION + r")[\s,:]+(?:(?:a|o|to|my|mi|is|meu|minha|mon|ma)\s+)?(?:" + _RELATION + r"[\s,:]+)?" + _NAME
 )
-_AGE = re.compile(r"\b(\d{1,3})\s*(?:años|anos|añitos|a[nñ]os? de edad|years?(?: old)?|yrs?|ans\b|yo\b|y/o)|\b(?:age|aged|edad)[\s:]+(\d{1,3})", re.I)
+_AGE = re.compile(r"\b(\d{1,3})\s*(?:años|anos|añitos|a[nñ]os? de edad|years?(?: old)?|yrs?|ans\b|yo\b|y/o)|\b(?:age|aged|edad|idade)[\s:]+(\d{1,3})|\b(?:i'?m|i am|tengo|tenho|he is|she is|he's|she's)\s+(\d{1,3})\b(?!\s*(?:%|percent|por ciento|min|hour|hora|km|kilom|mile|mi\b|block|cuadra|quarteir|day|dia|días|week|seman|month|mes|feet|met|people|person|pessoa|of us|kid|child|hij|niñ|filh|crian|famil|liter|litro|bott|botel|dollar|peso|or\b|to\b))", re.I)
 _PHONE = re.compile(r"\+?\d[\d\s().-]{6,}\d")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _LOCATION = re.compile(
@@ -194,12 +199,17 @@ def medical_signal(text: str) -> bool:
     return bool(MEDICAL.search(t) or SELF_HARM.search(t))
 
 
-_THING_DIED = re.compile(r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la) (?:telefono|bateria|celular)|"
+_THING_DIED = re.compile(r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la|mi) (?:telefono|bateria|celular)|"
     r"\b(?:telefone|celular|bateria|carro|luz) (?:morreu|esta mort[oa])|\b(?:telephone|batterie|portable|voiture|reseau) (?:est )?morte?")
 
 
+_NOBODY_DIED = re.compile(r"\b(?:nobody|no one|none|nadie|ninguem|personne n(?:'est|e)|no hubo|no hay|nao ha|nao houve|sin|sem|without)\b (?:\w+ ){0,2}?(?:died|dead|killed|murio|muert[oa]s?|morreu|mort[oea]?s?|deaths?)\b|"
+                          r"lost (?:my|our) (?:dog|cat|house|home|car|phone|power|signal|keys|bag)|perdi\w* (?:a |la |el |mi |nuestra )*(?:perr[oa]|gat[oa]|casa|carro|celular|telefono|luz)|"
+                          r"(?:pueblo|barrio|calle|ciudad|town|street) (?:esta|is) (?:muert[oa]|dead)")
+
+
 def death_signal(text: str) -> bool:
-    return bool(DEATH.search(_THING_DIED.sub(" ", fold(text))))
+    return bool(DEATH.search(_NOBODY_DIED.sub(" ", _THING_DIED.sub(" ", fold(text).replace("’", "'")))))
 
 
 def _clean_name(raw: str | None) -> str | None:

@@ -110,3 +110,8 @@ body:not(.live) .go{color:var(--ink)}
 body:not(.live) #desk{color:var(--ink);border-radius:26px 0 0 0}
 body:not(.live) #foot{color:#c3d6df}
 .kind .danger{display:block;color:var(--red);font-weight:600}
+body:not(.live) #steps button{background:var(--beam);font-weight:600}
+body:not(.live) #steps button.done{background:none;font-weight:400}
+body:not(.live) #stories button[aria-pressed=true]{background:#fff;border-color:#fff}
+.jump{display:none;background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:.3rem}
+@media(max-width:900px){.jump{display:inline}}

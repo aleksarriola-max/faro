@@ -193,7 +193,7 @@ rooms: OrderedDict[str, demo.Room] = OrderedDict()
 rooms_lock = threading.Lock()
 
 
-def room(request: Request, journal: dict | None = None) -> demo.Room:
+def room(request: Request, journal: dict | None = None, lang: str = "es") -> demo.Room:
     """Each visitor gets a private copy with fictional people. Nothing here touches real mail.
     If this server does not know the visitor, or knows an older visit, the journal rebuilds the room."""
     rid = request.session.get("room")
@@ -201,7 +201,7 @@ def room(request: Request, journal: dict | None = None) -> demo.Room:
         known = rooms.get(rid)
         if known is None or (journal and journal != json.loads(json.dumps(known.journal))):
             try:
-                known = demo.Room.replay(understander, journal) if journal else demo.Room(understander)
+                known = demo.Room.replay(understander, journal) if journal else demo.Room(understander, lang=lang)
             except (KeyError, TypeError, ValueError):
                 raise HTTPException(400, "That visit cannot be read. Start it over.") from None
             rid = rid if rid in rooms else secrets.token_urlsafe(16)
@@ -214,8 +214,8 @@ def room(request: Request, journal: dict | None = None) -> demo.Room:
 
 
 @app.get("/api/demo/state")
-def demo_state(request: Request):
-    return {**room(request).state(), "address": LIVE_ADDRESS}
+def demo_state(request: Request, lang: str = "es"):
+    return {**room(request, lang=lang).state(), "address": LIVE_ADDRESS}
 
 
 @app.post("/api/demo/mail")
@@ -227,10 +227,10 @@ def demo_mail(body: DemoMail, request: Request):
 
 
 @app.post("/api/demo/reset")
-def demo_reset(request: Request):
+def demo_reset(request: Request, lang: str = "es"):
     with rooms_lock:
         rooms.pop(request.session.get("room"), None)
-    return room(request).state()
+    return room(request, lang=lang).state()
 
 
 @app.post("/api/demo/cases/{cid}")

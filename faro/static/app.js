@@ -10,8 +10,8 @@ let state = null, box = "", step = 0, story = "reunion", seen = {}, known = new 
 const T = {
   en: {
     tagline: "Write one email. FARO looks for your family.", other: "Español",
-    h1: "Someone is looking for you. FARO asks you first.",
-    p: "Pick a story and send the emails. Or write your own. The people are made up, and nothing leaves this page.",
+    h1: "Now you are the team.",
+    p: "Pick a story. Press the yellow button to send each email. The people are made up.",
     stories: { reunion: ["A reunion", "A mother looks for her 14-year-old son."], wrong: ["The wrong person asks", "A man looks for a woman who does not want to be found."], list: ["A shelter list", "One email brings many names."], urgent: ["An emergency", "Two cases that must not wait."] },
     stats: { people_safe: "reported safe", searching: "searches open", reunited: "reunited", urgent: "urgent" },
     ask: "Ask them first", sign: (n, k) => `${n} of ${k} people on the team said yes.`, wants: "They asked FARO to tell their family.", proxy: "The shelter is asking them.",
@@ -24,7 +24,7 @@ const T = {
     who: "Your name", text: "Your email to FARO", send: "Send email", reset: "Start over", empty: "No mail here yet.",
     desk: "What the team sees", live: "The team’s desk", log: "What happened", none: "No cases yet. They appear here as emails arrive.",
     kinds: { medical: "Medical", help: "Needs help", search: "Searching", safe: "Safe", offer: "Offers help", other: "Unclear" },
-    risk: "health risk", danger: "in danger now", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
+    risk: "health risk", danger: "in danger now", tongue: { es: "Written in Spanish", en: "Written in English", pt: "Written in Portuguese", fr: "Written in French" }, go: "See it", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
     fix: "Is this wrong? Change it", clear: "I checked it", review: "A person must check",
     states: { asked: "Asked, waiting for a yes", approval: "You choose", connected: "Both know now", declined: "Said no. Nobody was told", rejected: "Not the same person" },
     approve: "Tell the family", status: "Tell the family, without the place", reject: "Not the same person", minor: "This is a child. The child and the team must both say yes.",
@@ -40,8 +40,8 @@ const T = {
   },
   es: {
     tagline: "Escribe un correo. FARO busca a tu familia.", other: "English",
-    h1: "Alguien te busca. FARO te pregunta a ti primero.",
-    p: "Elige una historia y manda los correos. O escribe el tuyo. Las personas son inventadas y nada sale de esta página.",
+    h1: "Ahora tú eres el equipo.",
+    p: "Elige una historia. Presiona el botón amarillo para mandar cada correo. Las personas son inventadas.",
     stories: { reunion: ["Un reencuentro", "Una madre busca a su hijo de 14 años."], wrong: ["Pregunta quien no debe", "Un hombre busca a una mujer que no quiere ser encontrada."], list: ["Lista de un refugio", "Un solo correo trae muchos nombres."], urgent: ["Una emergencia", "Dos casos que no pueden esperar."] },
     stats: { people_safe: "a salvo", searching: "búsquedas abiertas", reunited: "reunidos", urgent: "urgentes" },
     ask: "Pregúntale primero", sign: (n, k) => `${n} de ${k} personas del equipo dijeron que sí.`, wants: "Pidió que avisaran a su familia.", proxy: "El refugio le está preguntando.",
@@ -54,7 +54,7 @@ const T = {
     who: "Tu nombre", text: "Tu correo a FARO", send: "Enviar correo", reset: "Empezar de nuevo", empty: "Aún no hay correos aquí.",
     desk: "Lo que ve el equipo", live: "La mesa del equipo", log: "Lo que pasó", none: "Aún no hay casos. Aparecen aquí cuando llegan correos.",
     kinds: { medical: "Urgencia médica", help: "Necesita ayuda", search: "Busca a alguien", safe: "A salvo", offer: "Ofrece ayuda", other: "No está claro" },
-    risk: "riesgo de salud", danger: "en peligro ahora", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
+    risk: "riesgo de salud", danger: "en peligro ahora", tongue: { es: "Escrito en español", en: "Escrito en inglés", pt: "Escrito en portugués", fr: "Escrito en francés" }, go: "Verlo", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
     fix: "¿Está mal? Cámbialo", clear: "Ya lo revisé", review: "Lo debe ver una persona",
     states: { asked: "Preguntado, esperando un sí", approval: "Tú decides", connected: "Ya lo saben los dos", declined: "Dijo que no. No se avisó a nadie", rejected: "No es la misma persona" },
     approve: "Avisar a la familia", status: "Avisar a la familia, sin el lugar", reject: "No es la misma persona", minor: "Es un niño. El niño y el equipo deben decir que sí.",
@@ -70,7 +70,7 @@ const T = {
       urgent: ["Julia escribe: sin insulina desde ayer", "Alguien escribe sobre una muerte"] },
   },
 };
-const SCRIPT = {
+const SCRIPT = { es: {
   reunion: [
     ["Rosa", "busco a mi hijo diego torres 14 años estaba x el mercado no contesta. soy rosa torres"],
     ["Diego", "soy diego torres tengo 14 años estoy bien en el refugio de la escuela con mi tia"],
@@ -91,7 +91,28 @@ const SCRIPT = {
     ["Julia", "mi abuela necesita insulina no tenemos desde ayer, estamos en la calle Las Flores"],
     ["Vecino", "Encontramos a don Julio Paz sin vida en la calle 8, avisen a su familia"],
   ],
-};
+}, en: {
+  reunion: [
+    ["Rosa", "looking for my son diego torres 14 he was at the market and is not answering. im rosa torres"],
+    ["Diego", "im diego torres im 14 im ok at the school shelter with my aunt"],
+    ["Diego", "yes"],
+  ],
+  wrong: [
+    ["Mark", "I'm looking for my wife Andrea Sands, 29. I'm Mark Payne, it is urgent, tell me where she is"],
+    ["Andrea", "I'm Andrea Sands, 29, I'm safe at the Saint Anne shelter"],
+    ["Andrea", "no"],
+    ["Mark", "This is Mark Payne again. Looking for Andrea Sands, 29, I know she is in a shelter"],
+  ],
+  list: [
+    ["Lidia", "Hi, this is Lidia Escobar. I'm looking for my dad Ramon Escobar, 71 years old. I live in Boston"],
+    ["Shelter", "North School shelter list\n1. Escobar, Ramon, 71\n2. Fuentes, Delia, 40\n3. Pinto, Hugo, 12\n4. Batz, Tomasa, 66\n5. Cole, Aura, 33\n6. Cole, Leo, 5"],
+    ["Shelter", (st) => { const m = st.matches.find((x) => x.proxy && x.state === "asked"); return m ? `yes ${m.id}` : null; }],
+  ],
+  urgent: [
+    ["Julia", "my grandma needs insulin we have had none since yesterday, we are on Flower street"],
+    ["Neighbor", "We found Mr Julio Paz dead on 8th street, please tell his family"],
+  ],
+} };
 
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
 function btn(text, cls, fn) { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
@@ -99,7 +120,7 @@ const ago = (t) => T[lang].ago(Math.max(0, Math.floor((state.now - t) / 60)));
 const who = (p) => (p.name || "?") + (p.age != null ? `, ${p.age}` : "");
 
 async function call(path, body) {
-  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Faro": "1" }, body: JSON.stringify(LIVE || path === "/reset" ? body : { ...body, journal: state && state.journal }) };
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Faro": "1" }, body: JSON.stringify(LIVE || path.startsWith("/reset") ? body : { ...body, journal: state && state.journal }) };
   try {
     const r = await fetch(API + path, opt);
     if (r.status === 401) { location.href = body === undefined ? "/login" : "/login?again=1"; return false; }
@@ -120,11 +141,12 @@ function fail(text) { $("error").textContent = text; $("error").hidden = false; 
 function drawPost() {
   const t = T[lang];
   $("stories").replaceChildren(...Object.entries(t.stories).map(([k, v]) => {
-    const b = btn(v[0], "", async () => { story = k; step = 0; box = ""; seen = {}; known = new Set(); opened = {}; await call("/reset", {}); });
+    const b = btn(v[0], "", async () => { story = k; step = 0; box = ""; seen = {}; known = new Set(); opened = {}; await call(`/reset?lang=${lang}`, {}); });
     b.setAttribute("aria-pressed", String(k === story)); return b;
   }));
-  const script = SCRIPT[story];
+  const script = SCRIPT[lang][story];
   $("story-p").textContent = state.matches.some((m) => m.state === "approval") ? t.turn : step >= script.length ? t.done : t.stories[story][1];
+  if (state.matches.some((m) => m.state === "approval")) $("story-p").append(" ", btn(t.go, "jump", () => { const y = document.querySelector(".link.approval"); y.scrollIntoView({ block: "center" }); y.querySelector("button")?.focus({ preventScroll: true }); }));
   $("steps").replaceChildren(...t.steps[story].map((s, i) => {
     const text = typeof script[i][1] === "function" ? script[i][1](state) : script[i][1];
     const b = btn(s, i < step ? "done" : "", async () => { box = script[i][0].toLowerCase(); if (await call("/mail", { sender: script[i][0], text })) { step = i + 1; draw(); } });
@@ -202,6 +224,7 @@ function drawCases() {
     if (f.people.length) bits.push(`${t.person}: ${f.people.map(who).join("; ")}${c.count > f.people.length ? " " + t.more(c.count - f.people.length) : ""}`);
     if (f.location) bits.push(`${t.place}: ${f.location}`);
     if (f.reporter && !f.people.some((p) => p.name === f.reporter)) bits.push(`${t.from}: ${f.reporter}`);
+    if (f.language !== lang && t.tongue[f.language]) bits.push(t.tongue[f.language]);
     mid.append(marked(c), el("p", "facts", bits.join(". ")));
     if (c.taken_by) mid.append(el("p", "taken", t.taken(c.taken_by === (state.user || "coordinator") ? "" : c.taken_by)));
     if (f.medical && c.text && !c.marks.some((m) => m[2] === "health")) mid.append(el("p", "facts", t.whole));
@@ -239,8 +262,8 @@ function draw() {
 }
 
 $("q").oninput = (e) => { query = e.target.value.trim(); drawCases(); };
-$("lang").onclick = () => { lang = lang === "en" ? "es" : "en"; store.set("faro-lang", lang); draw(); };
-$("reset").onclick = async () => { step = 0; box = ""; seen = {}; known = new Set(); opened = {}; await call("/reset", {}); };
+$("lang").onclick = () => { lang = lang === "en" ? "es" : "en"; store.set("faro-lang", lang); if (LIVE) draw(); else $("reset").onclick(); };
+$("reset").onclick = async () => { step = 0; box = ""; seen = {}; known = new Set(); opened = {}; await call(`/reset?lang=${lang}`, {}); };
 $("write").onsubmit = async (e) => {
   e.preventDefault();
   const name = $("who").value.trim(), text = $("text").value.trim();
@@ -250,4 +273,4 @@ $("write").onsubmit = async (e) => {
   if (await call("/mail", { sender: name, text })) $("text").value = "";
 };
 if (LIVE) { document.body.classList.add("live"); setInterval(() => { if (!document.activeElement || document.activeElement.tagName !== "SELECT") call("/state"); }, 4000); }
-call("/state");
+if (LIVE) call("/state"); else call(`/reset?lang=${lang}`, {});

@@ -101,3 +101,18 @@ def test_every_sentence_exists_in_four_languages_with_the_same_blanks():
 @pytest.mark.parametrize("text", ["ninguém ferido, estamos bem na igreja", "personne n'est blessé, on va bien", "sem feridos, estamos no abrigo"])
 def test_nobody_hurt_is_not_an_emergency(text):
     assert not read_offline(text).medical
+
+
+# Written before the rule was widened. The old rule missed 17 of these 24.
+DEATHS = ["We found Mr Julio Paz dead on 8th street", "my uncle is dead", "they found her dead this morning", "he did not make it", "she didn't survive", "we lost my grandfather last night", "the old man next door is dead", "found a body near the bridge", "there is a dead man in the street", "my brother was killed", "mi tío no sobrevivió", "mi abuelo ya no está con nosotros, falleció", "hay un muerto en la calle", "encontré a mi vecino muerto", "lo encontraron muerto en su casa", "perdimos a mi abuela anoche", "mi hermano perdió la vida", "ella ya murió", "encontramos el cuerpo de un hombre", "meu avô não sobreviveu", "encontrei meu vizinho morto", "mon oncle n'a pas survécu", "on l'a trouvé mort chez lui", "elle a perdu la vie"]
+NO_DEATHS = ["I'm dead tired but safe", "the phone is dead", "my battery died", "dead end street, we are at the last house", "I'm scared to death but fine", "casi me muero del susto, estoy bien", "estoy muerto de hambre", "se murió mi celular, uso otro", "we lost my dog", "we lost our house", "we lost power last night", "perdimos la casa", "perdimos a mi hijo en el mercado, tiene 6 años", "I lost my son at the market, he is 6", "el pueblo está muerto, no hay nadie", "morri de medo, mas estou bem", "je suis mort de fatigue", "the line went dead", "no hubo muertos, todos bien", "nobody died, we are all ok", "ninguém morreu", "personne n'est mort"]
+
+
+@pytest.mark.parametrize("text", DEATHS)
+def test_a_death_said_in_other_words(text):
+    assert death_signal(text)
+
+
+@pytest.mark.parametrize("text", NO_DEATHS)
+def test_nobody_died(text):
+    assert not death_signal(text)

@@ -17,7 +17,16 @@ SEED = [  # minutes ago, mailbox, text
     (80, "Owen", "I can take two families, we have space for them near the river. Owen Hale"),
     (40, "Teo", "Soy Teo Barrera, estoy atrapado en el edificio Central, no puedo abrir la puerta"),
 ]
-ANSWERS = {"Nora", "Andrés", "Priya"}
+SEED_EN = [  # an English-speaking team also gets mail in other languages
+    (190, "Nora", "Hi this is Nora Galdamez, 41 years old, I'm fine at the city library"),
+    (170, "Andrew", "I'm Andrew Mills, 32. I'm safe at the stadium. Please tell my family"),
+    (150, "Priya", "This is Priya Nair, 27 years old, I'm safe at the north school"),
+    (120, "Lucas", "Busco a mi hermana Elena Robles, 38 años, estaba en la zona del puente. Soy Lucas Robles"),
+    (95, "Martha", "we need water and blankets at Saint Paul church, there are 20 of us. Martha Ibanez"),
+    (80, "Owen", "I can take two families, we have space for them near the river. Owen Hale"),
+    (40, "Theo", "I'm Theo Barnes, I'm trapped in the Central building, I can't open the door"),
+]
+ANSWERS = {"Nora", "Andrés", "Priya", "Andrew"}
 LIMIT = 40
 OPS = {"mail": "send", "correct": "correct", "take": "take", "decide": "decide"}
 
@@ -26,14 +35,15 @@ class Room:
     """Everything a visitor did is in `journal`, and the page keeps a copy. A server that has never seen this visitor
     (it slept, or another machine answered) plays the journal again and arrives at the same room."""
 
-    def __init__(self, understander, start: float | None = None):
+    def __init__(self, understander, start: float | None = None, lang: str = "es"):
+        self.lang = "en" if lang == "en" else "es"
         self.now, self.start, self.events = None, start or time.time(), []
         self.mail = LocalMail()
         self.agent = Agent(Store(":memory:"), understander, self.mail, clock=lambda: self.now or time.time())
         self.lock = threading.Lock()
         self.letters: list[dict] = []
         self.threads: dict[str, str] = {}
-        for ago, who, text in SEED:
+        for ago, who, text in SEED_EN if self.lang == "en" else SEED:
             self.now = self.start - ago * 60
             self._send(who, text)
         self.now = None
@@ -52,12 +62,12 @@ class Room:
 
     @property
     def journal(self) -> dict:
-        return {"start": self.start, "events": self.events}
+        return {"start": self.start, "lang": self.lang, "events": self.events}
 
     @classmethod
     def replay(cls, understander, journal: dict) -> "Room":
         now = time.time()
-        r = cls(understander, min(now, max(now - 86400, float(journal["start"]))))
+        r = cls(understander, min(now, max(now - 86400, float(journal["start"]))), str(journal.get("lang")))
         for at, op, *args in journal["events"][:LIMIT * 3]:
             r.now = min(now, max(r.start, float(at)))
             if op in OPS:
@@ -98,7 +108,7 @@ class Room:
         for m in self.agent.s.rows("SELECT m.id, m.said_yes, c.sender FROM matches m JOIN cases c ON c.id=m.found WHERE m.state='asked'"):
             who = m["sender"].split("@")[0].title()
             if who in ANSWERS:
-                self._send(who, "sí")
+                self._send(who, "yes" if self.lang == "en" else "sí")
 
     def state(self) -> dict:
         boxes: dict[str, list] = {}

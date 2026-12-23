@@ -48,3 +48,38 @@ def test_a_broken_or_huge_visit_is_refused_or_cut():
     long = {"start": 0, "events": [[0, "mail", "A", "hola " * 9]] * 500 + [[0, "__init__"]]}
     r = c.post("/api/demo/mail", json={"sender": "A", "text": "hola", "journal": long})
     assert r.status_code == 429
+
+
+def test_the_stories_work_in_both_languages():
+    """Every story of the team page, with the texts the page really sends."""
+    import json
+    import re
+    from pathlib import Path
+    js = (Path(web.__file__).parent / "static/app.js").read_text()
+    js = js[js.index("const SCRIPT = {"):js.index("function el(tag")]
+    halves = {"es": js[:js.index("}, en: {")], "en": js[js.index("}, en: {"):]}
+    for lang, part in halves.items():
+        yes = "yes" if lang == "en" else "si"
+        for story in ("reunion", "wrong", "list", "urgent"):
+            block = part[part.index(f"  {story}: ["):]
+            block = block[:block.index("\n  ],")]
+            mails = [(a, json.loads(b)) for a, b in re.findall(r'\["(\w+)", ("(?:[^"\\]|\\.)*")\]', block)]
+            c = fresh()
+            s = c.post(f"/api/demo/reset?lang={lang}").json()
+            assert s["cases"][0]["peril"] == "trapped" and s["cases"][0]["facts"]["language"] == lang
+            for who, text in mails:
+                s = c.post("/api/demo/mail", json={"sender": who, "text": text, "journal": s["journal"]}).json()
+            states = [m["state"] for m in s["matches"]]
+            if story == "reunion":
+                assert states == ["approval"] and s["matches"][0]["said_yes"], lang
+            if story == "wrong":
+                assert states == ["declined"] and s["stats"]["reunited"] == 0, (lang, states)
+            if story == "list":
+                ask = next(m for m in s["matches"] if m["state"] == "approval")  # the visitor presses "Ask them first"
+                s = c.post(f"/api/demo/matches/{ask['id']}", json={"action": "ask", "journal": s["journal"]}).json()
+                proxy = next(m for m in s["matches"] if m["proxy"])
+                s = c.post("/api/demo/mail", json={"sender": mails[-1][0], "text": f"{yes} {proxy['id']}", "journal": s["journal"]}).json()
+                assert next(m for m in s["matches"] if m["id"] == proxy["id"])["state"] == "connected", lang
+            if story == "urgent":
+                assert any(x["facts"]["medical"] and "insulin" in x["text"] and x["priority"] <= 1 for x in s["cases"])
+                assert any(x["review"] and "death" in x["review"] for x in s["cases"]), lang
