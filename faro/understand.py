@@ -89,10 +89,10 @@ DEATH = re.compile(
     r"\b(?:todos|toda mi familia|mis padres|mi familia) (?:\w+ ){0,2}?(?:muri\w+|muert[oa]s)\b(?! de)|\bperdi a (?:mi|mis|toda mi) (?:padres?|madre|papas?|mama|hij\w+|familia|esposo|esposa|herman\w+)\b(?! (?:en la multitud|entre))|"
     r"(?:perdimos|perdi|perdemos|we lost|i lost|nous avons perdu|on a perdu) (?:a |o )?(?:mi|my|our|nuestr[oa]|meu|minha|mon|ma) [\w-]+(?: (?:anoche|ayer|hoy|last night|yesterday|today|this morning|ontem|hoje|hier))\W*(?:$|[.\n])"
 )
-SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|better off (?:without me|if i)|no point (?:in )?(?:going on|living|anymore|any more)|(?:can'?t|cannot|don'?t want to) (?:go on|live|be here anymore|keep going)|done (?:living|fighting)|no (?:tiene|vale) (?:caso|la pena) (?:seguir|vivir)|(?:ya no quiero|no puedo mas con) (?:seguir|estar aqui|estar vivi|la vida|esto)|mejor sin mi|perdonenme todos|"
+SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|better off (?:without me|if i)|no point (?:in )?(?:going on|living|anymore|any more)|(?:can'?t|cannot|don'?t want to) (?:go on|live|be here anymore|keep going)|done (?:living|fighting)|last message|won'?t be a burden|hasta aqui llegue|no voy a (?:dar (?:lata|problemas|molestias)|ser una carga)|no (?:tiene|vale) (?:caso|la pena) (?:seguir|vivir)|(?:ya no quiero|no puedo mas con) (?:seguir|estar aqui|estar vivi|la vida|esto)|mejor sin mi|perdonenme todos|"
     r"nao (?:quero|aguento) mais (?:viver|seguir|estar)|melhor sem mim|(?:veux|vais) (?:mourir|en finir)|plus (?:envie de|la force de) vivre|(?:dig\w+|tell|diga\w*|dites) (?:\w+ ){0,3}(?:hijos|kids|children|filhos|enfants|family|familia|mama|mom) (?:que |that |i )(?:los |las |la |i |les )?(?:quiero|love|amo|aime) (?:them|her|him|y perdon)|killing (?:my|him|her)self|end my life|hurt myself")
 SEARCH = re.compile(
-    r"\bperdi (?:a )?(?:mi|mis) (?:hij\w+|nin\w+|herman\w+|mama|papa|espos\w+|abuel\w+|\w+) en (?:la|el|un|una|los|las)|\blost (?:my|our) (?:\w+ ){1,3}(?:in|at) (?:the|a)\b|\bbusc|no (?:lo |la |los |las )?encuentr|no (?:me )?contesta|no aparece|desaparecid|"
+    r"\bse (?:me|nos) perdio (?:mi|el|la|nuestr\w+) \w+ (?:en|entre)\b|\bperdi (?:a )?(?:mi|mis) (?:hij\w+|nin\w+|herman\w+|mama|papa|espos\w+|abuel\w+|\w+) en (?:la|el|un|una|los|las)|\blost (?:my|our) (?:\w+ ){1,3}(?:in|at) (?:the|a)\b|\bbusc|no (?:lo |la |los |las )?encuentr|no (?:me )?contesta|no aparece|desaparecid|"
     r"alguien (?:ha visto|sabe|vio)|han visto|no se nada de|sin noticias de|"
     r"looking for|search(?:ing)? for|can'?t find|cant reach|can'?t reach|missing|has anyone seen|"
     r"any(?:one| ?body) (?:seen|know)|haven'?t heard from|not answering|trying to find|no word from|"
@@ -209,7 +209,7 @@ _DENIED = re.compile(
 
 _FLAT = re.compile(
     r"\b(?:phone|battery|cell|line|car|radio|signal|charge|flashlight|lamp)\b (?:\w+ ){0,2}?(?:almost dead|dying|about to die)|"  # "my phone is dying" is not a person
-    r"\bdying (?:to|for)\b|\bdying of (?:laughter|boredom|curiosity|shame)|\b(?:sick|ill) (?:with|of) (?:worry|waiting|this|it|being|sitting|the)\b|\bworried sick\b|\bsick and tired\b|\bheart (?:is |was )?(?:broken|bleeding|aching)|"
+    r"\bdying (?:to|for)\b|\bcalor (?:\w+ )?(?:que mata|matador\w*)|\bheat is (?:killing|murder)|\b(?:generator|planta) is dying|\bdying of (?:laughter|boredom|curiosity|shame)|\b(?:sick|ill) (?:with|of) (?:worry|waiting|this|it|being|sitting|the)\b|\bworried sick\b|\bsick and tired\b|\bheart (?:is |was )?(?:broken|bleeding|aching)|"
     r"\b(?:heart attack|infart\w*|ataque (?:al|del|do) cora\w+|crise cardiaque) (?:del susto|from (?:the )?(?:fright|scare|shock)|when the|com o|avec le|de susto)|\b(?:casi (?:me|nos) da un|nearly had a|almost had a|quase tive um|failli avoir une) (?:infart\w*|heart attack|ataque|stroke|crise)[\w ]{0,20}|"
     r"\b(?:me|nos) (?:muero|morimos|estoy muriendo) (?:de|por) (?:risa|ganas|sueno|cansancio|aburrimiento|miedo|verguenza|pena|curiosidad)|\benferm[oa]s? de (?:preocupacion|angustia|nervios|los nervios)|\bdoentes? de preocupacao|\bmalades? d'inquietude|"
     r"\b(?:comiendo|comen|devorando) vivos?\b|\beat(?:ing|en) (?:us )?alive\b|\bfeet are killing|\bmedicina del|\bdon'?t (?:hurt|bleed)|\bdolor(?:es)? de cabeza (?:esto|este|con)")
@@ -221,6 +221,14 @@ _BUT_WORSE = re.compile(  # "she isn't hurt, but she can't stand": what comes af
 _STREET = re.compile(r"\b(?:calle|avenida|av|colonia|col|barrio|street of|rua|rue|bairro|rancho|callejon|plaza) (?:de |del |de la |la |el )?\w+(?: \w+)?|\b\w+ (?:street|st|road|rd|avenue|ave|lane|drive)\b")
 
 
+_CARE = re.compile(r"\b(?:clinic\w*|hospital\w*|doctor\w*|medic[oa]s?|medics?|medecins?|nurses?|enfermer\w+|infirmi\w+|ambulanc\w+|medicina\w*|medicines?|medicamentos?|first aid|primeros auxilios|primeiros socorros|premiers secours)\b")
+
+
+def only_care(text: str) -> bool:
+    """Names a place or a job of care and nothing wrong with anybody: "we sleep in the old clinic", "he drives an ambulance"."""
+    return medical_signal(text) and not medical_signal(_CARE.sub(" ", fold(text)))
+
+
 def medical_signal(text: str) -> bool:
     t = fold(text).replace("’", "'")
     t = _FLAT.sub(" ", _TWICE_NO.sub(" herido ", t))
@@ -230,7 +238,8 @@ def medical_signal(text: str) -> bool:
 
 
 _ASKS_ALIVE = re.compile(r"\b(?:viv[oa]s? o muert[oa]s?|muert[oa]s? o viv[oa]s?|dead or alive|alive or dead|viv[oa]s? ou mort[oa]s?|vivante?s? ou morte?s?|no (?:me he|se ha|nos hemos) muerto|(?:que|I) me mori jaj\w*|rumou?rs of my death[\w ]*)")
-_THING_DIED = re.compile(r"\b(?:snake|serpiente|vibora|culebra|cobra|rat|rata|spider|arana|scorpion|alacran|engine|motor|laptop|tablet|cable|wifi|internet|charger|cargador)\b (?:is |was |esta |se )?(?:dead|died|muert[oa]|murio|mort[oa])|"
+_THING_DIED = re.compile(r"\b(?:murio|morreu) (?:el|la|mi|o|a) (?:planta|refri\w*|tele\w*|motor|carro|coche|compu\w*|radio|luz|internet|wifi|generador|gerador|bomba)\b|"
+    r"\b(?:snake|serpiente|planta (?:electrica|de luz)|generator|generador|tele|tv|fridge|refri\\w*|vibora|culebra|cobra|rat|rata|spider|arana|scorpion|alacran|engine|motor|laptop|tablet|cable|wifi|internet|charger|cargador)\b (?:is |was |esta |se )?(?:dead|died|muert[oa]|murio|mort[oa])|"
     r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la|mi) (?:telefono|bateria|celular)|"
     r"\b(?:telefone|celular|bateria|carro|luz) (?:morreu|esta mort[oa])|\b(?:telephone|batterie|portable|voiture|reseau) (?:est )?morte?")
 
@@ -238,6 +247,22 @@ _THING_DIED = re.compile(r"\b(?:snake|serpiente|vibora|culebra|cobra|rat|rata|sp
 _NOBODY_DIED = re.compile(r"\b(?:nobody|no one|none|nadie|ninguem|personne n(?:'est|e)|no hubo|no hay|nao ha|nao houve|sin|sem|without)\b (?:\w+ ){0,2}?(?:died|dead|killed|murio|muert[oa]s?|morreu|mort[oea]?s?|deaths?)\b|"
                           r"lost (?:my|our) (?:dog|cat|house|home|car|phone|power|signal|keys|bag)|perdi\w* (?:a |la |el |mi |nuestra )*(?:perr[oa]|gat[oa]|casa|carro|celular|telefono|luz)|"
                           r"(?:pueblo|barrio|calle|ciudad|town|street) (?:esta|is) (?:muert[oa]|dead)")
+
+
+DEATH_SURE, DEATH_MAYBE = 0.85, 0.5
+
+
+def death_meaning(text: str) -> float:
+    """How much the message sounds like someone died, whatever the words: "he took his last breath"."""
+    from . import semantic
+    t = fold(text)
+    return 0.0 if not semantic.ready() or _THING_DIED.search(t) or _ASKS_ALIVE.search(t) or _FLAT.search(t) else semantic.read(text)["death"]
+
+
+def death_told(text: str) -> bool:
+    """Told in other words. Only when a person is named and it does not read as an emergency: there, someone may still be alive."""
+    t = fold(text)
+    return death_meaning(text) >= DEATH_SURE and bool(_SOMEONE.search(t)) and not _NOBODY_DIED.search(t) and not medical_signal(text)
 
 
 def death_signal(text: str) -> bool:
@@ -474,7 +499,7 @@ def read_offline(text: str) -> Understanding:
         bare = _nameless(text, deep["spans"]) if deep else text  # a surname must not look like an illness, and neither must a street
         said = medical_signal(bare)
         if deep:
-            u.medical = said
+            u.medical = said = said and not (intent in ("safe", "search", "offer") and only_care(bare))
             if intent != "medical" and risk >= MAYBE_HURT and not said:
                 risk = min(risk, semantic.read(re.sub(_STREET.pattern, "the street", bare, flags=re.I))["risk"])
         if (_FLAT.search(fold(text)) or _THING_DIED.search(fold(text)) or _ASKS_ALIVE.search(fold(text))) and not said:
@@ -483,7 +508,7 @@ def read_offline(text: str) -> Understanding:
         u.doubt = bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or said) \
             and not ((_DENIED.search(fold(text)) or _FLAT.search(fold(text))) and not said and risk < 0.9)  # whatever else the email is about
         lost = bool(deep) and intent in ("offer", "other", "safe") and sum(p[1:3]) / sum(p) >= MAYBE_PLEA  # INTENTS[1:3] are help and medical
-        u.intent, u.unsure, u.source = intent, sure < 0.5 or lost, "multilingual reader" if deep else "built-in reader"
+        u.intent, u.unsure, u.source = intent, sure < 0.5 or lost or bool(deep and death_meaning(text) >= DEATH_MAYBE), "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]
     u = _with_context(u, text, deep["spans"] if deep else None)

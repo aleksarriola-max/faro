@@ -1,24 +1,25 @@
 {
  "messages": 1030,
  "hurt, sick or trapped": 70,
- "marked by FARO": 64,
+ "marked by FARO": 65,
  "marked, 95% between": [
-  83,
-  96
+  84,
+  97
  ],
- "in danger": 53,
- "maybe hurt": 11,
- "not marked, only asked": 6,
- "messages the team reads first": 187,
- "in the first sample": "25 of 27",
- "messages with every label": 387,
- "understood": 316,
+ "in danger": 50,
+ "maybe hurt": 15,
+ "not marked, only asked": 5,
+ "messages the team reads first": 216,
+ "messages with every label": 965,
+ "understood": 851,
  "understood, 95% between": [
-  77,
-  85
+  86,
+  90
  ],
- "pleas for help": 161,
- "pleas read as an offer": 1,
+ "pleas for help": 376,
+ "pleas read as an offer": 2,
+ "pleas lost: read as something else, and FARO did not doubt": 2,
+ "messages FARO doubts": 194,
  "speak of a death": 7,
  "held for a person": 6
 }

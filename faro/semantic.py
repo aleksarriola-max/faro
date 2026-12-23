@@ -6,6 +6,7 @@ Files: model_quantized.onnx and tokenizer.json in FARO_E5_DIR (python -m faro.ge
 """
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import re
@@ -53,6 +54,7 @@ def encoder():
         return _state["enc"]
 
 
+@functools.lru_cache(maxsize=16)
 def encode(text: str):
     """Sentence vector, and one vector per word with its place in the text. Both from a single pass."""
     import numpy as np
@@ -120,12 +122,13 @@ def _soft(z):
 
 
 def read(text: str) -> dict:
-    """{"intent": probabilities, "risk": probability, "spans": {"R": [...], "P": [...], "L": [...]}}"""
+    """{"intent": probabilities, "risk": probability, "death": probability, "spans": {"R": [...], "P": [...], "L": [...]}}"""
     import numpy as np
     h = heads()
     sent, words = encode(text)
     intent = _soft(sent @ h["intent_w"] + h["intent_b"])
     risk = float(1 / (1 + np.exp(-(sent @ h["risk_w"] + h["risk_b"]))).item())
+    death = float(1 / (1 + np.exp(-(sent @ h["death_w"] + h["death_b"]))).item())
     found = {"R": [], "P": [], "L": []}
     if words:
         logp = np.log(_soft(word_matrix(text, words) @ h["tag_w"] + h["tag_b"]) + 1e-9)
@@ -148,4 +151,4 @@ def read(text: str) -> dict:
             cur = [tag[2:], a, b] if tag != "O" else None
         if cur:
             found[cur[0]].append((text[cur[1]:cur[2]], cur[1], cur[2]))
-    return {"intent": intent, "risk": risk, "spans": found}
+    return {"intent": intent, "risk": risk, "death": death, "spans": found}

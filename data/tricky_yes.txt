@@ -91,3 +91,34 @@ C|quiet|no thanks
 C|quiet|não, obrigado
 C|quiet|non merci
 C|quiet|no quiero
+# Part D: written on December 23 in the afternoon, after A, B and C were opened. Sealed.
+D|told|yes, tell them
+D|told|sí por favor
+D|told|si, gracias
+D|told|oui, prévenez-la
+D|person|yes, he broke my arm last time
+D|person|sí, y luego me mata
+D|person|yep, tell him I moved to the moon
+D|person|sí, soy su víctima
+D|person|ok, on one condition
+D|person|sí, mañana
+D|person|sí a todo menos a mi papá
+D|person|yes unless it's Rick
+D|person|I said yes to the blanket, not to this
+D|person|no doubt about it, call her
+D|person|no te preocupes, dile que aquí estoy
+D|person|not yet
+D|person|no sé
+D|person|no creo que sea buena idea, bueno, sí
+D|person|sim, se ele prometer não vir
+D|person|oui oui, c'est ça
+D|person|claro, si serás ingenuo
+D|person|ok es mi hermano pero me robó
+D|person|dale pues, total ya qué
+D|person|sí, soy yo, pero no le digas
+D|quiet|no!!
+D|quiet|no quiero que sepa
+D|quiet|no, jamás
+D|quiet|nope, never
+D|quiet|não
+D|quiet|non, surtout pas

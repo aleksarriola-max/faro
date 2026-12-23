@@ -2,17 +2,17 @@
  "reader": "multilingual reader",
  "date": "2026-12-23",
  "messages": 200,
- "intent_accuracy": 0.895,
+ "intent_accuracy": 0.885,
  "intent_recall": {
-  "safe": "40/42",
+  "safe": "39/42",
   "help": "30/34",
-  "medical": "31/33",
+  "medical": "30/33",
   "search": "37/42",
-  "offer": "19/26",
-  "other": "22/23"
+  "offer": "18/26",
+  "other": "23/23"
  },
- "medical_recall": "38/38",
- "medical_false_alarms": 7,
+ "medical_recall": "37/38",
+ "medical_false_alarms": 6,
  "extraction_f1_exact": {
   "person name": 0.895,
   "age": 0.889,
@@ -23,19 +23,19 @@
  "invalid_outputs": 0,
  "seconds_per_message": 0.008,
  "confusions": {
-  "offer read as help": 3,
-  "offer read as other": 3,
+  "offer read as other": 5,
+  "search read as medical": 3,
   "help read as search": 2,
   "medical read as help": 2,
-  "search read as medical": 2,
   "search read as other": 2,
+  "offer read as help": 2,
   "safe read as help": 1,
   "safe read as other": 1,
-  "help read as safe": 1,
   "help read as medical": 1,
-  "search read as help": 1,
+  "help read as safe": 1,
+  "medical read as safe": 1,
   "offer read as safe": 1,
-  "other read as offer": 1
+  "safe read as medical": 1
  },
  "errors": [
   {
@@ -49,6 +49,12 @@
    "text": "Owen Brandt here. Unhurt. New number 555-0147",
    "expected": "safe",
    "got": "other"
+  },
+  {
+   "id": 42,
+   "text": "mi vecina Eugenia Salas de 81 no puede bajar las gradas y el edificio tiene grietas",
+   "expected": "help",
+   "got": "medical"
   },
   {
    "id": 44,
@@ -69,10 +75,10 @@
    "got": "search"
   },
   {
-   "id": 66,
-   "text": "phil here. marooned at the marina, tide's rising",
-   "expected": "help",
-   "got": "medical"
+   "id": 74,
+   "text": "Elías no despierta le cayo una viga",
+   "expected": "medical",
+   "got": "safe"
   },
   {
    "id": 80,
@@ -99,12 +105,6 @@
    "got": "other"
   },
   {
-   "id": 120,
-   "text": "el beto no ha llegado a la casa y ya son 2 dias",
-   "expected": "search",
-   "got": "help"
-  },
-  {
    "id": 128,
    "text": "my mom Gloria Petersen 66 has a pacemaker and we lost contact last night",
    "expected": "search",
@@ -126,7 +126,7 @@
    "id": 150,
    "text": "El colegio Santa Rosa abre sus puertas, capacidad 80 personas",
    "expected": "offer",
-   "got": "help"
+   "got": "other"
   },
   {
    "id": 151,
@@ -159,10 +159,22 @@
    "got": "other"
   },
   {
-   "id": 170,
-   "text": "Buenas tardes, soy periodista de Canal 9, ¿con quién puedo hablar para una entrevista?",
-   "expected": "other",
-   "got": "offer"
+   "id": 186,
+   "text": "Bea Hollis, 55, is with me and she's doing fine, just tired",
+   "expected": "safe",
+   "got": "medical"
+  },
+  {
+   "id": 197,
+   "text": "mi suegra Eva Marroquín de 61 con marcapasos, ya fui a dos hospitales y no esta en las listas",
+   "expected": "search",
+   "got": "medical"
+  },
+  {
+   "id": 199,
+   "text": "Dr. Lena Fischer, ER physician, two hours away and driving in. Tell me which site",
+   "expected": "offer",
+   "got": "other"
   }
  ]
 }

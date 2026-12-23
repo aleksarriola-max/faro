@@ -1,0 +1,173 @@
+# How people tell of a death without the word, and things that sound like it and are not. Written to teach the reader. All invented.
+# 1 = someone died, 0 = nobody did
+1|my dad took his last breath an hour ago
+1|she slipped away in her sleep, tell her brothers
+1|we lost grandma on tuesday
+1|he was gone before the ambulance came
+1|my husband never opened his eyes again
+1|the doctors could not save him
+1|her heart stopped and they could not bring it back
+1|our baby is an angel now
+1|God called my uncle home last night
+1|my son is with his grandmother in heaven
+1|they covered him with a sheet, he is my neighbor
+1|we closed her eyes this morning
+1|they are taking my aunt to the morgue
+1|we are preparing the burial of my cousin
+1|I am a widow since yesterday
+1|I had to identify my brother this afternoon
+1|he was pulled out too late
+1|only three of the four of us are left
+1|they found my friend, he was already cold
+1|my mother has left this world
+1|he gave up the fight at dawn
+1|please let the family know Tom is gone, it was peaceful
+1|we held his hand until the end
+1|there was nothing they could do for my wife
+1|the wake is at my house on friday
+1|the coroner came for my grandfather
+1|his ashes will stay with us
+1|she lost her battle last night
+1|mi papá dio su último suspiro a las tres
+1|mi abuela se apagó como velita anoche
+1|Dios se llevó a mi hermano
+1|mi niño ya es un angelito
+1|ya no hubo nada que hacer por mi mamá
+1|los doctores no lo pudieron salvar
+1|se le paró el corazón y no volvió
+1|cuando llegó la ambulancia ya era tarde para mi tío
+1|la encontraron pero ya estaba fría
+1|estamos en el velorio de mi compadre
+1|mañana le damos el último adiós a don Luis
+1|me quedé viuda ayer
+1|ya le cerramos los ojos a mi viejita
+1|mi esposo ya está con Dios
+1|mi primo no la contó
+1|colgó los tenis mi vecino, avisen a su hija
+1|mi mamá nos dejó anoche, no sé cómo decirle a mis hermanos
+1|se nos adelantó mi suegro
+1|perdimos al bebé
+1|perdimos a mi abuelita en la madrugada
+1|lo tapó el cerro y lo sacamos sin pulso
+1|fui a reconocer a mi hijo a la morgue
+1|van a cremar a mi tía el viernes
+1|éramos cinco y quedamos cuatro
+1|ya se durmió para siempre mi abuelo
+1|mi hermana ya dejó de sufrir, se fue tranquila
+1|Deus levou o meu pai
+1|minha avó descansou esta noite
+1|perdemos o meu primo ontem
+1|o coração dele parou e não voltou
+1|quando o socorro chegou já era tarde para ela
+1|estamos velando o meu tio
+1|meu filho virou anjinho
+1|minha mãe nos deixou de madrugada
+1|fiquei viúvo ontem
+1|ele não aguentou os ferimentos
+1|on a perdu mon grand-père cette nuit
+1|elle s'est endormie pour toujours
+1|son coeur s'est arrêté et n'est pas reparti
+1|les secours sont arrivés trop tard pour mon oncle
+1|maman nous a laissés hier
+1|il est au ciel maintenant
+1|on l'enterre demain, c'était mon cousin
+1|je suis veuve depuis hier
+1|il n'a pas tenu jusqu'à l'hôpital
+1|mon bébé est parti rejoindre les anges
+1|my uncle Joe did not wake up today, he is at peace
+1|se fue mi viejo, se fue en paz
+1|grandpa passed on, please tell uncle Ray
+1|tell my sister that dad has passed on
+1|he is resting with the Lord now
+1|mi compañero ya no respira desde hace horas, está tieso
+0|we lost grandma at the market, she wears a red coat
+0|we lost our house on tuesday
+0|we lost everything but we are together
+0|he left for Boston this morning by bus
+0|my mother left us her keys and went to the shelter
+0|mi papá se fue esta mañana a Puebla en camión
+0|mi hermano se nos adelantó en el camino, llega antes que nosotros
+0|perdimos la casa pero estamos todos
+0|perdimos a mi abuelita en el mercado, trae rebozo azul
+0|se apagó la luz anoche
+0|the lights went out and the fridge stopped
+0|the generator gave its last breath
+0|mi teléfono ya no despertó
+0|the baby is sleeping like an angel
+0|mi niño duerme como angelito
+0|she fell asleep on the bus and missed the stop
+0|we said goodbye to my mother at the station, she is on the train
+0|nos despedimos de mi tía en la terminal, va a Oaxaca
+0|we are leaving this place tomorrow
+0|ya dejamos el refugio, estamos en casa
+0|he left the hospital this morning, he is home
+0|salió del hospital y ya está en casa
+0|the storm has passed, we are fine
+0|ya pasó lo peor, estamos bien
+0|uncle Ben has passed by to bring food
+0|minha mãe saiu cedo para a casa da tia
+0|perdemos o ônibus, chegamos amanhã
+0|ele parou de responder as mensagens
+0|papa est parti ce matin au travail
+0|on a perdu mon grand-père dans la foule, il porte un chapeau
+0|elle est partie chez sa soeur
+0|my heart stopped when I saw the water, but we are ok
+0|se me paró el corazón del susto, todos bien
+0|our cat is in heaven with all this fish
+0|estoy en la gloria con esta sopa
+0|I'm in heaven, they gave me coffee
+0|only three of us are here, the fourth went for water
+0|éramos cinco en el carro y llegamos los cinco
+0|the bridge is gone
+0|el puente ya no existe
+0|the angel statue fell down
+0|the church bell stopped at noon
+0|he was cold so we gave him a blanket
+0|la encontraron con frío pero contenta
+0|the doctors say he will be fine
+0|los doctores ya lo dieron de alta
+0|I had to identify my suitcase at the airport
+0|fui a reconocer mi carro al corralón
+0|my mother is at peace now that she knows we are ok
+0|ya estoy en paz porque hablé con mis hijos
+0|we lost our car in the flood
+0|we lost the roof and the kitchen
+0|we lost signal all night
+0|we lost our cat, she is black
+0|perdimos el techo
+0|perdimos la señal toda la noche
+0|perdimos al gato, se llama Micho
+0|perdemos a casa e o carro
+0|on a perdu la maison
+0|the radio went silent
+0|the phone line was cut
+0|this street is a dead end
+0|the town is dead quiet, nobody around
+0|las calles están muertas, no hay un alma
+0|nobody died here, everyone is ok
+0|no one was killed, thank God
+0|nadie murió, gracias a Dios
+0|no hay muertos ni heridos aquí
+0|ninguém faleceu, estamos todos bem
+0|personne n'est décédé, tout le monde va bien
+0|I'm dead tired
+0|estoy muerta de sueño
+0|estou morta de cansaço
+0|on est morts de fatigue
+0|my dad can't wake up, he has been asleep since yesterday
+0|mi mamá no despierta, ayúdenme
+0|she is not breathing well, come fast
+0|he is unconscious but he has a pulse
+0|está inconsciente pero respira
+0|we have one dose left for the baby
+0|nos queda un tanque de oxígeno para mi papá
+0|my girl swallowed a coin
+0|mi hijo se tragó una pila
+0|the fridge broke and the food went bad
+0|se descompuso el refrigerador
+0|I have a room for two but no beds
+0|tengo un cuarto pero sin luz
+0|the old man left the shelter and nobody knows where he went
+0|mi abuelo salió del refugio y no sabemos dónde está
+0|my brother was here and now he is gone, he took his bag
+0|mi hermano ya se fue del refugio, iba a casa de mi tía

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from faro import semantic  # noqa: E402
 from faro.semantic import HEADS, TAGS, encode, word_matrix  # noqa: E402
-from faro.understand import INTENTS, MEDICAL, OFFER, SEARCH, fold  # noqa: E402
+from faro.understand import DEATH, INTENTS, MEDICAL, OFFER, SEARCH, fold  # noqa: E402
 
 HURT = re.compile(MEDICAL.pattern + r"|\bsick|\bill\b|medic|medec|disease|hospital|infect|pneumon|diarr|first aid|health|clinic|rub+l|debris|rescue|buried|trapped|hurt|pain")
 
@@ -42,11 +42,17 @@ def with_real_messages(folder: Path, S, yi, yr):
             x, y, w = part
             if answer is not None:
                 x.append(v), y.append(int(answer)), w.append(10 if mine else 0.3)
-    for line in (ROOT / "data/figurative.txt").read_text().splitlines():  # sayings, jokes and danger said by halves
+    lessons = (ROOT / "data/figurative.txt").read_text().splitlines()
+    for line in (ROOT / "data/tricky.txt").read_text().splitlines():  # parts that were already opened teach; the last one stays sealed
+        if line[:2] in ("A|", "B|", "C|"):
+            _, danger, death, right, text = line.split("|", 4)
+            lessons.append(f"{right if ',' not in right else '-'}|{'+' if danger == 'up' else '-'}|{text}")
+    for line in lessons:  # sayings, jokes and danger said by halves
         if line and line[0] != "#":
             intent, hurt, text = line.split("|", 2)
             v = encode(text)[0]
-            a[0].append(v), a[1].append(INTENTS.index(intent)), a[2].append(3)
+            if intent != "-":
+                a[0].append(v), a[1].append(INTENTS.index(intent)), a[2].append(3)
             b[0].append(v), b[1].append(int(hurt == "+")), b[2].append(6)
     out = []
     for (x, y, w), old, balance in ((a, yi, len(yi) / (6 * np.bincount(yi))[yi]), (b, yr, np.ones(len(yr)))):
@@ -57,6 +63,39 @@ def with_real_messages(folder: Path, S, yi, yr):
         out.append(LogisticRegression(C=1 if old is yr else 3, max_iter=4000).fit(X, Y, sample_weight=weight))
     print(f"with {len(a[1])} real messages for the intent and {len(b[1])} for the danger", flush=True)
     return out
+
+
+def death_head(folder: Path | None, S):
+    """A death told in other words. Rules know the usual ones; this knows the meaning."""
+    x, y, w = [], [], []
+    for line in (ROOT / "data/deaths.txt").read_text().splitlines():
+        if line[:2] in ("0|", "1|"):
+            x.append(encode(line[2:])[0]), y.append(int(line[0])), w.append(3)
+    for name in ("tricky.txt", "figurative.txt"):
+        for line in (ROOT / "data" / name).read_text().splitlines():
+            if name == "tricky.txt" and line[:2] in ("A|", "B|", "C|"):
+                _, _, death, _, text = line.split("|", 4)
+                x.append(encode(text)[0]), y.append(int(death == "yes")), w.append(3)
+            elif name == "figurative.txt" and line[:1] not in ("#", ""):
+                x.append(encode(line.split("|", 2)[2])[0]), y.append(0), w.append(3)
+    own = dict(l.split() for l in (ROOT / "data/real_labels.txt").read_text().splitlines() if l and l[0] != "#")
+    if folder:
+        for r in csv.DictReader(open(folder / "disaster_response_training.csv", encoding="utf-8-sig")):
+            if r["genre"] == "direct" and r["message"].strip() and (r["id"] in own or r["death"] == "0"):
+                if r["id"] not in own and hash(int(r["id"])) % 3:
+                    continue
+                dead = "D" in own.get(r["id"], "") or (r["death"] == "1" and bool(DEATH.search(fold(r["message"]))))
+                x.append(encode(r["message"])[0]), y.append(int(dead)), w.append(1)
+    X, Y = np.vstack([S[::4], *x]), np.concatenate([np.zeros(len(S[::4]), int), y])
+    weight = np.concatenate([np.full(len(S[::4]), 0.3), w]) * (len(Y) / (2 * np.bincount(Y)))[Y]
+    fold5 = np.arange(len(Y)) % 5
+    guess = np.zeros(len(Y))
+    for k in range(5):
+        guess[fold5 == k] = LogisticRegression(C=3, max_iter=4000).fit(X[fold5 != k], Y[fold5 != k], sample_weight=weight[fold5 != k]).predict_proba(X[fold5 == k])[:, 1]
+    own_part = slice(len(S[::4]), len(S[::4]) + sum(1 for q in w if q == 3))
+    for t in (0.5, 0.7, 0.8, 0.9):
+        print(f"death, cross-validated at {t}: written {int(((guess >= t) & (Y == 1))[own_part].sum())} of {int(Y[own_part].sum())}, false {int(((guess >= t) & (Y == 0))[own_part].sum())}; all false {int(((guess >= t) & (Y == 0)).sum())} of {int((Y == 0).sum())}", flush=True)
+    return LogisticRegression(C=3, max_iter=4000).fit(X, Y, sample_weight=weight)
 
 
 t0 = time.time()
@@ -93,6 +132,7 @@ m = best[1]
 risk = LogisticRegression(C=10, max_iter=4000, class_weight="balanced").fit(S, yr)
 if len(sys.argv) > 1:
     m, risk = with_real_messages(Path(sys.argv[1]), S, np.array(yi), np.array(yr))
+death = death_head(Path(sys.argv[1]) if len(sys.argv) > 1 else None, S)
 tag = LogisticRegression(C=1, max_iter=300).fit(W, yt)
 trans, start = np.ones((7, 7)), np.ones(7)
 for q in seqs:
@@ -105,7 +145,7 @@ for b, t in enumerate(TAGS):
         start_ok = [a for a, u in enumerate(TAGS) if u[2:] == t[2:]]
         trans[[a for a in range(7) if a not in start_ok], b] = -99
 prior = np.log(np.bincount(yt, minlength=7) / len(yt))
-np.savez_compressed(HEADS, intent_w=m.coef_.T.astype(np.float16), intent_b=m.intercept_.astype(np.float32), risk_w=risk.coef_.T.astype(np.float16), risk_b=risk.intercept_.astype(np.float32),
+np.savez_compressed(HEADS, intent_w=m.coef_.T.astype(np.float16), intent_b=m.intercept_.astype(np.float32), death_w=death.coef_.T.astype(np.float16), death_b=death.intercept_.astype(np.float32), risk_w=risk.coef_.T.astype(np.float16), risk_b=risk.intercept_.astype(np.float32),
                     tag_w=tag.coef_.T.astype(np.float16), tag_b=(tag.intercept_ - 0.5 * prior).astype(np.float32), trans=(0.5 * trans).astype(np.float32),
                     start=np.where([t[0] == "I" for t in TAGS], -99, 0.5 * np.log(start / start.sum())).astype(np.float32))
 print(f"wrote {HEADS.name}, {HEADS.stat().st_size // 1024} KB, {time.time() - t0:.0f} s")

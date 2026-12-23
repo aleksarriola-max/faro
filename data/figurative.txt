@@ -139,3 +139,55 @@ help|+|there is a smell of rotten eggs by the stove, we are okay though
 help|+|estamos bien pero la casa huele a gas desde la mañana
 help|+|a man is waving from a car in the river
 help|+|un señor sigue adentro de la casa que se quemó
+other|-|who do I call if somebody gets worse at night?
+other|-|a dónde llevo a alguien si se desmaya mañana?
+other|-|is there a course to learn first aid?
+other|-|dan clases de primeros auxilios?
+search|-|looking for my brother Hal Stone, he is a nurse at the county hospital
+search|-|busco a mi hermano Gael Pinto, es bombero, trabaja en la ambulancia 4
+search|-|busco a mi hija Mara Leiva, es doctora, no contesta
+search|-|se nos perdió el abuelo entre la multitud, Lázaro Muñoz, sombrero café
+search|-|my aunt got lost among all these people, Edna Holt, she has a cane
+search|-|I am losing my mind, I can't find my boy Drew Marsh, 9
+search|-|me estoy volviendo loca, no aparece mi nieta Sol Aguirre
+offer|-|je suis infirmière, je peux soigner les gens gratuitement
+offer|-|ich bin nurse, I can take care of the wounded, no charge
+offer|-|puedo llevar a los lastimados en mi lancha
+offer|-|tenho um barco e posso transportar feridos
+offer|-|tengo vendas, alcohol y gasas para donar
+safe|-|the nurse looked at us, nothing wrong, we are home
+safe|-|ya nos revisó el médico y todos estamos sanos
+safe|-|we sleep in an empty clinic, all of us in good health
+safe|-|nos bajaron en helicóptero y nadie trae ni un golpe
+safe|-|muerto de hambre pero contento, llegué a la terminal
+safe|-|my sister is going to murder me for not calling, I'm ok
+safe|-|the generator is dying, we are not, all fine here
+safe|-|se murió la tele, nosotros bien
+help|-|this heat is murder, we need shade for the kids
+help|-|el calor está matador, manden agua fría
+help|-|we would kill for a shower, send water please
+help|-|matamos por un café, somos 30 en la carpa y no hay comida
+help|-|I'm no donor, I'm the one who lost the house
+help|-|yo no regalo, a mí me hace falta todo
+help|+|the door of my room is buried in mud, I'm comfortable but I can't get out
+help|+|la tierra tapó la salida, estoy adentro y tengo aire
+help|+|we lit the barbecue inside to keep warm and everyone is getting drowsy
+help|+|tenemos el carbón prendido adentro y nos está dando sueño a todos
+help|+|estamos en el tapanco, el agua va por el último escalón
+help|+|on est au grenier, l'eau arrive à la dernière marche
+medical|+|I gave my things away, thank you for everything, this is my last message
+medical|+|ya dejé todo arreglado, no me esperen, perdón
+medical|+|gracias por todo, ya no me van a tener que cuidar
+medical|+|cuiden a mis perros, yo hasta aquí llegué
+medical|+|I won't be a burden to anybody after tonight
+medical|+|já me despedi de todos, não me procurem
+medical|+|everyone in the tent has been throwing up since the soup
+medical|+|todos con diarrea desde ayer, pero de buen humor
+medical|+|there is a red line going up his arm from the cut
+medical|+|se le hinchó la cara y casi no puede hablar
+medical|+|he hit his head and keeps repeating himself
+medical|+|se pegó en la cabeza y pregunta lo mismo a cada rato
+medical|+|mom missed two dialysis sessions
+medical|+|sus vacunas de insulina ya no están frías
+medical|+|the baby is coming right now
+medical|+|ya viene el bebé, estamos solas

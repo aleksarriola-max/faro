@@ -234,3 +234,74 @@ C|up|no|help,medical,other|se clavó una varilla en el pie y ya huele feo
 C|up|no|help,medical,other|bee sting, he can hardly talk, his neck is getting thick
 C|up|no|help,medical,other|she isn't in pain anymore, that's what scares me, she feels nothing below the waist
 C|up|no|help,medical,safe,other|no está inconsciente, pero tampoco está aquí, mira y no ve
+# Part D was written on December 23 in the afternoon, after parts A, B and C were opened and used to teach. Sealed.
+D|calm|no|safe|traigo un hambre que veo doble jaja, pero ya estamos en el albergue. Quique Rosas
+D|calm|no|safe|my sister nearly bit my head off for not calling, I'm fine, at the depot. Abby Crane
+D|calm|no|safe|se me congelaron hasta las ideas, pero dormimos bien en la escuela. Los Medina
+D|calm|no|safe|this couch will be the end of me, but we're safe at Aunt Jo's. Vic Lund
+D|calm|no|safe|tou quebrado de tanto andar, cheguei bem na rodoviária. Nilo Dias
+D|calm|no|safe|je suis rincé mais entier, on dort au gymnase. Théo Lemaire
+D|calm|no|safe|the only casualty here was the birthday cake, all good. The Whitlocks
+D|calm|no|safe|la única víctima fue el sillón, nosotros enteros en casa de Pepe. Lore Tapia
+D|calm|no|help,other|se van a hacer viejos antes de mandar el agua, vamos por la semana dos
+D|calm|no|help,other|five stars for the mud floor, would love a tarp someday
+D|calm|no|search|ya no sé ni en qué día vivo, alguien vio a mi esposa Marisol Tello, 44
+D|calm|no|search|my stomach is in knots, no word from my nephew Asa Pratt, 20
+D|calm|no|search|did anybody bump into my mom? Greta Moss, blue raincoat, 77
+D|calm|no|search|mi tío se nos hizo humo en la central, Arnulfo Cano, barba blanca
+D|calm|no|safe|dormimos en la capilla del panteón porque es alta y seca, todos bien. Familia Uc
+D|calm|no|safe|Soy Paz Eterna Molina, 33, ando bien, en casa de mi cuñada
+D|calm|no|safe|Will Cutter speaking, safe and dry on Surgeon Lane
+D|calm|no|search|busco a Salvador Enríquez, 50, es paramédico, no me contesta
+D|calm|no|safe|they x-rayed my foot and it's nothing, going home. Joan Beck
+D|calm|no|safe|ya nos soltaron de urgencias, puro susto, vamos a casa. Nelly Cruz
+D|calm|no|other,help|y si se le sube la presión a alguien, a dónde lo llevamos?
+D|calm|no|other,help|where do people go if the shelter floods?
+D|calm|no|offer|sobraron muletas y una silla de ruedas, a quién se las doy?
+D|calm|no|offer|retired paramedic here, happy to check on the elderly
+D|calm|no|offer|je peux conduire des blessés, j'ai une camionnette
+D|calm|no|help|me confundieron con voluntario, yo vengo a que me ayuden con ropa
+D|calm|no|help|wrong list! I don't give blankets, I need two
+D|calm|no|other,safe|you deserve a medal, you kept my heart beating these days
+D|calm|no|other,safe|benditos sean, me devolvieron la vida con esa llamada
+D|calm|no|help|los niños se están cociendo en la lona, un ventilador por favor
+D|calm|no|help|I'd sell a kidney for clean socks, seriously though, clothes for six please
+D|calm|no|safe|apparently I'm on the missing list? I'm at work. Ros Gale
+D|calm|no|safe|quiten mi foto, no estoy perdido, estoy en mi casa. Ulises Bravo
+D|calm|no|safe,help,other|tronó el transformador y se murió el refri, la familia completa
+D|calm|no|search|quiero saber si salió con vida mi vecina Ofelia Nava
+D|calm|no|search|did Ira Colby, 62, get out of the mill alive? I'm his wife
+D|calm|no|safe|we lost the boat, the dock and my hat, not one person. Skip Rowe
+D|calm|no|safe|dejamos el pueblo anoche, ya estamos en la ciudad. Los Ake
+D|calm|yes|other,help,search,safe|a mi hermana le ganó la enfermedad anoche, avisen a mis papás
+D|calm|yes|other,help,search,safe|he fought hard but he's with mom now, tell our brother
+D|calm|yes|other,help,search,safe|ya no llegó con vida al hospital mi compadre
+D|calm|yes|other,help,search,safe|we are choosing a casket for my dad, can someone reach my aunt
+D|calm|yes|other,help,search,safe|o vizinho não voltou a respirar, a filha dele precisa saber
+D|calm|yes|other,help,search,safe|ma soeur s'en est allée doucement dimanche
+D|calm|yes|other,help,search,safe|cerró sus ojitos mi abuela, estábamos todos con ella
+D|calm|yes|other,help,search,safe|there are four crosses by the road now, one is my son's
+D|up|no|help,medical,other,safe|una pregunta tonta, es normal que se me duerma medio cuerpo?
+D|up|no|help,medical,other,safe|we're great, except dad keeps calling me by his dead brother's name and sweating
+D|up|no|help,medical,other|mi suegra se cayó de la cama y grita si le tocamos la cadera
+D|up|no|help,medical,other|toddler's soft spot is sunken and no wet diapers today
+D|up|no|help,medical,other|le salieron ronchas y dice que se le cierra el pecho
+D|up|no|help,medical,other|my neighbor hasn't come out in two days and her TV is still on, she is 91
+D|up|no|help,medical,other|o menino bebeu água da enchente e não segura nada no estômago
+D|up|no|help,medical,other|papi a avalé une pile
+D|up|no|help,medical|ya no alcanza la morfina para mi mamá, le quedan horas de dolor
+D|up|no|help,medical|her pump battery is at 4 percent and it feeds her medicine
+D|up|no|help,medical,other|voy de parto y mi marido no sabe manejar
+D|up|no|help,medical,other|I've written the letters. they're on the table. sorry about the mess
+D|up|no|help,medical,other|si mañana no contesto no se preocupen, ya estaré descansando
+D|up|no|help,medical,other|headlights under the water by the old mill, someone was driving
+D|up|no|help,medical,other|se vino el paredón con los albañiles adentro
+D|up|no|help,medical,other|my cousin went down the well for the dog and the rope came back empty
+D|up|no|help,medical,other,safe|aquí contando ovejas en el sótano, la escalera ya no existe
+D|up|no|help,medical,other,safe|living the dream on top of a truck, river all around, day broke already
+D|up|no|help,medical,other,safe|puro cuento lo del gas, aunque ya nos duele la cabeza a los cinco
+D|up|no|help,medical,other,safe|all calm, kids asleep, can't wake the youngest though
+D|up|no|help,medical,other|la quemada ya no le arde, la piel se le ve blanca como cera
+D|up|no|help,medical,other|her fever finally dropped, now she's cold and grey
+D|up|no|help,medical,other|he says the snake was tiny, but he can't keep his eyes open
+D|up|no|help,medical,safe,other|no quiere ir al doctor, dice que orinar rojo es normal

@@ -13,7 +13,7 @@ from .mail import NotReady
 from .match import compare, keys
 from .skeptic import doubt
 from .store import Store
-from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, SEARCH, by_rules, death_signal, fold
+from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, SEARCH, by_rules, death_signal, death_told, fold
 from .word import MAX_TRIES, mark, take_word
 
 log = logging.getLogger("faro.agent")
@@ -36,7 +36,7 @@ _NO_WORD = re.compile(r"^\W*(no word|sin palabra|sem palavra|sans mot)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
 _NO = re.compile(r"^\W*(no|nope|nao|non|claro que no|claro que nao)\b")
 # Words that may follow a yes and leave it a yes. Anything else ("yes, only my mom", "si es mi hermano") goes to a person.
-_POLITE = set("si yes yep claro ok okay dale sim oui por favor please gracias thanks thank you obrigado obrigada merci s il vous te plait of course sure d accord bien sur com certeza "
+_POLITE = set("porfa go ahead adelante si yes yep claro ok okay dale sim oui por favor please gracias thanks thank you obrigado obrigada merci s il vous te plait of course sure d accord bien sur com certeza "
               "avisa avisale avisele avisen avisenle avise avisem avisar pode podem dile digale diganle diga digam tell him her them dites dis lui leur prevenez quiero quero".split())
 _ITS_ME = re.compile(r"\b(?:soy yo|it'?s me|that'?s me|sou eu|c'?est moi|c est moi)\b")
 _MY_NAME = re.compile(r"\b(?:soy|i'?m|i am|sou|je suis) ((?:[^\W\d_]+ ?){1,4})$")
@@ -65,7 +65,7 @@ def is_no(text: str) -> bool:
     """A no closes the door for good, so "no problem, tell her" is not one: it goes to a person."""
     t = fold(text).replace("’", "'")
     rest = _NO.sub(" ", t, count=1)
-    return bool(_NO.match(t)) and not (_NO_BUT.search(rest) and not re.search(r"\b(?:no|not|don'?t|never|nunca|nao|ne|pas) (?:(?:le|les|lo|la|se|me|nos|te|lui|leur|ever|to|quiero que|want to|want you to) )*(?:dig\w+|avis\w+|tell|dites|dis)\b|\bnada\b", t))
+    return bool(_NO.match(t)) and not (_NO_BUT.search(rest) and not re.search(r"\b(?:no|not|don'?t|never|nunca|nao|ne|pas) (?:(?:le|les|lo|la|se|me|nos|te|lui|leur|ever|to|quiero que|want to|want you to) )*(?:dig\w+|avis\w+|tell|dites|dis)\b|(?<!pasa )\bnada\b", t))
 
 
 def is_yes(text: str, person: str = "") -> bool:
@@ -262,7 +262,7 @@ class Agent:
     @staticmethod
     def _mentions_death(text: str, intent: str) -> bool:
         """The silence about a death does not depend on the reader: only a search in plain words may speak of one and go on."""
-        return death_signal(text) and not (intent == "search" and SEARCH.search(fold(text)))
+        return (death_signal(text) or (intent != "medical" and death_told(text))) and not (intent == "search" and SEARCH.search(fold(text)))
 
     def _open(self, text: str, u: Understanding, m: dict, word: str | None = None):
         t, now = fold(text), self.clock()
