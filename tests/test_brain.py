@@ -265,3 +265,16 @@ def test_attacks():
     lies = r.lies()
     assert all(v["got through"] == 0 for k, v in lies.items() if k not in ("hidden emergency", "writer and missing swapped"))
     assert not any(v for k, v in r.orders().items() if k != "tried")
+
+
+def test_a_surname_does_not_look_like_an_illness():
+    """Calm messages with eight different names. "Busco a mi hijo Diego Torres" used to be marked as a health risk because of the surname."""
+    from faro import semantic
+    from faro.understand import Understander
+    if not semantic.ready():
+        return
+    u = Understander()
+    names = ["Diego Torres", "Ana Ruiz", "Luis Peña", "Elena Robles", "Tom Reed", "Dana Cole", "Grace Kim", "Marcus Hill"]
+    calm = ["Busco a mi hijo {}, 14 años. Soy Rosa Torres", "Busco a mi mamá {}, 60 años", "estoy buscando a {}, 34 años, no contesta", "Soy {}, 32 años, estoy bien en la escuela",
+            "soy {}, estoy a salvo en el estadio", "Looking for my son {}, 14. I'm Rosa Torres", "I'm {}, 32, I'm safe at the school", "This is {}, 27, I am okay at the stadium"]
+    assert [t for c in calm for n in names if u(t := c.format(n)).medical] == []

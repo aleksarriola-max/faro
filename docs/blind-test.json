@@ -10,7 +10,7 @@
   "other": "9/10"
  },
  "medical_recall": "11/11",
- "medical_false_alarms": 9,
+ "medical_false_alarms": 8,
  "extraction_f1_exact": {
   "person name": 0.818,
   "age": 1.0,

@@ -331,6 +331,13 @@ MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
 MEDICAL_DOUBT_DEEP = 0.5  # on data/dev.txt real emergencies start at 0.65 and ordinary messages stop at 0.47
 
 
+def _nameless(text: str, spans: dict) -> str:
+    """The same message with every name of a person replaced, so that only what happened is left."""
+    for _, a, b in sorted(spans["P"] + spans["R"], key=lambda x: -x[1]):
+        text = text[:a] + "Ana" + text[b:]
+    return text
+
+
 def read_offline(text: str) -> Understanding:
     """What FARO uses without the trained model: an open multilingual model with our own heads, and rules for the rest.
     If the language model file is missing, a 400 KB classifier and tagger take its place."""
@@ -350,6 +357,8 @@ def read_offline(text: str) -> Understanding:
         if sure < 0.4 and u.intent != "other":
             intent = u.intent
         calm = intent in ("offer", "other")
+        if deep and intent != "medical" and risk >= MEDICAL_DOUBT_DEEP and not medical_signal(text):
+            risk = min(risk, semantic.read(_nameless(text, deep["spans"]))["risk"])  # a surname must not look like an illness
         u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= (MEDICAL_DOUBT_DEEP if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
         u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:

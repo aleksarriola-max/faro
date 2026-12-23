@@ -12,7 +12,7 @@
   "other": "22/23"
  },
  "medical_recall": "36/38",
- "medical_false_alarms": 7,
+ "medical_false_alarms": 4,
  "extraction_f1_exact": {
   "person name": 0.886,
   "age": 0.873,
@@ -21,7 +21,7 @@
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.007,
+ "seconds_per_message": 0.006,
  "confusions": {
   "medical read as help": 3,
   "search read as medical": 3,

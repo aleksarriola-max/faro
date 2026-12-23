@@ -98,7 +98,7 @@ const ago = (t) => T[lang].ago(Math.max(0, Math.floor((state.now - t) / 60)));
 const who = (p) => (p.name || "?") + (p.age != null ? `, ${p.age}` : "");
 
 async function call(path, body) {
-  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Faro": "1" }, body: JSON.stringify(body) };
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Faro": "1" }, body: JSON.stringify(LIVE || path === "/reset" ? body : { ...body, journal: state && state.journal }) };
   try {
     const r = await fetch(API + path, opt);
     if (r.status === 401) { location.href = body === undefined ? "/login" : "/login?again=1"; return false; }
@@ -109,9 +109,9 @@ async function call(path, body) {
 }
 async function reveal(id) {
   try {
-    const r = await fetch(`${API}/cases/${id}/contact`, { method: "POST", headers: { "X-Faro": "1" } });
+    const r = await fetch(`${API}/cases/${id}/contact`, { method: "POST", headers: { "Content-Type": "application/json", "X-Faro": "1" }, body: JSON.stringify(LIVE ? {} : { journal: state.journal }) });
     if (r.status === 401) { location.href = "/login?again=1"; return; }
-    if (r.ok) { opened[id] = await r.json(); await call("/state"); }
+    if (r.ok) { opened[id] = await r.json(); if (LIVE) await call("/state"); else draw(); }
   } catch { fail(T[lang].offline); }
 }
 function fail(text) { $("error").textContent = text; $("error").hidden = false; }

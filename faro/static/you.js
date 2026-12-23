@@ -93,10 +93,11 @@ function noise(ms, freq, q, level, sweep = 1) {
 const creak = (much) => noise(180 + 500 * much, 420, 14, 0.18, 1.7), thud = () => { noise(150, 110, 1.2, 0.5, 0.6); }, swell = () => noise(2200, 180, 0.8, 0.10, 2.6);
 
 // ---- the agent: a private room on the server, with the same code that answers real mail
+let journal = null;  // our own copy of this visit: if the server slept, it rebuilds the room from it
 async function post(path, body = {}) {
-  const r = await fetch("/api/demo" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch("/api/demo" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(path === "/reset" ? body : { ...body, journal }) });
   if (!r.ok) throw new Error(r.status);
-  return r.json();
+  const s = await r.json(); journal = s.journal; return s;
 }
 const inbox = (state, who) => (state.boxes[who.toLowerCase()] || []).filter((m) => m.from === "faro").map((m) => m.text);
 async function open(text) {  // a clean room: he searches, then you write

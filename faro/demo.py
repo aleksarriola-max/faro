@@ -19,18 +19,22 @@ SEED = [  # minutes ago, mailbox, text
 ]
 ANSWERS = {"Nora", "Andrés", "Priya"}
 LIMIT = 40
+OPS = {"mail": "send", "correct": "correct", "take": "take", "decide": "decide"}
 
 
 class Room:
-    def __init__(self, understander):
-        self.now = None
+    """Everything a visitor did is in `journal`, and the page keeps a copy. A server that has never seen this visitor
+    (it slept, or another machine answered) plays the journal again and arrives at the same room."""
+
+    def __init__(self, understander, start: float | None = None):
+        self.now, self.start, self.events = None, start or time.time(), []
         self.mail = LocalMail()
         self.agent = Agent(Store(":memory:"), understander, self.mail, clock=lambda: self.now or time.time())
         self.lock = threading.Lock()
         self.letters: list[dict] = []
         self.threads: dict[str, str] = {}
         for ago, who, text in SEED:
-            self.now = time.time() - ago * 60
+            self.now = self.start - ago * 60
             self._send(who, text)
         self.now = None
         self.seeded = len(self.letters)
@@ -46,10 +50,45 @@ class Room:
         for m in self.mail.sent[before:]:
             m["at"] = self.agent.clock()
 
+    @property
+    def journal(self) -> dict:
+        return {"start": self.start, "events": self.events}
+
+    @classmethod
+    def replay(cls, understander, journal: dict) -> "Room":
+        now = time.time()
+        r = cls(understander, min(now, max(now - 86400, float(journal["start"]))))
+        for at, op, *args in journal["events"][:LIMIT * 3]:
+            r.now = min(now, max(r.start, float(at)))
+            if op in OPS:
+                getattr(r, OPS[op])(*args)
+        r.now = None
+        return r
+
+    def note(self, op: str, *args):
+        self.events.append([self.agent.clock(), op, *args])
+
+    def correct(self, cid: int, changes: dict) -> bool:
+        self.note("correct", cid, changes)
+        return self.agent.correct(int(cid), "coordinator", **{k: v for k, v in changes.items() if k in ("intent", "medical", "clear_review")})
+
+    def take(self, cid: int) -> bool:
+        self.note("take", cid)
+        return self.agent.take(int(cid), "coordinator")
+
+    def decide(self, mid: int, action: str) -> bool:
+        self.note("decide", mid, action)
+        ok = self.agent.decide(int(mid), action, "coordinator")
+        self.agent.work()
+        self.play()
+        return ok
+
     def send(self, who: str, text: str) -> bool:
+        who, text = str(who)[:40], str(text)[:2000]
         with self.lock:
             if len(self.letters) - self.seeded >= LIMIT:
                 return False
+            self.note("mail", who, text)
             self._send(who.strip(), text)
             self.play()
             return True
@@ -69,4 +108,4 @@ class Room:
             boxes.setdefault(m["to"].split("@")[0], []).append({"from": "faro", "text": m["text"], "at": m["at"]})
         for b in boxes.values():
             b.sort(key=lambda x: x["at"])
-        return {**self.agent.snapshot(), "boxes": boxes}
+        return {**self.agent.snapshot(), "boxes": boxes, "journal": self.journal}

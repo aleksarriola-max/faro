@@ -165,18 +165,22 @@ def schedules():
 
 # ---------------------------------------------------------------------------- shared shapes
 
-class DemoMail(BaseModel):
+class Visit(BaseModel):
+    journal: dict | None = None  # what this visitor did so far, kept by their own page
+
+
+class DemoMail(Visit):
     sender: str = Field(min_length=1, max_length=40)
     text: str = Field(min_length=1, max_length=2000)
 
 
-class Correction(BaseModel):
+class Correction(Visit):
     intent: str | None = None
     medical: bool | None = None
     clear_review: bool = False
 
 
-class Decision(BaseModel):
+class Decision(Visit):
     action: str
 
 
@@ -186,18 +190,24 @@ rooms: OrderedDict[str, demo.Room] = OrderedDict()
 rooms_lock = threading.Lock()
 
 
-def room(request: Request) -> demo.Room:
-    """Each visitor gets a private copy with fictional people. Nothing here touches real mail."""
+def room(request: Request, journal: dict | None = None) -> demo.Room:
+    """Each visitor gets a private copy with fictional people. Nothing here touches real mail.
+    If this server does not know the visitor, or knows an older visit, the journal rebuilds the room."""
     rid = request.session.get("room")
     with rooms_lock:
-        if rid not in rooms:
-            rid = secrets.token_urlsafe(16)
+        known = rooms.get(rid)
+        if known is None or (journal and journal != json.loads(json.dumps(known.journal))):
+            try:
+                known = demo.Room.replay(understander, journal) if journal else demo.Room(understander)
+            except (KeyError, TypeError, ValueError):
+                raise HTTPException(400, "That visit cannot be read. Start it over.") from None
+            rid = rid if rid in rooms else secrets.token_urlsafe(16)
             request.session["room"] = rid
-            rooms[rid] = demo.Room(understander)
+            rooms[rid] = known
             while len(rooms) > 200:
                 rooms.popitem(last=False)
         rooms.move_to_end(rid)
-        return rooms[rid]
+        return known
 
 
 @app.get("/api/demo/state")
@@ -207,7 +217,7 @@ def demo_state(request: Request):
 
 @app.post("/api/demo/mail")
 def demo_mail(body: DemoMail, request: Request):
-    r = room(request)
+    r = room(request, body.journal)
     if not r.send(body.sender, body.text):
         raise HTTPException(429, "This demo room is full. Start it over to keep writing.")
     return r.state()
@@ -222,28 +232,28 @@ def demo_reset(request: Request):
 
 @app.post("/api/demo/cases/{cid}")
 def demo_correct(cid: int, body: Correction, request: Request):
-    r = room(request)
-    return act(r.agent, r.agent.correct(cid, "coordinator", **body.model_dump()), r.state)
+    r = room(request, body.journal)
+    return act(r.agent, r.correct(cid, body.model_dump(exclude={"journal"})), r.state)
 
 
 @app.post("/api/demo/cases/{cid}/contact")
-def demo_contact(cid: int, request: Request):
-    found = room(request).agent.reveal(cid, "coordinator")
+def demo_contact(cid: int, request: Request, body: Visit | None = None):
+    found = room(request, body and body.journal).agent.reveal(cid, "coordinator")
     if not found:
         raise HTTPException(404, "That case no longer exists.")
     return found
 
 
 @app.post("/api/demo/cases/{cid}/take")
-def demo_take(cid: int, request: Request):
-    r = room(request)
-    return act(r.agent, r.agent.take(cid, "coordinator"), r.state)
+def demo_take(cid: int, request: Request, body: Visit | None = None):
+    r = room(request, body and body.journal)
+    return act(r.agent, r.take(cid), r.state)
 
 
 @app.post("/api/demo/matches/{mid}")
 def demo_decide(mid: int, body: Decision, request: Request):
-    r = room(request)
-    return act(r.agent, r.agent.decide(mid, body.action, "coordinator"), lambda: (r.play(), r.state())[1])
+    r = room(request, body.journal)
+    return act(r.agent, r.decide(mid, body.action), r.state)
 
 
 def act(agent: Agent, ok: bool, state):
@@ -401,7 +411,7 @@ def address():
 def art(name: str):
     if not re.fullmatch(r"(wide|tall)-[as]\d\d\.webp|street-(yes|no|part)\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
         raise HTTPException(404)
-    return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400"})
+    return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400, s-maxage=604800"})
 
 
 @app.get("/coordination")

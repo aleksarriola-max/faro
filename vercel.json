@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python -m faro.get_model || python3 -m faro.get_model",
+  "functions": {
+    "app.py": { "maxDuration": 30, "excludeFiles": "{tests/**,data/**,art/**,docs/**,scripts/**}" }
+  }
+}

@@ -86,7 +86,7 @@ The same team wrote the messages, the rules and the training phrases, so this is
 | --- | --- | --- |
 | Intent | 57% | 75% |
 | Health risks caught | 6 of 11 | 11 of 11 |
-| False health alarms | 4 | 9 |
+| False health alarms | 4 | 8 |
 | Names, places (F1) | 0.77, 0.27 | 0.82, 0.33 |
 
 It raises more false alarms because a missed emergency costs more than a wasted minute. Places are its weak side, which is what the Adaption model is for. While improving the reader we caught ourselves writing training lines that echoed the blind test: we threw that run away, and `data/build.py` now refuses lines that resemble any test message. The same authors wrote both sets, so real messages will be harder still. The 200-message errors are listed in [docs/](docs/).
