@@ -9,14 +9,14 @@ const LIVE = {
     begin: "The power is out. The first emails are coming in.", end: "The sun is up. Most of the lights are on.", short: "Use 4 letters or more.", light: "A lighthouse at night. It flashes: {s}.", s: "short", l: "long", line: "Write FARO’s address here",
   },
   es: {
-    play: "Ver", stop: "Pausa", again: "Ver otra vez", next: "Leer una historia", close: "Cerrar", time: "Hora de la noche", wrote: "{n} escribió", faro: "FARO contestó", other: "Leer lo que escribió {n}",
+    play: "Ver", stop: "Pausa", again: "Repetir", next: "Leer una historia", close: "Cerrar", time: "Hora de la noche", wrote: "{n} escribió", faro: "FARO contestó", other: "Leer lo que escribió {n}",
     safe: "a salvo", search: "buscan a alguien", danger: "necesitan ayuda", shut: "dijeron que no", found: "familias con noticias",
     word: "{a} sabía la palabra de la familia. Recibió la noticia enseguida.", yes: "{b} dijo que sí. Ahora {a} ya sabe.", child: "{b} es menor de edad. El equipo también dijo que sí. Ahora {a} ya sabe.",
     no: "{b} dijo que no. A {a} no se le dijo nada.", part: "{b} dijo: no digas dónde estoy. {a} sabe que {b} vive, y nada más.", ask: "{a} busca a {b}. FARO le pregunta primero a {b}.", help: "{n} está en peligro. El equipo lo ve primero.",
     begin: "No hay luz. Llegan los primeros correos.", end: "Ya salió el sol. Casi todas las luces están encendidas.", short: "Usa 4 letras o más.", light: "Un faro de noche. Su luz hace: {s}.", s: "corto", l: "largo", line: "Escribe aquí el correo de FARO",
   },
   pt: {
-    play: "Ver", stop: "Pausar", again: "Ver de novo", next: "Ler uma história", close: "Fechar", time: "Hora da noite", wrote: "{n} escreveu", faro: "O FARO respondeu", other: "Ler o que {n} escreveu",
+    play: "Ver", stop: "Pausar", again: "Repetir", next: "Ler uma história", close: "Fechar", time: "Hora da noite", wrote: "{n} escreveu", faro: "O FARO respondeu", other: "Ler o que {n} escreveu",
     safe: "a salvo", search: "procuram alguém", danger: "precisam de ajuda", shut: "disseram não", found: "famílias com notícias",
     word: "{a} sabia a palavra da família. Recebeu a notícia na hora.", yes: "{b} disse sim. Agora {a} já sabe.", child: "{b} é menor de idade. A equipe também disse sim. Agora {a} já sabe.",
     no: "{b} disse não. Nada foi dito a {a}.", part: "{b} disse: não diga onde estou. {a} sabe que {b} vive, e nada mais.", ask: "{a} procura {b}. O FARO pergunta primeiro a {b}.", help: "{n} está em perigo. A equipe vê primeiro.",
