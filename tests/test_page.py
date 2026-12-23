@@ -24,6 +24,14 @@ def test_words_are_light():
     assert max(f.stat().st_size for f in (STATIC / "art").glob("*.webp")) < 60_000
 
 
+def test_the_film_waits_until_someone_asks_for_it():
+    c = TestClient(web.app, base_url="https://testserver")
+    r = c.get("/art/film.mp4", headers={"range": "bytes=0-99"})
+    assert (r.status_code, len(r.content), r.headers["content-type"]) == (206, 100, "video/mp4")  # phones ask for it in pieces
+    assert (STATIC / "art/film.mp4").stat().st_size < 4_300_000  # the host refuses bigger answers
+    assert 'preload="none"' in (STATIC / "home.html").read_text()
+
+
 def test_a_shared_link_shows_its_picture():
     c = TestClient(web.app, base_url="https://testserver")
     h = c.get("/", headers={"host": "faro.example", "x-forwarded-proto": "https"}).text
