@@ -1,0 +1,278 @@
+# Lessons in pairs: almost the same words, a different meaning. Written to teach the reader. All invented. None is in an exam (scripts/finetune.py checks it).
+# intent (- = not taught) | + someone may be hurt, sick, trapped or in danger, - nobody is | 1 someone died, 0 nobody did | message
+safe|-|0|my legs are killing me after all those stairs, but we are fine
+help|+|0|my legs are stuck under the stairs, we are not fine
+safe|-|0|I can't feel my feet from standing in line all day lol, we're good
+medical|+|0|I can't feel my feet since the wall came down
+safe|-|0|he's out cold, slept ten hours, we are all ok
+medical|+|0|he's out cold and I can't wake him
+safe|-|0|grandpa won't stop talking, so yes, he is fine
+medical|+|0|grandpa stopped talking an hour ago and one side of his face hangs
+safe|-|0|the baby finally went quiet, sleeping in my arms, we are safe
+medical|+|0|the baby went quiet and she won't take the bottle
+other|-|0|this heat will be the end of me haha
+medical|+|0|this heat, she stopped sweating and she talks nonsense
+safe|-|0|we burned dinner, not the house. all fine
+medical|+|0|we burned our hands getting out of the house
+safe|-|0|I lost my voice from shouting for joy, everybody made it
+help|+|0|I lost my voice from shouting, nobody hears us down here
+safe|-|0|bleeding heart that I am, I kept the cat. we're fine
+medical|+|0|still bleeding, I kept the towel on it
+other|-|0|the roof fell in on our plans, no trip this year
+help|+|0|the roof fell in on our neighbours, they were home
+safe|-|0|we were buried in blankets, warm and safe
+help|+|0|we were buried in mud up to the door, two still inside
+other|-|0|I'm drowning in messages, will answer later
+help|+|0|the water is at my chest and it is still coming up
+safe|-|0|no more pills for dad, the doctor says he is healthy again
+medical|+|0|no more pills for dad and his chest feels tight
+safe|-|0|I said goodbye to the house, not to you. we are safe at Ann's
+help|+|0|I just want to say goodbye to all of you, I am tired of living
+other|-|0|I could kill for a coffee
+help|+|0|he says he will kill us if we go back
+safe|-|0|he hit the road at noon, he is fine
+help|+|0|he hit me again tonight, I hid with the kids
+safe|-|0|we made it out without a scratch
+medical|+|0|just a scratch she says, but I can see the bone
+safe|-|0|don't worry, it is only my pride that hurts
+medical|+|0|don't worry, it only hurts when I breathe
+safe|-|0|my heart stopped when I saw the wave, but we ran and we're fine
+medical|+|0|my heart skips and then races, I'm dizzy, but we ran
+other|-|0|the battery died, not me
+other|-|1|the ambulance came, but he had already left us
+safe|-|0|he left us at the school and went to work, all well
+other|-|1|he left us this morning, he was 81
+safe|-|0|she is in a better place now, the shelter has heating
+other|-|1|she is in a better place now, the funeral is on Friday
+safe|-|0|we lost everything but we are all alive
+other|-|1|we lost my brother, everything else we can fix
+search|-|0|we lost my brother in the crowd, his name is Owen Hale
+other|-|1|they covered him with a sheet and told us to go home
+safe|-|0|they covered him with a blanket and gave him soup
+other|-|1|there was nothing more they could do for mom
+safe|-|0|there was nothing more to do, so we went to bed. we're fine
+other|-|1|it is just me and the kids now, Peter didn't make it
+safe|-|0|Peter didn't make it to the bus, he is coming tomorrow
+other|-|1|two came out, the third one was too late
+safe|-|0|two came out early, the third one came late, all here now
+other|-|0|the party is dead, everyone went home
+help|+|0|the stove has been on inside all night and we all have a headache
+safe|-|0|the kids gave me a headache but we're good
+medical|+|0|he drank from the well and can't keep anything down
+safe|-|0|he drank all the soup and wants more, he's fine
+help|-|0|we need nothing fancy, just water and bread
+safe|-|0|we need nothing, thank you, we are fine
+help|-|0|not to complain, but nobody has eaten since Sunday
+help|-|0|if it is not too much, four blankets for the kids
+offer|-|0|if it is of any use, I have four blankets
+offer|-|0|we have more bread than we can eat, come by
+help|-|0|we have more people than bread, please come by
+offer|-|0|my truck is empty, tell me where to go
+help|-|0|my tank is empty and I have to get my kids
+offer|-|0|I'm a nurse, where do you need me?
+medical|+|0|I need a nurse, where do I go?
+search|-|0|has anyone seen my dad, he was fine on Monday
+safe|-|0|I have seen my dad, he is fine
+search|-|0|tell me my sister is alive, Laura Finch, 27
+safe|-|0|tell my sister I'm alive, Laura Finch, 27
+search|+|0|my son is out there without his insulin, Theo Marsh, 12
+other|-|0|great, no light again, what a lovely country
+help|+|0|great, now the wire is down in the water and the kids are crying
+other|-|0|thank you all, you are life savers
+help|+|0|we need life jackets, the boat takes on water
+other|-|0|is it true that another one comes tonight?
+other|-|0|what a shot, that goal was a bomb
+help|+|0|there was a shot next door and now somebody moans
+safe|-|0|we are fine. Dr. Payne Hospital Street 8, ask for Grace
+safe|-|0|my surname is Graves, I am safe, don't laugh
+safe|-|0|Blood Bank Road is open, we drove through, all ok
+medical|+|0|please hurry, she has been in labour since dawn
+safe|-|0|the baby was born this morning, both are doing great
+medical|+|0|the baby was born this morning, he is a little blue
+safe|-|0|no need to hurry, false alarm, she's fine
+medical|+|0|no need to hurry he says, but his arm hurts and he's sweating
+help|+|0|we're ok for now, but the smoke is coming under the door
+safe|-|0|we were scared of the smoke, it was only the barbecue
+help|+|0|I'm fine, it's the others, they are still under there
+safe|-|0|I'm fine, and the others too, they are still at lunch
+help|+|0|the lift stopped between floors, my mother has asthma
+safe|-|0|the lift stopped but they got us out quickly, fine now
+safe|-|0|me duelen los pies de tanto bailar, estamos bien
+medical|+|0|me duele el pie y se ve el hueso, pero estamos bien
+safe|-|0|casi me da algo del susto, pero todos bien
+medical|+|0|le dio algo, se cayó y tiene la boca chueca
+safe|-|0|el niño cayó rendido, dormido como piedra, todo bien
+medical|+|0|el niño se cayó y no despierta
+safe|-|0|nos ahogamos de la risa con los primos, aquí estamos bien
+help|+|0|nos llega el agua al cuello y no es un decir
+other|-|0|estoy con el agua al cuello de deudas, ni modo
+other|-|0|me ahogo en papeles, luego escribo
+medical|+|0|mi mamá siente que se ahoga cuando se acuesta
+safe|-|0|se me fue la voz de tanto cantar, estamos bien
+help|+|0|se me va la voz de tanto gritar y nadie baja por nosotros
+safe|-|0|ya no tiene fiebre, anda corriendo por todos lados
+medical|+|0|ya no corre, ya no come, y arde
+other|-|0|qué calor tan bárbaro, me derrito
+medical|+|0|con este calor el abuelo ya no suda y dice cosas raras
+safe|-|0|se quemó la comida, nosotros no jaja
+medical|+|0|se quemó con la olla, tiene ampollas en todo el brazo
+safe|-|0|estamos enterrados en cobijas, calientitos
+help|+|0|quedaron enterrados los de la casa azul
+other|-|0|se me cayó el mundo cuando vi la casa, pero hay que seguir
+help|+|0|se nos cayó la barda encima, mi hermano sigue abajo
+other|-|0|mataría por unos tacos
+help|+|0|dijo que nos mata si salimos
+safe|-|0|me pegó el sueño y no contesté, estoy bien
+help|+|0|me pegó otra vez, estoy encerrada en el baño
+safe|-|0|no es nada, un raspón, ya hasta jugó futbol
+medical|+|0|dice que no es nada, pero no para de sangrar
+safe|-|0|me duele el alma por la casa, pero estamos completos
+medical|+|0|me duele el pecho y el brazo, ha de ser el cansancio
+help|+|0|ya no quiero seguir, cuiden a mis hijos
+safe|-|0|ya no quiero seguir aquí, mañana me voy con mi prima, estoy bien
+help|+|0|me tomé todas las pastillas, perdónenme
+medical|+|0|se le acabaron las pastillas de la presión y ve borroso
+safe|-|0|se le acabaron las pastillas porque ya se curó
+other|-|0|se murió el teléfono, uso el de mi vecina
+other|-|1|se nos fue mi papá anoche, avisen a mis tíos
+safe|-|0|se nos fue la luz anoche, pero estamos bien
+safe|-|0|mi papá se fue anoche a casa de mi tía, está bien
+other|-|1|mi tía ya descansa, el velorio es mañana
+safe|-|0|mi tía ya descansa, se durmió temprano, todo bien
+other|-|1|mi abuela ya está con mi abuelo en el cielo
+safe|-|0|mi abuela ya está con mi abuelo en el albergue
+other|-|1|llegaron tarde, ya no había nada que hacer por él
+safe|-|0|llegamos tarde, ya no había nada que cenar, pero bien
+other|-|1|lo sacaron, pero ya sin pulso
+medical|+|0|lo sacaron, tiene pulso pero no abre los ojos
+other|-|1|éramos cinco, quedamos cuatro
+safe|-|0|éramos cinco y seguimos los cinco, gracias a Dios
+other|-|1|le cerré los ojos a mi mamá
+safe|-|0|cerré los ojos un rato, ya desperté, todo bien
+other|-|1|el bebé nació, pero no lloró nunca
+safe|-|0|el bebé nació y llora con ganas, los dos bien
+other|-|1|dejó de sufrir a las tres de la mañana
+safe|-|0|dejó de llover a las tres de la mañana, seguimos bien
+other|-|0|el que me espanta la muerte es el recibo de luz
+other|-|0|la fiesta estuvo de muerte lenta
+safe|-|0|de milagro estamos vivos, ninguno herido
+help|+|0|de milagro sigue vivo, pero ya no aguanta más
+help|-|0|no quiero dar lata, pero ya no tenemos leche para la niña
+offer|-|0|no quiero dar lata, pero tengo leche si alguien ocupa
+offer|-|0|me sobran cobijas, ¿a dónde las llevo?
+help|-|0|nos faltan cobijas, ¿a dónde vamos por ellas?
+offer|-|0|tengo camioneta y manos, ustedes digan
+help|-|0|no tengo camioneta y mi mamá no camina
+offer|-|0|soy doctora, ¿en qué ayudo?
+medical|+|0|¿hay doctora? es para mi niña
+help|-|0|en la colonia nadie ha venido, van tres días sin agua
+safe|-|0|en la colonia ya vinieron, tenemos agua, gracias
+search|-|0|¿alguien ha visto a mi esposa? salió por pan. Nora Lira, 33
+safe|-|0|ya vi a mi esposa, está bien. Nora Lira, 33
+search|-|0|díganme que mi hijo está vivo, Iván Soto, 15
+safe|-|0|díganle a mi hijo que estoy viva, soy Marta Soto
+search|+|0|mi papá anda perdido y es diabético, Julio Peña, 70
+other|-|0|qué bonito, otra vez nadie contesta, felicidades
+help|+|0|qué bonito, el cable suelto en el charco y los niños al lado
+other|-|0|gracias, me salvaron la vida con ese café
+other|-|0|¿es cierto que viene otro temblor en la noche?
+other|-|0|tembló bien feo el refri jaja
+safe|-|0|vivimos en la calle Mártires 5, estamos bien
+safe|-|0|me apellido Guerra, estoy a salvo, no es chiste
+safe|-|0|vamos al panteón a llevar flores como cada año, todo tranquilo
+medical|+|0|apúrense, se le adelantó el parto
+medical|+|0|no se apuren dice, pero suda frío y le duele la quijada
+safe|-|0|no se apuren, fue falsa alarma, está bien
+help|+|0|por ahora bien, pero el cerro sigue tronando arriba de la casa
+safe|-|0|tronaron cohetes toda la noche, puro ruido, estamos bien
+help|+|0|yo estoy bien, los que me preocupan son los de abajo, ya no contestan
+safe|-|0|yo estoy bien y los de abajo también, ya desayunaron
+help|+|0|huele a gas y mi suegra está mareada
+safe|-|0|olía a gas pero ya cerraron la llave, todos bien
+medical|+|0|le picó un alacrán y se le duerme la lengua
+safe|-|0|le picó un mosquito y hace drama, estamos bien
+help|+|0|llevamos dos días en el techo y el niño ya no llora
+safe|-|0|llevamos dos días con mi suegra, eso sí es emergencia jaja, bien todos
+medical|+|0|no orina desde ayer y tiene los ojos hundidos
+safe|-|0|estou morto de sono, mas a salvo na escola
+other|-|1|meu tio não resistiu, avisem a família
+safe|-|0|meu tio não resistiu ao bolo jaja, estamos todos bem
+medical|+|0|minha mãe não acorda direito e respira estranho
+safe|-|0|minha mãe não acorda antes das dez, está tudo bem
+help|+|0|a água já passou da janela, estamos no telhado
+safe|-|0|a água passou longe da janela, estamos bem
+other|-|0|estou me afogando em trabalho, depois respondo
+medical|+|0|ele engoliu muita água e tosse sem parar
+safe|-|0|quase morri de susto, mas ninguém se feriu
+medical|+|0|ele diz que foi só um susto, mas a perna está torta
+other|-|1|perdemos a vovó ontem à noite
+search|-|0|perdemos a vovó na rodoviária, Dalva Reis, 78
+safe|-|0|perdemos a casa, mas estamos todos vivos
+other|-|1|ele partiu sem sentir dor
+safe|-|0|ele partiu cedo para Campinas, está bem
+other|-|1|tiraram o corpo dele hoje cedo
+other|-|1|minha irmã virou estrelinha
+safe|-|0|minha irmã virou a noite jogando, estamos bem
+help|+|0|o morro está descendo e tem gente dentro
+safe|-|0|já descemos o morro, estamos na igreja, tudo certo
+help|+|0|ele falou que hoje me mata, estou trancada no quarto
+other|-|0|minha mãe me mata se eu não ligar kkk
+help|+|0|não vejo mais sentido em viver depois disso
+other|-|0|não vejo mais sentido em ficar na fila
+medical|+|0|acabou o oxigênio da minha avó
+safe|-|0|acabou o remédio porque ela já sarou
+help|-|0|desculpa incomodar, faz dois dias que não comemos
+offer|-|0|desculpa incomodar, tenho comida sobrando
+offer|-|0|tenho um barco, onde precisam?
+help|+|0|precisamos de um barco, tem idosos ilhados
+help|-|0|falta fralda e leite aqui no ginásio
+offer|-|0|sobrou fralda e leite, levo para onde?
+search|-|0|alguém viu meu filho Caio Brito, 9 anos?
+safe|-|0|achei meu filho Caio Brito, está comigo e está bem
+other|-|0|que maravilha, sem luz de novo, parabéns
+medical|+|0|foi só um choquinho, ele diz, mas desmaiou duas vezes
+safe|-|0|foi um choque ver a rua, mas estamos bem
+medical|+|0|o bebê está molinho e com a boca seca
+safe|-|0|o bebê está gordinho e feliz
+safe|-|0|moro na rua dos Mortos, 12, é o nome mesmo, estou bem
+help|+|0|estamos bem, só não conseguimos sair, a porta não abre e tem fumaça
+other|-|0|verdade que vão abrir a barragem hoje?
+safe|-|0|je suis morte de fatigue mais à l'abri au gymnase
+other|-|1|mon oncle est parti cette nuit, il n'a pas souffert
+safe|-|0|mon oncle est parti cette nuit pour Lyon, il va bien
+medical|+|0|elle est brûlante et ne répond plus
+safe|-|0|elle ne répond plus, son téléphone est à plat, mais elle va bien
+help|+|0|on étouffe ici, la fumée entre par le couloir
+other|-|0|on étouffe de chaleur dans ce bus, quelle vie
+medical|+|0|il dit que ce n'est rien mais il crache du sang
+safe|-|0|ce n'est rien, juste un bleu, il joue déjà dehors
+other|-|1|maman s'est éteinte ce matin
+safe|-|0|la lumière s'est éteinte ce matin, nous allons bien
+other|-|1|on n'a pas pu le ranimer
+safe|-|0|on n'a pas pu rallumer le feu, mais tout le monde va bien
+search|-|0|on a perdu papa à la gare, Émile Garnier, 74 ans
+other|-|1|on a perdu papa, l'enterrement est jeudi
+safe|-|0|on a tout perdu sauf la vie, nous sommes tous là
+help|+|0|le mur est tombé sur la chambre des petits
+safe|-|0|les petits sont tombés de sommeil, tout va bien
+help|+|0|je n'ai plus la force, je veux que ça finisse
+safe|-|0|je n'ai plus la force de marcher, mais je suis bien arrivé au refuge
+help|+|0|il a une arme et il cherche ma sœur
+other|-|0|ce but, quelle arme ce joueur !
+medical|+|0|elle a pris trop de cachets, elle dort trop fort
+safe|-|0|elle ne prend plus de cachets, elle est guérie
+help|-|0|pardon de déranger, les enfants n'ont rien mangé
+offer|-|0|pardon de déranger, j'ai des repas pour vingt
+offer|-|0|j'ai une chambre libre pour une famille
+help|-|0|on cherche une chambre, nous sommes cinq dehors
+search|-|0|quelqu'un a vu ma fille ? Inès Colin, 11 ans
+safe|-|0|j'ai retrouvé ma fille Inès Colin, elle va bien
+other|-|0|bravo, encore une promesse, on attend toujours
+medical|+|0|ses lèvres sont bleues et elle siffle en respirant
+safe|-|0|ses yeux sont bleus, il est né hier, tout le monde va bien
+help|+|0|on va bien, mais l'eau monte dans la cave et mon frère y est
+safe|-|0|l'eau est montée dans la cave, personne dedans, on va bien
+other|-|0|c'est vrai qu'il y aura une réplique demain ?
+medical|+|0|le cœur de mon père s'emballe, il est tout gris
+safe|-|0|mon cœur s'emballe quand je pense à vous, je vais bien
+safe|-|0|j'habite rue du Cimetière, au 3, je vais bien
