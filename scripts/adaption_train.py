@@ -3,9 +3,13 @@
   python scripts/adaption_train.py check              is the key good? models and past runs; free
   python scripts/adaption_train.py cancel --run ID    stop a run
   python scripts/adaption_train.py models             base models your account can train
-  python scripts/adaption_train.py start --model ID   upload data/adaption.jsonl (scripts/adaption_data.py) and launch ONE round (spends credits)
+  python scripts/adaption_train.py start --model ID --quote N
+                                                      upload data/adaption.jsonl (scripts/adaption_data.py) and launch ONE round (spends credits)
   python scripts/adaption_train.py status             progress of the last run
   python scripts/adaption_train.py download           save the trained weights to model/
+
+Spending limit: Adaption's API has no cap and gives no price for training. So `start` needs --quote, the price a
+person read in the Adaption app, and refuses above LIMIT credits. It trusts that number: it can't check it.
 
 Needs ADAPTION_API_KEY. The trained model ID for Devpost is on the run's results page in the Adaption app.
 """
@@ -18,12 +22,16 @@ from adaption import Adaption
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "data" / "adaption-run.json"
+LIMIT = 15  # credits per run, set by the owner on December 23, 2026
 
 ap = argparse.ArgumentParser()
 ap.add_argument("action", choices=["cancel", "check", "models", "start", "status", "download"])
 ap.add_argument("--model")
 ap.add_argument("--run", help="which run, to cancel or download")
+ap.add_argument("--quote", type=float, help="credits the Adaption app says this run costs, only for start")
 a = ap.parse_args()
+if a.action == "start" and not (a.quote is not None and 0 <= a.quote <= LIMIT):
+    raise SystemExit(f"Not started. Read the price in the Adaption app and pass --quote; the limit is {LIMIT} credits")
 client = Adaption()
 
 if a.action == "cancel":

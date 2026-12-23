@@ -11,6 +11,9 @@ on:
       model:
         description: "base model id, only for start"
         default: ""
+      quote:
+        description: "credits the Adaption app says it costs, only for start. It refuses above 15"
+        default: ""
       run:
         description: "run id, only for cancel"
         default: ""
@@ -32,9 +35,10 @@ jobs:
           python -m faro.get_model
           git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
           python scripts/adaption_data.py /tmp/real
-      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"} ${RUN:+--run "$RUN"}
+      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"} ${RUN:+--run "$RUN"} ${QUOTE:+--quote "$QUOTE"}
         env:
           ADAPTION_API_KEY: ${{ secrets.ADOPTION }}
           ACTION: ${{ inputs.action }}
           MODEL: ${{ inputs.model }}
           RUN: ${{ inputs.run }}
+          QUOTE: ${{ inputs.quote }}
