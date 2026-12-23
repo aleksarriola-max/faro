@@ -12,3 +12,4 @@ docs/devpost.md
 web/node_modules/
 art/lights/node_modules/
 art/lights/__pycache__/
+data/adaption.jsonl
