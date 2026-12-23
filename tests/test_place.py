@@ -1,0 +1,26 @@
+"""The place is what a family is told, so it must be whole and must not carry other words. Sentences not used anywhere else."""
+import pytest
+
+from faro.understand import read_offline
+
+CASES = [
+    ("Soy Mario Luna, 40 años, estoy bien en la cancha de basquetbol", "la cancha de basquetbol"),
+    ("I'm Kate Boyd, 31, I'm safe at the parking garage", "the parking garage"),
+    ("Soy Eva Rey, 22, estoy a salvo en zona 7", "zona 7"),
+    ("Soy Iván Gil, 33 años, estoy bien en el parque tengo a mi perro", "el parque"),
+    ("En el refugio de la iglesia faltan cobijas", "el refugio de la iglesia"),
+    ("I'm Paul Hart, 60, safe at 48 Birch Street", "48 Birch Street"),
+    ("Soy Luz Mar, 29 años, estoy bien en la fábrica de ropa", "la fábrica de ropa"),
+    ("Sou Caio Dias, 30 anos, estou bem no ginásio da escola", "ginásio da escola"),
+    ("This is Amy Cho, 25, I'm okay at the bus station", "the bus station"),
+    ("Soy Omar Paz, 51, estoy vivo en colonia Las Flores", "colonia Las Flores"),
+    ("I'm Neil Ford, 44, safe in the church with my wife", "the church"),
+    ("Soy Inés Roa, 38, estoy bien en el hospital y mi hijo también", "el hospital"),
+    ("I'm Dana Cole, 34, I'm safe at the north school", "the north school"),
+    ("Soy Irene Salas, 34 años, estoy a salvo en la escuela Norte", "la escuela Norte"),
+]
+
+
+@pytest.mark.parametrize("text,place", CASES)
+def test_place(text, place):
+    assert read_offline(text).location == place

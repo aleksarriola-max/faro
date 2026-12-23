@@ -34,3 +34,11 @@ Spellings that sound alike in Spanish are the same (Torrez and Torres, Bictor an
 4. Two candidates at a time, and at most three questions per person and day.
 
 The simulation tests the decisions. It does not say how often a real disaster would look like it.
+
+## Reading, doubting, warning
+
+Before asking anyone, a **skeptic** looks for reasons why two cases are not the same person: a seeker who wants "my little girl" and a found woman of 40, or middle names that differ. The panel underlines the words behind each reading. A medical case, or someone trapped, that nobody has taken in 10 minutes sends the coordinators an email with case numbers only.
+
+When someone reports gas, rising water or being trapped, the reply starts with a short safety note from Ready.gov, the CDC or the CPSC, with its link.
+
+FARO can hand its cases to other registries in PFIF, the open format of Google Person Finder.

@@ -374,6 +374,32 @@ MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
 MEDICAL_DOUBT_DEEP = 0.5  # on data/dev.txt real emergencies start at 0.65 and ordinary messages stop at 0.47
 
 
+_LINK = r"(?:de la|de los|de las|del|de|of the|of|do|da|dos|das|du|des|the|el|la|los|las)"
+_PLACE_NOUN = r"(?:garage|school|church|station|cent(?:er|re)|hall|shelter|lot|depot|clinic|hospital|park|library|building|hotel|motel|stadium|gym|court|bridge|market|street|road|lane|avenue)"
+_PLACE_ENDS = re.compile(r"\s+(?:falt\w+|hay|tengo|tenemos|trae|llev\w+|con|sin|y|e|et|and|with|without|needs?|que|q|no|is|isn'?t|has|have|wearing|pero|but|mas|mais|soy|sou|i'?m|we|estoy|estamos|varios|varias|muchos|muchas|"
+                         r"desde|since|depuis|porque|because|please|por favor|necesit\w+|precis\w+|avec|com)\b.*$", re.I | re.S)
+
+
+def whole_place(text: str, place: str | None) -> str | None:
+    """The full place and nothing else: "la cancha de" gets its last word back, "el parque tengo a mi perro" loses the rest."""
+    if not place:
+        return place
+    place = _PLACE_ENDS.sub("", place)
+    at = text.find(place)
+    if at < 0:
+        return place
+    end = at + len(place)
+    if re.search(rf"\b{_LINK}$", place, re.I):
+        more = re.match(r"\s+[^\W\d_][\w'’-]*", text[end:])
+        end += more.end() if more else 0
+    elif more := re.match(rf"\s+{_PLACE_NOUN}\b", text[end:], re.I):
+        end += more.end()
+    if before := re.search(r"(?:\b(?:the|el|la|los|las)|\b\d+[A-Za-z]?)\s+$", text[:at], re.I):
+        at = before.start()
+    found = re.sub(r"^(?:en|at|in|x|por|em|no|na|à|au|dans|del|near)\s+", "", text[at:end].strip(" ,.;:"), flags=re.I)
+    return re.sub(rf"\s+{_LINK}$", "", found, flags=re.I) or None
+
+
 def _nameless(text: str, spans: dict) -> str:
     """The same message with every name of a person replaced, so that only what happened is left."""
     for _, a, b in sorted(spans["P"] + spans["R"], key=lambda x: -x[1]):
@@ -406,7 +432,9 @@ def read_offline(text: str) -> Understanding:
         u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]
-    return _with_context(u, text, deep["spans"] if deep else None)
+    u = _with_context(u, text, deep["spans"] if deep else None)
+    u.location = whole_place(text, u.location)
+    return u
 
 
 def _disagree(a: Understanding, b: Understanding) -> bool:
