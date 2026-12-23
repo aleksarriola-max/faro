@@ -118,3 +118,4 @@ body:not(.live) #steps button.done{background:none;font-weight:400}
 body:not(.live) #stories button[aria-pressed=true]{background:#fff;border-color:#fff}
 .jump{display:none;background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:.3rem}
 @media(max-width:900px){.jump{display:inline}}
+@media(min-width:901px) and (max-width:1240px){body:not(.live) main{grid-template-columns:20rem minmax(0,1fr)}body:not(.live) .case{grid-template-columns:minmax(0,1fr) 11rem}body:not(.live) .case>:nth-child(1){grid-column:1/-1}}

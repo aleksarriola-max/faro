@@ -278,4 +278,5 @@ $("write").onsubmit = async (e) => {
   if (await call("/mail", { sender: name, text })) $("text").value = "";
 };
 if (LIVE) { document.body.classList.add("live"); setInterval(() => { if (!document.activeElement || document.activeElement.tagName !== "SELECT") call("/state"); }, 4000); }
+$("story-p").textContent = lang === "es" ? "Un momento. FARO está despertando." : "One moment. FARO is waking up.";
 if (LIVE) call("/state"); else call(`/reset?lang=${lang}`, {});

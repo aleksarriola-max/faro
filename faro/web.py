@@ -31,6 +31,7 @@ STATIC = Path(__file__).parent / "static"
 env = os.environ.get
 
 understander = Understander(env("FARO_MODEL_URL", ""), env("FARO_MODEL_NAME", ""), env("FARO_MODEL_KEY", ""), shadow=env("FARO_MODEL_SHADOW") == "1")
+threading.Thread(target=lambda: understander("hola"), daemon=True).start()  # the reader wakes up while the visitor reads the first words
 OIDC = all(env(k) for k in ("SSOJET_ISSUER", "SSOJET_CLIENT_ID", "SSOJET_CLIENT_SECRET", "SESSION_SECRET"))
 ROLES = ("viewer", "coordinator", "admin")  # each one can do everything the previous one can
 PEOPLE = {e.strip().lower(): role for role in ROLES for e in env(f"FARO_{role.upper()}S", "").split(",") if e.strip()}
