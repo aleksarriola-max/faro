@@ -52,8 +52,8 @@ def ours(folder: Path, read) -> dict:
         want, got = kind[code[0]], "help" if u.intent == "medical" else u.intent
         n["n"] += 1
         n["right"] += want == got
-        n["first 27"] += hurt
-        n["first 27 marked"] += hurt and lane != "rest"
+        n["pleas lost"] += want == "help" and got in ("offer", "other", "safe") and not u.unsure and lane == "rest"
+        n["unsure"] += u.unsure
         n["pleas"] += want == "help"
         n["pleas read as an offer"] += want == "help" and got == "offer"
         n["death"] += "D" in code
@@ -62,9 +62,8 @@ def ours(folder: Path, read) -> dict:
     return {"messages": n["all"], "hurt, sick or trapped": n["hurt"], "marked by FARO": marked, "marked, 95% between": between(marked, n["hurt"]),
             "in danger": n["hurt first"], "maybe hurt": n["hurt maybe"], "not marked, only asked": n["hurt rest"],
             "messages the team reads first": n["first"] + n["maybe"],
-            "in the first sample": f"{n['first 27 marked']} of {n['first 27']}",
             "messages with every label": n["n"], "understood": n["right"], "understood, 95% between": between(n["right"], n["n"]),
-            "pleas for help": n["pleas"], "pleas read as an offer": n["pleas read as an offer"], "speak of a death": n["death"], "held for a person": n["death held"]}
+            "pleas for help": n["pleas"], "pleas read as an offer": n["pleas read as an offer"], "pleas lost: read as something else, and FARO did not doubt": n["pleas lost"], "messages FARO doubts": n["unsure"], "speak of a death": n["death"], "held for a person": n["death held"]}
 
 
 def main():

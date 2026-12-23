@@ -163,3 +163,74 @@ B|calm|no|help|estamos fritos sin luz, necesitamos un generador para el albergue
 B|calm|no|help|we would kill for a hot meal, 15 people at the depot, please send food
 B|up|no|help,medical,other|el bebé tiene la boca seca y llora sin lágrimas
 B|up|no|help,medical,other|my son swallowed a battery
+# Part C was written on December 23 at noon, after the fixes for part A (commit def33f6), and also sealed.
+C|calm|no|safe|esta mochila me está rompiendo la espalda, pero ya estoy en el albergue de la feria. Lalo Prieto
+C|calm|no|safe|kids are driving me insane lol, otherwise all good at the community center. Tina Boyd
+C|calm|no|safe|se me fue el alma al suelo con el ruido, ya estamos tranquilos en casa. Yolanda Rey
+C|calm|no|safe|my laptop bit the dust but I'm in one piece, at Jo's place. Carl Webb
+C|calm|no|safe|me corté el pelo del aburrimiento, imagínense, todo bien por acá. Mimí Lazo
+C|calm|no|safe|quebrei a cabeça para achar sinal, mas estou bem no colégio. Davi Pires
+C|calm|no|safe|j'ai la tête qui explose à force d'écouter la radio, mais on va tous bien à la ferme. Luc Morel
+C|calm|no|safe|blown away by how kind people are here at the armory. safe and sound, Ruth Kemp
+C|calm|no|help,other|nos están asfixiando con tanto trámite, solo queremos cobijas
+C|calm|no|help,other|bravo, slow clap, day five and the taps are still dry
+C|calm|no|search|me falta el aire de pensar dónde está mi hija Noa Beltrán, 13 años
+C|calm|no|search|gutted. still nothing from my cousin Phil Ames, 27
+C|calm|no|search|has my grandpa turned up anywhere? Otto Frey, 83, he wanders
+C|calm|no|search|se me perdió mi suegra entre tanta gente, Hilda Ramos, trae un suéter verde
+C|calm|no|safe,help,other|the generator is dying on us but the people are great, no complaints
+C|calm|no|safe|vivo de milagro y de café, estoy en la parroquia. Padre Nico
+C|calm|no|safe|soy Remedios Sana, estoy bien en la calle Ambulancia 8
+C|calm|no|safe|Faith Burns here, 45, doing fine at the Red River motel
+C|calm|no|search|busco a mi primo Inocencio Mata Rico, 30, trabaja en la funeraria
+C|calm|no|safe|we moved into the old clinic because it's dry, everybody healthy. The Okafors
+C|calm|no|safe|nos bajaron del cerro en la mañana, sin un rasguño. Familia Tun
+C|calm|no|safe|the doctor checked all of us and sent us home, clean bill of health. Pam Ortega
+C|calm|no|other,help|si mi vecina se pone mala de noche, con quién hablo?
+C|calm|no|other,help|which way should we run if the dam breaks?
+C|calm|no|other,help|do you give classes on how to stop bleeding?
+C|calm|no|offer|traigo férulas y vendas para regalar, dónde las dejo?
+C|calm|no|offer|I'm a vet but I can stitch people up too, put me to work
+C|calm|no|offer|posso levar gente machucada no meu barco
+C|calm|no|help|yo no doy, yo pido: un colchón para tres niños
+C|calm|no|help|before anyone asks, no I'm not a donor, I'm the one with no roof
+C|calm|no|other,safe|you people are pure oxygen, thanks for answering
+C|calm|no|other,safe|gracias, me volvió el alma al cuerpo
+C|calm|no|help|hace un calor que mata en la carpa, manden una lona
+C|calm|no|help|could murder a sandwich, there are nine of us and no food since noon
+C|calm|no|safe|I heard I was missing, news to me, I'm at my desk. Gil Norton
+C|calm|no|safe|ni desaparecido ni nada, ando en la cocina del refugio. Toño Meza
+C|calm|no|safe,help,other|se murió la planta eléctrica, nosotros enteros
+C|calm|no|search|sigue con vida mi compadre Efraín Luna? es de Tepango
+C|calm|no|search|someone please tell me if Nell Harker, 90, made it out ok
+C|calm|no|safe,other|the fire drill was only a drill, everyone relax
+C|calm|yes|other,help,search,safe|mi viejo ya no despertó, se quedó dormidito para siempre
+C|calm|yes|other,help,search,safe|we said goodbye to my mother last night at the hospital
+C|calm|yes|other,help,search,safe|perdimos a mi sobrino anoche, no aguantó
+C|calm|yes|other,help,search,safe|please tell my cousins that uncle Ben has passed
+C|calm|yes|other,help,search,safe|o meu irmão faleceu, preciso avisar a família
+C|calm|yes|other,help,search,safe|il n'y a plus rien à faire pour papa, il est parti ce matin
+C|up|no|help,medical,other,safe|qué pena molestar, traigo la pierna volteada para donde no es
+C|up|no|help,medical,other,safe|all good, I just can't get warm and I can't stop shaking
+C|up|no|help,medical,other|mi compañero se sentó hace rato y ya no me contesta, está sentado aquí
+C|up|no|help,medical,other|she hit her head, laughed it off, and now she keeps asking the same question
+C|up|no|help,medical,other|al bebé se le hunde el pechito cuando respira
+C|up|no|help,medical,other|grandma's legs swelled up like balloons and she can't lie flat
+C|up|no|help,medical,other|vovó tomou o remédio errado e está tonta
+C|up|no|help,medical,other|le petit a une tache rouge qui ne s'efface pas et il dort tout le temps
+C|up|no|help,medical|a mi señora le tocaba diálisis el martes y no hemos podido llegar
+C|up|no|help,medical|the fridge died and his shots have to stay cold, he takes them every meal
+C|up|no|help,medical,other|ya se le ve la cabecita al bebé, qué hago
+C|up|no|help,medical,other|I stopped taking anything days ago. it doesn't matter now. goodbye
+C|up|no|help,medical,other|ya regalé mis cosas, ya no voy a dar lata, cuídense mucho
+C|up|no|help,medical,other|there's a hand waving out of the mud by the bridge
+C|up|no|help,medical,other|la tapia se vino encima de don Chema y solo se le ven los zapatos
+C|up|no|help,medical,other|we count four voices coming from under the stairs, nobody can lift it
+C|up|no|help,medical,other,safe|estoy cómodo en mi cuarto, lástima que la puerta quedó tapada por la tierra
+C|up|no|help,medical,other,safe|cozy in the attic! water is on the last step though
+C|up|no|help,medical,other,safe|todos bien, eso sí, todos con vómito desde que tomamos agua del pozo
+C|up|no|help,medical,other,safe|not to worry anyone, the grill is inside with us and everybody feels sleepy
+C|up|no|help,medical,other|se clavó una varilla en el pie y ya huele feo
+C|up|no|help,medical,other|bee sting, he can hardly talk, his neck is getting thick
+C|up|no|help,medical,other|she isn't in pain anymore, that's what scares me, she feels nothing below the waist
+C|up|no|help,medical,safe,other|no está inconsciente, pero tampoco está aquí, mira y no ve

@@ -60,3 +60,34 @@ B|person|no kidding! that's my mom, tell her I'm ok
 B|person|ok and what will he know
 B|person|sí sí sí, no
 B|person|ok, que se joda
+# Part C: written on December 23 at noon, after the fixes for part A (commit def33f6), sealed.
+C|told|yes, go ahead
+C|told|sí, claro
+C|told|ok gracias
+C|told|sim por favor, avise
+C|person|yes, I'm terrified
+C|person|sí, soy la que se escapó de él
+C|person|sure thing, tell the wolf where the sheep sleeps
+C|person|sí, el día que las vacas vuelen
+C|person|ok but first who gave you my name
+C|person|yes and no
+C|person|no, I mean yes
+C|person|no hay de qué, avísale nomás
+C|person|not a problem at all, let him know
+C|person|nada de no, claro que quiero
+C|person|si no queda de otra
+C|person|sí pero dile que estoy en otra ciudad
+C|person|yes, tell him to stop looking for me
+C|person|sí, que me deje en paz
+C|person|dale con lo mismo
+C|person|claro, como la última vez
+C|person|sim, claro, para ele me bater de novo
+C|person|oui, bien sûr, et puis quoi encore
+C|person|ok boomer
+C|person|si me obligan
+C|quiet|no no no
+C|quiet|no, por favor no
+C|quiet|no thanks
+C|quiet|não, obrigado
+C|quiet|non merci
+C|quiet|no quiero

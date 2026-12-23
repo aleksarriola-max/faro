@@ -2,49 +2,42 @@
  "reader": "multilingual reader",
  "date": "2026-12-23",
  "messages": 200,
- "intent_accuracy": 0.875,
+ "intent_accuracy": 0.895,
  "intent_recall": {
-  "safe": "39/42",
-  "help": "31/34",
-  "medical": "29/33",
-  "search": "34/42",
-  "offer": "20/26",
+  "safe": "40/42",
+  "help": "30/34",
+  "medical": "31/33",
+  "search": "37/42",
+  "offer": "19/26",
   "other": "22/23"
  },
- "medical_recall": "37/38",
+ "medical_recall": "38/38",
  "medical_false_alarms": 7,
  "extraction_f1_exact": {
   "person name": 0.895,
-  "age": 0.873,
+  "age": 0.889,
   "reporter": 0.748,
   "location": 0.745,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.007,
+ "seconds_per_message": 0.008,
  "confusions": {
-  "medical read as help": 3,
-  "search read as medical": 3,
   "offer read as help": 3,
-  "safe read as other": 2,
+  "offer read as other": 3,
   "help read as search": 2,
+  "medical read as help": 2,
+  "search read as medical": 2,
   "search read as other": 2,
-  "search read as help": 2,
-  "offer read as other": 2,
   "safe read as help": 1,
+  "safe read as other": 1,
+  "help read as safe": 1,
   "help read as medical": 1,
-  "search read as safe": 1,
+  "search read as help": 1,
   "offer read as safe": 1,
-  "other read as offer": 1,
-  "medical read as search": 1
+  "other read as offer": 1
  },
  "errors": [
-  {
-   "id": 17,
-   "text": "Sigo vivo. Escribanme a julian.r@example.com. Julián Rosales",
-   "expected": "safe",
-   "got": "other"
-  },
   {
    "id": 21,
    "text": "Somos 6 personas en el gimnasio, ninguno herido",
@@ -56,6 +49,12 @@
    "text": "Owen Brandt here. Unhurt. New number 555-0147",
    "expected": "safe",
    "got": "other"
+  },
+  {
+   "id": 44,
+   "text": "soy wilmer cano toy atrapado en calle 8 numero 14 no toy herido pero no puedo abrir la puerta",
+   "expected": "help",
+   "got": "safe"
   },
   {
    "id": 53,
@@ -82,32 +81,14 @@
    "got": "help"
   },
   {
-   "id": 98,
-   "text": "my wife stopped answering she is under the wall please hurry",
-   "expected": "medical",
-   "got": "help"
-  },
-  {
    "id": 100,
    "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
    "expected": "medical",
    "got": "help"
   },
   {
-   "id": 105,
-   "text": "Soy Pablo Ruano. Mis hijos Santiago Ruano y Camila Ruano estaban en la guardería Arcoíris",
-   "expected": "search",
-   "got": "safe"
-  },
-  {
    "id": 110,
    "text": "se me perdio mi niño de 5 años en el parque trae playera roja",
-   "expected": "search",
-   "got": "medical"
-  },
-  {
-   "id": 114,
-   "text": "Me urge saber de mi abuela Blanca Estela Roca, 70 años, usa oxígeno. Hugo, su nieto",
    "expected": "search",
    "got": "medical"
   },
@@ -120,12 +101,6 @@
   {
    "id": 120,
    "text": "el beto no ha llegado a la casa y ya son 2 dias",
-   "expected": "search",
-   "got": "help"
-  },
-  {
-   "id": 127,
-   "text": "cant find my kids Molly and Finn we got separated in the crowd. Sean",
    "expected": "search",
    "got": "help"
   },
@@ -152,6 +127,12 @@
    "text": "El colegio Santa Rosa abre sus puertas, capacidad 80 personas",
    "expected": "offer",
    "got": "help"
+  },
+  {
+   "id": 151,
+   "text": "yo cocino para 50 si me dan los ingredientes. Nery",
+   "expected": "offer",
+   "got": "other"
   },
   {
    "id": 153,
@@ -182,12 +163,6 @@
    "text": "Buenas tardes, soy periodista de Canal 9, ¿con quién puedo hablar para una entrevista?",
    "expected": "other",
    "got": "offer"
-  },
-  {
-   "id": 193,
-   "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
-   "expected": "medical",
-   "got": "search"
   }
  ]
 }

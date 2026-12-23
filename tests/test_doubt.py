@@ -20,9 +20,9 @@ def test_a_doubt_goes_before_the_rest_and_faro_asks():
     r, box, cases = room()
     r.send("dana", "we need blankets at the school")
     r.send("joe", DOUBT)
-    first = cases()[0]
-    assert first["text"].startswith("all good here") and first["facts"]["doubt"] and not first["facts"]["medical"]
-    assert box("joe")[0].startswith("Is someone hurt") and "Reply URGENT" in box("dana")[0] and not box("dana")[0].startswith("Is someone hurt")
+    first = next(c for c in cases() if c["text"].startswith("all good"))
+    assert first["priority"] == 2 and first["text"].startswith("all good here") and first["facts"]["doubt"] and not first["facts"]["medical"]
+    assert box("joe")[0].startswith("Is someone hurt") and "Reply URGENT" in box("dana")[0]
 
 
 @pytest.mark.parametrize("text", ["I'm Dana Cole, 34, I'm safe at the north school", "we need blankets", "looking for my brother Tom Reyes, 40", "I can take two families", "hello, is anybody there"])

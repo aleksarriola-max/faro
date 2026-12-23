@@ -409,6 +409,7 @@ def _with_context(u: Understanding, text: str, found=None) -> Understanding:
 _PLURAL = re.compile(r"\b(?:estamos|salimos|llegamos|nosotros|somos|we|we're|us|both)\b")
 _BARE_AGE = re.compile(r"[\s,(]{1,3}(\d{1,3})\b(?![-\d:])")
 MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
+MAYBE_PLEA = 0.1  # if there is one chance in ten that they are asking for help, a person looks early; cross-validated on our labels
 MAYBE_HURT = 0.24  # on 755 real messages of the training split this keeps 98 of every 100 people in danger (cross-validated)
 MEDICAL_DOUBT_DEEP = 0.6  # above this it goes to the top; between the two a person looks early and FARO asks
 
@@ -455,7 +456,7 @@ def read_offline(text: str) -> Understanding:
     if semantic.ready():
         deep = semantic.read(text)
         small = probabilities(text) or [1 / 6] * 6
-        p = [a ** 0.7 * b ** 0.3 for a, b in zip(deep["intent"].tolist(), small)]  # the small reader gets a minority vote; share chosen on data/dev.txt
+        p = [a ** 0.85 * b ** 0.15 for a, b in zip(deep["intent"].tolist(), small)]  # the small reader gets a minority vote; share chosen on data/dev.txt
         best = p.index(max(p))
         guess = INTENTS[best], p[best] / sum(p), deep["risk"]
     else:
@@ -481,7 +482,8 @@ def read_offline(text: str) -> Understanding:
         u.medical = intent == "medical" or (not calm and (u.medical or said or risk >= ((0.9 if intent in ("safe", "search") else MEDICAL_DOUBT_DEEP) if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
         u.doubt = bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or said) \
             and not ((_DENIED.search(fold(text)) or _FLAT.search(fold(text))) and not said and risk < 0.9)  # whatever else the email is about
-        u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
+        lost = bool(deep) and intent in ("offer", "other", "safe") and sum(p[1:3]) / sum(p) >= MAYBE_PLEA  # INTENTS[1:3] are help and medical
+        u.intent, u.unsure, u.source = intent, sure < 0.5 or lost, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]
     u = _with_context(u, text, deep["spans"] if deep else None)

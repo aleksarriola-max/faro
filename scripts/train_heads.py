@@ -26,7 +26,7 @@ HURT = re.compile(MEDICAL.pattern + r"|\bsick|\bill\b|medic|medec|disease|hospit
 
 
 def with_real_messages(folder: Path, S, yi, yr):
-    """Our own labels count 3 (10 for the danger), the volunteers' labels 0.3 because they were given in a hurry and for another purpose, a synthetic message 1."""
+    """Our own labels count 10, the volunteers' labels 0.3 because they were given in a hurry and for another purpose, a synthetic message 1."""
     own = dict(x.split() for x in (ROOT / "data/real_labels.txt").read_text().splitlines() if x and x[0] != "#")
     kind = {"H": "help", "M": "medical", "S": "search", "O": "offer", "X": "other"}
     a, b = ([], [], []), ([], [], [])  # vectors, answers and weights for the intent and for the danger
@@ -41,7 +41,7 @@ def with_real_messages(folder: Path, S, yi, yr):
         for part, answer in ((a, None if intent is None else INTENTS.index(intent)), (b, hurt)):
             x, y, w = part
             if answer is not None:
-                x.append(v), y.append(int(answer)), w.append((3 if part is a else 10) if mine else 0.3)
+                x.append(v), y.append(int(answer)), w.append(10 if mine else 0.3)
     for line in (ROOT / "data/figurative.txt").read_text().splitlines():  # sayings, jokes and danger said by halves
         if line and line[0] != "#":
             intent, hurt, text = line.split("|", 2)
@@ -54,7 +54,7 @@ def with_real_messages(folder: Path, S, yi, yr):
         if old is yr:
             weight[:len(old)] *= 0.3  # for the danger, real people teach more than our own sentences
             weight *= len(Y) / (2 * np.bincount(Y))[Y]
-        out.append(LogisticRegression(C=1 if old is yr else 10, max_iter=4000).fit(X, Y, sample_weight=weight))
+        out.append(LogisticRegression(C=1 if old is yr else 3, max_iter=4000).fit(X, Y, sample_weight=weight))
     print(f"with {len(a[1])} real messages for the intent and {len(b[1])} for the danger", flush=True)
     return out
 

@@ -1,4 +1,4 @@
-"""Messages with a double meaning. python scripts/tricky.py [A|B] [--show] [--save]   (never --show on B: it is sealed)"""
+"""Messages with a double meaning. python scripts/tricky.py [A|B|C] [--show] [--save]   (never --show on B or C: they are sealed)"""
 import json
 import sys
 from collections import Counter
@@ -17,9 +17,9 @@ def lines(name, part):
 
 
 def main():
-    part, show = ("B" if "B" in sys.argv else "A"), "--show" in sys.argv
-    if part == "B" and show:
-        sys.exit("Part B is sealed. Only its totals may be seen.")
+    part, show = next((x for x in "BC" if x in sys.argv), "A"), "--show" in sys.argv
+    if part != "A" and show:
+        sys.exit("Parts B and C are sealed. Only their totals may be seen.")
     n, bad = Counter(), []
     for x in lines("tricky.txt", part):
         danger, death, right, text = x.split("|", 3)
