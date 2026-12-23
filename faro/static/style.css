@@ -92,3 +92,21 @@ footer{padding:1.200rem clamp(1rem,3vw,2.200rem);max-width:80ch}
 .case mark.place{border-bottom-style:dashed}
 .case .taken{color:var(--green);font-weight:600}
 .case button.take{background:var(--red);color:#fff;border-radius:6px;padding:.55rem .9rem;text-decoration:none;font-weight:600;display:block;margin-bottom:.5rem}
+/* the same night as the first screen: mail happens in the dark room, decisions on lit paper */
+body:not(.live){background:#0f2230}
+body:not(.live) header,body:not(.live) #post{color:#fff}
+body:not(.live) header p,body:not(.live) #post>.lead,body:not(.live) #story-p{color:#c3d6df}
+body:not(.live) .mark svg{background:#fff;border-radius:50%;padding:4px}
+body:not(.live) header :focus-visible,body:not(.live) #post :focus-visible{outline-color:var(--beam)}
+body:not(.live) #stories button{background:none;border-color:#7f9db3;color:#fff}
+body:not(.live) #stories button[aria-pressed=true]{background:var(--beam);border-color:var(--beam);color:var(--ink)}
+body:not(.live) #steps button{background:#fff;color:var(--ink)}
+body:not(.live) #steps button.done{background:none;color:#c3d6df;box-shadow:inset 0 0 0 1px #56758a}
+body:not(.live) #people button{color:#fff}
+body:not(.live) #people button[aria-selected=true]{color:var(--ink)}
+body:not(.live) #thread{color:var(--ink);border-radius:0 14px 14px 14px;border:0}
+body:not(.live) input,body:not(.live) textarea{color:var(--ink)}
+body:not(.live) .go{color:var(--ink)}
+body:not(.live) #desk{color:var(--ink);border-radius:26px 0 0 0}
+body:not(.live) #foot{color:#c3d6df}
+.kind .danger{display:block;color:var(--red);font-weight:600}

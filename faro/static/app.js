@@ -23,7 +23,7 @@ const T = {
     who: "Your name", text: "Your email to FARO", send: "Send email", reset: "Start over", empty: "No mail here yet.",
     desk: "Coordination desk", live: "Live coordination desk", log: "Activity record", none: "No cases yet. They appear here as emails arrive.",
     kinds: { medical: "Medical", help: "Needs help", search: "Searching", safe: "Safe", offer: "Offers help", other: "Unclear" },
-    risk: "health risk", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
+    risk: "health risk", danger: "in danger now", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
     fix: "Correct the reading", clear: "Reviewed, release it", review: "Needs review",
     states: { asked: "Asked, waiting for a yes", approval: "Needs your decision", connected: "Both told", declined: "Said no, nothing shared", rejected: "Not the same person" },
     approve: "Tell the family", status: "Tell the family, without the place", reject: "Not the same person", minor: "A minor is involved: consent and a coordinator are both required.",
@@ -53,7 +53,7 @@ const T = {
     who: "Tu nombre", text: "Tu correo a FARO", send: "Enviar correo", reset: "Empezar de nuevo", empty: "Aún no hay correos aquí.",
     desk: "Mesa de coordinación", live: "Mesa de coordinación en vivo", log: "Registro de actividad", none: "Aún no hay casos. Aparecen aquí cuando llegan correos.",
     kinds: { medical: "Urgencia médica", help: "Necesita ayuda", search: "Busca a alguien", safe: "A salvo", offer: "Ofrece ayuda", other: "No está claro" },
-    risk: "riesgo de salud", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
+    risk: "riesgo de salud", danger: "en peligro ahora", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
     fix: "Corregir la lectura", clear: "Revisado, liberar", review: "Requiere revisión",
     states: { asked: "Preguntado, esperando un sí", approval: "Requiere tu decisión", connected: "Ambos avisados", declined: "Dijo que no, nada compartido", rejected: "No es la misma persona" },
     approve: "Avisar a la familia", status: "Avisar a la familia, sin el lugar", reject: "No es la misma persona", minor: "Hay un menor: hacen falta su consentimiento y un coordinador.",
@@ -195,6 +195,7 @@ function drawCases() {
   $("cases").replaceChildren(...shown.map((c) => {
     const f = c.facts, d = el("article", "case p" + c.priority), k = el("div", "kind", c.status === "reunited" ? t.closed : t.kinds[f.intent]);
     if (f.medical && f.intent !== "medical") k.append(" (" + t.risk + ")");
+    if (c.peril && c.status !== "reunited") k.append(el("span", "danger", t.danger));
     k.append(el("span", "age", ago(c.created)));
     const mid = el("div"), bits = [];
     if (f.people.length) bits.push(`${t.person}: ${f.people.map(who).join("; ")}${c.count > f.people.length ? " " + t.more(c.count - f.people.length) : ""}`);

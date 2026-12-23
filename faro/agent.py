@@ -109,8 +109,8 @@ class Agent:
 
     def untaken(self) -> list[dict]:
         """Open emergencies that no coordinator has said "I have it" to, oldest first."""
-        return self.s.rows("SELECT id, created, alerted FROM cases WHERE status='open' AND taken_by IS NULL AND json_extract(facts,'$.medical')=1 "
-                           "AND json_extract(facts,'$.intent') NOT IN ('offer','other') ORDER BY created")
+        rows = self.s.rows("SELECT id, text, facts, created, alerted FROM cases WHERE status='open' AND taken_by IS NULL ORDER BY created")
+        return [c for c in rows if (c["facts"]["medical"] and c["facts"]["intent"] not in ("offer", "other")) or guide.peril(c["text"], c["facts"]["intent"])]
 
     def _raise_alarm(self):
         """A red case on a screen nobody watches helps no one: write to the coordinators until somebody takes it."""
@@ -302,7 +302,7 @@ class Agent:
 
     def _receipt(self, case: dict, text: str) -> str:
         f = case["facts"]
-        return replies.receipt(f, self.missing(case), guide.safety_note(text, f["intent"], f["language"]),
+        return replies.receipt({**f, "peril": guide.peril(text, f["intent"])}, self.missing(case), guide.safety_note(text, f["intent"], f["language"]),
                                guide.about(text, f["language"]) if f["intent"] == "other" else None)
 
     @staticmethod
@@ -561,7 +561,8 @@ class Agent:
         rank = {"medical": 0, "help": 3, "search": 4, "other": 5, "offer": 6, "safe": 7}
         for c in cases:
             f = c["facts"]
-            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
+            c["peril"] = guide.peril(c["text"], f["intent"])
+            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] or c["peril"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
             c["has_contact"], f["contact"] = bool(f.get("contact")), None
             c["text"] = hide(c["text"])
             c["count"] = len(f["people"])

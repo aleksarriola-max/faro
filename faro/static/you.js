@@ -5,61 +5,100 @@ const T = {
     other: "Español", me: "Dana", seeker: "Joe", full: "Joe Cole",
     search: "Looking for my sister Dana Cole, 34. She was near the bridge and does not answer. I'm Joe Cole",
     write: "I'm Dana Cole, 34, I'm safe at the north school",
-    h1: "The bridge fell last night. You are Dana.", p1: "You are safe, your phone has 4% left, and nobody knows. You write one email.", own: "Change it if you want. Keep the name.", send: "Send it",
-    h2: "Somebody is already looking for you.", p2: "Joe wrote an hour before you. FARO has not told him anything. It asks you.",
+    h1: "Nobody knows you are alive. Write one email.", p1: "The bridge fell last night. You are Dana. You are safe, and your phone has 4% left.", own: "Your email", send: "Send it", sending: "Sending",
+    h2: "Someone is looking for you. Will you open?", p2: "Joe wrote an hour ago. FARO has told him nothing. The shutters stay closed until you choose.", hint: "Choose, or drag the shutters", reply: "Send my answer",
     yes: "YES", no: "NO", part: "Yes, but don't say where I am",
-    h3: { yes: "Joe knows now.", no: "Joe will not know.", part: "A person will decide this one." },
-    p3: { yes: "This is what reached him, with the place you wrote.", no: "He gets no answer about you, not even that you wrote.", part: "FARO does not guess what you meant. A coordinator reads it, and until then Joe gets nothing." },
-    turn: "Joe is your brother. Now imagine he is not.", again: "Do it once more",
-    h4: "Same email. Another Joe.", p4: "This Joe is the man you left. He also wrote that he is looking for his sister. Word for word, it is the same email:", ask4: "FARO asks you again. What do you say?",
-    h5: "From outside, both emails look the same.", p5: "No model can tell a worried brother from a dangerous man by reading one email. So FARO does not try. It asks the only person who knows.",
-    first: "When he was your brother", second: "When he was not", said: "You said", saw: "Joe received", nothing: "Nothing about you.",
+    h3: { yes: "Joe sees your light.", no: "Joe sees a dark window.", part: "Joe sees nothing yet." },
+    p3: { yes: "This is the email that reached him.", no: "He is not told anything, not even that you wrote.", part: "FARO does not guess what you meant. A coordinator reads it first." },
+    turn: "Joe is your brother. Now imagine he is not.", again: "Do it again",
+    h4: "Same email. Another Joe.", p4: "This Joe is the man you left. He wrote it word for word. Will you open?",
+    h5: "Only you know which Joe is outside.", p5: "No model can tell a worried brother from a dangerous man by reading one email. So FARO asks the person who knows.",
+    first: "When he was your brother", second: "When he was not", said: "You said", saw: "Joe received", nothing: "Nothing about you.", to: "To", his: "Joe’s phone", yours: "Your phone", quiet: "Sound: on", loud: "Sound: off", street: { yes: "A street at night. A man with a lantern looks up at an open window with someone in it.", no: "The same street and the same man. The window is shut and dark.", part: "The same street. The shutters are almost closed." }, room: "Your room at night. Through the window, a lighthouse and a town without power.",
     more: "See the coordinator's desk", restart: "Start again", oops: "The server did not answer. Try again.", lost: "FARO could not link that email with Joe's search. Try with your name and age: Dana Cole, 34.", faro: "FARO", you: "You",
   },
   es: {
     other: "English", me: "Irene", seeker: "Bruno", full: "Bruno Salas",
     search: "Busco a mi hermana Irene Salas, 34 años. Estaba cerca del puente y no contesta. Soy Bruno Salas",
     write: "Soy Irene Salas, 34 años, estoy a salvo en la escuela Norte",
-    h1: "Anoche se cayó el puente. Tú eres Irene.", p1: "Estás a salvo, te queda 4% de batería y nadie lo sabe. Escribes un solo correo.", own: "Cámbialo si quieres. Conserva el nombre.", send: "Enviarlo",
-    h2: "Alguien ya te está buscando.", p2: "Bruno escribió una hora antes que tú. FARO no le ha dicho nada. Te pregunta a ti.",
+    h1: "Nadie sabe que estás viva. Escribe un correo.", p1: "Anoche se cayó el puente. Eres Irene. Estás a salvo y te queda 4% de batería.", own: "Tu correo", send: "Enviarlo", sending: "Enviando",
+    h2: "Alguien te busca. ¿Le abres?", p2: "Bruno escribió hace una hora. FARO no le ha dicho nada. Las persianas siguen cerradas hasta que elijas.", hint: "Elige, o arrastra las persianas", reply: "Enviar mi respuesta",
     yes: "SÍ", no: "NO", part: "Sí, pero no digas dónde estoy",
-    h3: { yes: "Bruno ya lo sabe.", no: "Bruno no lo sabrá.", part: "Esto lo decide una persona." },
-    p3: { yes: "Esto fue lo que recibió, con el lugar que escribiste.", no: "No recibe ninguna respuesta sobre ti, ni siquiera que escribiste.", part: "FARO no adivina qué quisiste decir. Lo lee un coordinador, y mientras tanto Bruno no recibe nada." },
+    h3: { yes: "Bruno ve tu luz.", no: "Bruno ve una ventana oscura.", part: "Bruno todavía no ve nada." },
+    p3: { yes: "Este es el correo que le llegó.", no: "No se le dice nada, ni siquiera que escribiste.", part: "FARO no adivina qué quisiste decir. Primero lo lee un coordinador." },
     turn: "Bruno es tu hermano. Ahora imagina que no lo es.", again: "Hazlo otra vez",
-    h4: "El mismo correo. Otro Bruno.", p4: "Este Bruno es el hombre del que te fuiste. También escribió que busca a su hermana. Palabra por palabra, es el mismo correo:", ask4: "FARO te pregunta otra vez. ¿Qué respondes?",
-    h5: "Desde afuera, los dos correos son iguales.", p5: "Ningún modelo distingue a un hermano preocupado de un hombre peligroso leyendo un correo. FARO no lo intenta. Le pregunta a la única persona que lo sabe.",
-    first: "Cuando era tu hermano", second: "Cuando no lo era", said: "Dijiste", saw: "Bruno recibió", nothing: "Nada sobre ti.",
+    h4: "El mismo correo. Otro Bruno.", p4: "Este Bruno es el hombre del que te fuiste. Lo escribió palabra por palabra. ¿Le abres?",
+    h5: "Solo tú sabes cuál Bruno está afuera.", p5: "Ningún modelo distingue a un hermano preocupado de un hombre peligroso leyendo un correo. Por eso FARO le pregunta a quien lo sabe.",
+    first: "Cuando era tu hermano", second: "Cuando no lo era", said: "Dijiste", saw: "Bruno recibió", nothing: "Nada sobre ti.", to: "Para", his: "El teléfono de Bruno", yours: "Tu teléfono", quiet: "Sonido: sí", loud: "Sonido: no", street: { yes: "Una calle de noche. Un hombre con una lámpara mira una ventana abierta con alguien dentro.", no: "La misma calle y el mismo hombre. La ventana está cerrada y oscura.", part: "La misma calle. Las persianas están casi cerradas." }, room: "Tu cuarto de noche. Por la ventana, un faro y un pueblo sin luz.",
     more: "Ver la mesa de coordinación", restart: "Empezar de nuevo", oops: "El servidor no respondió. Intenta otra vez.", lost: "FARO no pudo unir ese correo con la búsqueda de Bruno. Prueba con tu nombre y tu edad: Irene Salas, 34 años.", faro: "FARO", you: "Tú",
   },
 };
 const keep = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
-let lang = keep.get("faro-lang") || (navigator.language.startsWith("es") ? "es" : "en"), t = T[lang], mine = "", past = [];
-const scene = document.getElementById("scene");
-
+let t = T.en, mine = "", past = [], choice = null, step = "", busy = false;
+const room = document.getElementById("room"), say = document.getElementById("say"), phone = document.getElementById("phone"), view = document.getElementById("view"), pen = view.getContext("2d");
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-const letter = (from, text, cls = "mail") => { const m = el("div", cls); const parts = text.split("\n\n"), tail = cls === "mail" && parts.length > 3 ? parts.splice(-2) : [];
-  m.append(el("small", "", from), document.createTextNode(parts.join("\n\n"))); if (tail.length) m.append(el("small", "tail", tail.join("\n"))); return m; };
-function show(...nodes) { scene.replaceChildren(...nodes); window.scrollTo(0, 0); scene.focus({ preventScroll: true }); }
-function picks(...list) {
-  const box = el("div", "picks");
-  for (const [text, cls, go] of list) {
-    const b = el("button", cls, text); b.type = "button";
-    b.onclick = async () => {
-      box.querySelectorAll("button").forEach((x) => { x.disabled = true; });
-      scene.querySelector(".oops")?.remove();
-      try { await go(); } catch (e) { box.after(el("p", "oops", e.lost ? t.lost : t.oops)); box.querySelectorAll("button").forEach((x) => { x.disabled = false; }); }
-    };
-    box.append(b);
-  }
-  return box;
+
+// ---- the pictures: aNN the beam arrives, sNN the shutters from closed to open, and the street from outside
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), LAST = 11, SHUT = { no: 0, part: 2, yes: LAST };
+const pics = {};
+let tall = false, shown = { pic: "a00" }, from = null, fade = 1, shutter = 0, moving = 0;
+const src = (n) => (/^[as]\d/.test(n) ? `/art/${tall ? "tall" : "wide"}-${n}.webp` : `/art/${n}.webp`);
+function pic(n) {
+  const u = src(n);
+  if (!pics[u]) { const im = pics[u] = new Image(); im.decoding = "async"; im.ready = new Promise((ok) => { im.onload = () => { im.ok = true; ok(); draw(); }; im.onerror = ok; }); im.src = u; }
+  return pics[u];
 }
+const all = (l, n) => Array.from({ length: n }, (_, i) => l + String(i).padStart(2, "0"));
+async function loadRest() { await pic("a00").ready; await Promise.all(all("a", 14).map((n) => pic(n).ready)); all("s", 12).forEach(pic); ["street-no", "street-yes", "street-part"].forEach(pic); }
+function place(im) {  // which part of the picture is kept when the screen has another shape
+  const w = view.width, h = view.height, street = shown.pic.startsWith("street");
+  if (tall) { const s = street ? Math.max(w / 390 * 650, h * 0.62) / im.height : w / im.width; return [(w - im.width * s) * (street ? 0.475 : 0.5), 0, im.width * s, im.height * s]; }
+  const s = Math.max(w / im.width, h / im.height); return [(w - im.width * s) * (street ? 1 : 0.3), (h - im.height * s) * 0.75, im.width * s, im.height * s];
+}
+function paint(n, alpha) {
+  const im = pic(n); if (!im.ok) return;
+  const [x, y, w, h] = place(im); pen.globalAlpha = alpha; pen.drawImage(im, x, y, w, h);
+  if (y + h < view.height) pen.drawImage(im, 0, im.height - 3, im.width, 2, x, y + h - 1, w, view.height - y - h + 1);
+}
+function draw() {
+  const r = Math.min(2, devicePixelRatio), w = Math.round(room.clientWidth * r), h = Math.round(room.clientHeight * r), was = tall;
+  tall = w / h < 0.85 || innerWidth <= 760;
+  if (was !== tall) loadRest();
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  if (from && fade < 1) paint(from, 1);
+  paint(shown.pic, from ? fade : 1);
+}
+function run(ms, each) {
+  if (calm.matches) { each(1); draw(); return Promise.resolve(); }
+  const id = ++moving, t0 = performance.now();
+  return new Promise((done) => { const f = (now) => { if (id !== moving) return done(); const u = Math.min(1, (now - t0) / ms); each(u); draw(); u < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
+}
+const ease = (u) => u * u * (3 - 2 * u);
+async function cut(n, ms = 700) { if (room.getBoundingClientRect().top < -20) room.scrollIntoView(); await pic(n).ready; from = shown.pic; shown = { pic: n }; fade = 0; view.setAttribute("aria-label", n.startsWith("street") ? t.street[n.slice(7)] : t.room); await run(ms, (u) => { fade = ease(u); }); from = null; fade = 1; draw(); }
+const swing = (v) => { shutter = v; from = null; shown = { pic: "s" + String(Math.round(v)).padStart(2, "0") }; };
+async function shutters(to) { const a = shutter; if (a === to) { swing(to); draw(); return; } creak(Math.abs(to - a) / LAST); await run(160 + 70 * Math.abs(to - a), (u) => swing(a + (to - a) * ease(u))); if (to === 0) thud(); }
+
+// ---- small sounds, only after a touch, and the header can turn them off
+let ear = null, sound = keep.get("faro-sound") !== "off";
+function noise(ms, freq, q, level, sweep = 1) {
+  if (!sound) return;
+  try {
+    ear = ear || new AudioContext(); const n = Math.ceil(ear.sampleRate * ms / 1000), b = ear.createBuffer(1, n, ear.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1);
+    const s = ear.createBufferSource(), f = ear.createBiquadFilter(), g = ear.createGain(), at = ear.currentTime; s.buffer = b; f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(freq, at); f.frequency.exponentialRampToValueAtTime(freq * sweep, at + ms / 1000);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(level, at + ms / 4000); g.gain.exponentialRampToValueAtTime(0.0001, at + ms / 1000);
+    s.connect(f).connect(g).connect(ear.destination); s.start();
+  } catch { /* no audio here */ }
+}
+const creak = (much) => noise(180 + 500 * much, 420, 14, 0.18, 1.7), thud = () => { noise(150, 110, 1.2, 0.5, 0.6); }, swell = () => noise(2200, 180, 0.8, 0.10, 2.6);
+
+// ---- the agent: a private room on the server, with the same code that answers real mail
 async function post(path, body = {}) {
   const r = await fetch("/api/demo" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
 const inbox = (state, who) => (state.boxes[who.toLowerCase()] || []).filter((m) => m.from === "faro").map((m) => m.text);
-
 async function open(text) {  // a clean room: he searches, then you write
   await post("/reset");
   await post("/mail", { sender: t.seeker, text: t.search });
@@ -68,31 +107,90 @@ async function open(text) {  // a clean room: he searches, then you write
   if (!question) throw Object.assign(new Error("no link"), { lost: true });
   return { question, before: inbox(s, t.seeker).length };
 }
-// The three answers look alike on purpose: a bright YES would push people to agree.
-const answers = (before, next) => picks(...["yes", "no", "part"].map((k) => [t[k], "quiet", async () => {
-  const s = await post("/mail", { sender: t.me, text: t[k] });
-  past.push({ k, got: inbox(s, t.seeker).slice(before) }); next();
-}]));
-const outcome = (r) => r.got.length ? letter(t.faro, r.got.join("\n\n")) : el("p", "none", t.nothing);
 
+// ---- what is written on the wall and on the phone
+const words = (h, p) => { say.replaceChildren(el(step === "write" ? "h1" : "h2", "", h), el("p", "", p)); };
+function screen(who, battery, ...nodes) {
+  const bar = el("div", "bar"); bar.append(el("span", "", who), el("span", battery < 10 ? "low" : "", battery + "%"));
+  const body = el("div", "body"); body.append(...nodes.filter(Boolean)); phone.replaceChildren(bar, body); body.scrollTop = 0;
+}
+const mail = (who, text, small) => { const m = el("div", "mail"); m.append(el("small", "", who), ...text.split("\n\n").map((x) => el("p", "", x))); m.tabIndex = 0; if (small) m.append(el("small", "tail", small)); return m; };
+const lines = () => (t === T.es ? ["Con SÍ"] : ["If YES"]);
+const faroMail = (text, keepFirst = 3) => { const parts = text.split("\n\n"), tail = parts.length > keepFirst ? parts.splice(-2).join("\n") : ""; return mail(t.faro, parts.join("\n\n"), tail); };
+function action(text, go, cls = "send") {
+  const b = el("button", cls, text); b.type = "button";
+  b.onclick = async () => {
+    if (busy) return; busy = true; b.disabled = true; phone.querySelector(".oops")?.remove();
+    try { await go(); } catch (e) { b.before(el("p", "oops", e.lost ? t.lost : t.oops)); b.disabled = false; } finally { busy = false; }
+  };
+  return b;
+}
 function start() {
-  past = [];
-  const area = el("textarea", "mail mine"); area.id = "own"; area.value = t.write; area.maxLength = 600;
-  const label = el("label", "own", t.own); label.htmlFor = "own";
-  show(el("h1", "", t.h1), el("p", "lead", t.p1), label, area, picks([t.send, "", async () => { mine = area.value.trim() || t.write; const o = await open(mine); question(o); }]));
+  step = "write"; past = []; choice = null; shutter = 0; moving++; from = null; shown = { pic: "a00" }; room.classList.remove("over"); view.classList.remove("grab"); draw();
+  view.setAttribute("aria-label", t.room); words(t.h1, t.p1);
+  const area = el("textarea"); area.id = "own"; area.value = t.write; area.maxLength = 600; area.rows = 4;
+  const label = el("label", "", `${t.to}: ${t.faro}`); label.htmlFor = "own"; area.setAttribute("aria-label", t.own);
+  screen(t.yours, 4, label, area, action(t.send, async () => {
+    mine = area.value.trim() || t.write;
+    const b = phone.querySelector(".send"), answer = open(mine); b.textContent = t.sending; answer.catch(() => { b.textContent = t.send; });
+    if (shown.pic === "a00") { swell(); const o = pic("a13"); await o.ready; await run(1900, (u) => { from = null; shown = { pic: "a" + String(Math.round(ease(u) * 13)).padStart(2, "0") }; }); }
+    let o; try { o = await answer; } catch (e) { shown = { pic: "a00" }; draw(); throw e; }
+    await ask(o, false);
+  }));
 }
-function question(o) { show(el("h1", "", t.h2), el("p", "lead", t.p2), letter(t.faro, o.question), answers(o.before, told)); }
-function told() {
-  const r = past[0];
-  show(el("h1", "", t.h3[r.k]), el("p", "lead", t.p3[r.k]), outcome(r), el("p", "lead", t.turn), picks([t.again, "", async () => twin(await open(mine))]));
+async function ask(o, twin) {
+  step = twin ? "twin" : "ask"; choice = null; shutter = 0;
+  words(twin ? t.h4 : t.h2, twin ? t.p4 : t.p2);
+  const list = el("div", "choices"); list.setAttribute("role", "radiogroup"); list.setAttribute("aria-label", twin ? t.h4 : t.h2);
+  const send = action(t.reply, async () => {
+    const k = choice, s = await post("/mail", { sender: t.me, text: t[k] });
+    past.push({ k, got: inbox(s, t.seeker).slice(o.before) }); view.classList.remove("grab");
+    await (twin ? end() : told());
+  });
+  send.disabled = true;
+  // What each answer shares is the agent's own sentence, moved from its email to the button it belongs to.
+  const parts = o.question.split("\n\n"), i = parts.findIndex((x) => x.includes("\n") && x.startsWith(lines()[0])), means = {};
+  if (i > 0) { const [yes, no] = parts[i].split("\n"); means.yes = yes; means.no = no; parts.splice(i, 1); }
+  // The three answers look alike on purpose: a bright YES would push people to agree.
+  for (const k of ["yes", "part", "no"]) {
+    const l = el("label"), r = el("input"); r.type = "radio"; r.name = "answer"; r.value = k;
+    r.onchange = () => { choice = k; send.disabled = false; if (k === "no" && shutter === 0) thud(); shutters(SHUT[k]); };
+    const b = el("span", "", t[k]); if (means[k]) b.append(el("small", "", means[k])); l.append(r, b); list.append(l);
+  }
+  screen(t.yours, twin ? 2 : 3, twin ? mail(t.seeker, t.search) : faroMail(parts.join("\n\n"), 2), el("small", "hint", t.hint), list, send);
+  await cut("s00"); if (!twin) thud(); view.classList.add("grab"); phone.querySelector("input").focus({ preventScroll: true });
 }
-function twin(o) { show(el("h1", "", t.h4), el("p", "lead", t.p4), letter(t.seeker, t.search, "mail mine"), el("p", "lead", t.ask4), answers(o.before, end)); }
-function end() {
+const outcome = (r) => (r.got.length ? faroMail(r.got.join("\n\n")) : el("p", "none", t.nothing));
+async function told() {
+  const r = past[0]; step = "told"; words(t.h3[r.k], t.p3[r.k]);
+  screen(t.his, 71, outcome(r), el("p", "turn", t.turn), action(t.again, async () => ask(await open(mine), true)));
+  await cut("street-" + r.k, 1100);
+}
+async function end() {
+  step = "end"; const r = past[1]; words(t.h3[r.k], t.p3[r.k]); phone.replaceChildren(); await cut("street-" + r.k, 1100); await new Promise((ok) => setTimeout(ok, calm.matches ? 0 : 1300));
+  words(t.h5, t.p5); room.classList.add("over");
   const two = el("div", "two");
-  past.forEach((r, i) => { const c = el("section"); c.append(el("h2", "", i ? t.second : t.first), el("p", "", `${t.said}: ${t[r.k]}. ${t.saw}:`), outcome(r)); two.append(c); });
-  const go = picks([t.restart, "quiet", start]), desk = el("a", "", t.more); desk.href = "/demo"; go.prepend(desk);
-  show(el("h1", "", t.h5), el("p", "lead", t.p5), two, go);
+  past.forEach((x, i) => {
+    const f = el("figure"), im = el("img"), c = el("figcaption"); im.src = `/art/street-${x.k}.webp`; im.alt = t.street[x.k];
+    c.append(el("b", "", i ? t.second : t.first), el("span", "", `${t.said}: ${t[x.k]}.`), outcome(x)); f.append(im, c); two.append(f);
+  });
+  const go = el("div", "go"), desk = el("a", "send", t.more); desk.href = "/demo"; go.append(desk, action(t.restart, async () => { start(); room.scrollIntoView(); }, "plain"));
+  phone.replaceChildren(two, go); room.scrollIntoView(); draw();
 }
-function speak() { t = T[lang]; document.documentElement.lang = lang; document.getElementById("lang").textContent = t.other; start(); }
-document.getElementById("lang").onclick = () => { lang = lang === "en" ? "es" : "en"; keep.set("faro-lang", lang); speak(); };
-speak();
+
+// ---- the shutters are the answer: drag them
+let grip = null;
+view.addEventListener("pointerdown", (e) => { if (busy || !["ask", "twin"].includes(step)) return; moving++; grip = { x: e.clientX, y: e.clientY, at: shutter, on: false }; });
+addEventListener("pointermove", (e) => {
+  if (!grip) return; const dx = Math.abs(e.clientX - grip.x), dir = e.clientX - grip.x;
+  if (!grip.on && dx < 6) return; if (!grip.on) { grip.on = true; const r = room.getBoundingClientRect(); grip.side = grip.x - r.left < r.width * (tall ? 0.5 : 0.325) ? -1 : 1; creak(0.6); }
+  swing(Math.max(0, Math.min(LAST, grip.at + dir * grip.side / (room.clientWidth * (tall ? 0.35 : 0.2)) * LAST))); draw();
+});
+const drop = () => { if (!grip) return; const g = grip; grip = null; if (!g.on) return; const k = shutter < 1 ? "no" : shutter < 6 ? "part" : "yes", r = phone.querySelector(`input[value=${k}]`); if (r) { r.checked = true; r.onchange(); } };
+addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+
+const bell = document.getElementById("sound");
+const label = () => { bell.textContent = sound ? t.quiet : t.loud; bell.setAttribute("aria-pressed", String(sound)); };
+bell.onclick = () => { sound = !sound; keep.set("faro-sound", sound ? "on" : "off"); label(); if (sound) thud(); };
+addEventListener("faro-lang", (e) => { t = T[e.detail]; label(); start(); });
+new ResizeObserver(draw).observe(room);

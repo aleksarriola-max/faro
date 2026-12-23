@@ -4,7 +4,7 @@ For the people who sit at the desk. The short version is inside the panel, under
 
 ## Your first ten minutes
 1. Sign in with your work account and second factor.
-2. Read the red cases. FARO puts any health risk first, and it would rather be wrong than late.
+2. Read the red cases. FARO puts any health risk first, then anyone who is trapped or near gas, fire or rising water. It would rather be wrong than late.
 3. Read the yellow bands. Each one waits for a decision only a person can make.
 4. Then the cases marked "Needs review" and "FARO is not sure".
 

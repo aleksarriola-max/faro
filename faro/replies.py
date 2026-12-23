@@ -64,7 +64,7 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
                     "Your case is marked urgent, at the top of the coordination list."),
         "offer": ("Gracias. El equipo de coordinación ya puede ver tu ofrecimiento.",
                   "Thank you. The coordination team can now see your offer."),
-    }[u["intent"]][0 if es else 1]
+    }["medical" if u.get("peril") and u["intent"] == "help" else u["intent"]][0 if es else 1]
     if u["source"].startswith("list") and u["intent"] == "safe":
         then = ("Si alguien busca a una de estas personas, el equipo de coordinación te escribirá para que le preguntes a ella primero."
                 if es else "If someone is looking for one of these people, the coordination team will write so you can ask that person first.")

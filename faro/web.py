@@ -389,7 +389,7 @@ def demo_page():
 
 @app.get("/you")
 def you_page():
-    return FileResponse(STATIC / "you.html")
+    return RedirectResponse("/")  # the scene is now the first screen
 
 
 @app.get("/api/address")
@@ -399,7 +399,7 @@ def address():
 
 @app.get("/art/{name}")
 def art(name: str):
-    if not re.fullmatch(r"\d\d\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
+    if not re.fullmatch(r"(wide|tall)-[as]\d\d\.webp|street-(yes|no|part)\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
         raise HTTPException(404)
     return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400"})
 

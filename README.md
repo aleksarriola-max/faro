@@ -4,9 +4,11 @@
 
 After a disaster, people write to FARO in their own words, in Spanish or English: "busco a mi hijo diego 14 años", "I'm safe at the school gym". No account, no app, no form. FARO reads the message, compares searched people with people who reported in, and orders medical cases first for coordinators. Email suits bad networks: a phone holds the message and sends it when a signal returns.
 
-![The FARO coast](docs/coast.jpg)
+![Two nights on the same street. The same man with a lantern looks up at the same house. On the left the shutters are open and someone is at the window. On the right they are closed and dark.](faro/static/art/cover.jpg)
 
-**Try it as the person who was found:** open `/you`. It takes one minute, and every reply comes from the real agent.
+**Open the first page and you are the one who was found.** You are in a dark room with 4% of battery. You send one email, and the lighthouse reaches your window. Then FARO tells you that Joe is looking for you, and your shutters stay closed until you open them. It takes one minute, and every reply comes from the real agent.
+
+![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 
 ## The idea that shapes everything
 
@@ -24,6 +26,7 @@ That one question confirms identity and consent together.
 | A minor is involved | Needs the yes and two coordinators |
 | A shelter sends a list, or a photo of one | A volunteer asks the person face to face, then replies yes or no |
 | Several people share the name | Asks the family for more details before bothering anyone |
+| Someone is trapped, smells gas, or has fire or water coming in | Goes to the top of the desk, next to the medical cases |
 | The message mentions a death | Stops. Only a person speaks with that family |
 | The family says "that's not them" | Reopens the search |
 | Forged sender, or many searches from one address | Held for review |
@@ -42,7 +45,7 @@ email -> Agentboxd -> signed webhook -> SQLite queue -> trained reader (Adaption
 - **Maritime** runs the agent, which sleeps when idle. Every message is on disk before it is acknowledged, FARO tells Maritime when to wake it (often if work is pending, hourly if not), and a poll recovers mail sent meanwhile. We kill the process mid-work in the tests: 20 of 20 people get exactly one reply.
 - **SSOJet** guards the coordination panel: three roles, a recent sign-in to decide about a person, hidden contacts, and a hash-chained record of every decision.
 
-Before asking anyone, a **skeptic** looks for reasons why two cases are not the same person: a seeker who wants "my little girl" and a found woman of 40, or middle names that differ. The panel underlines the words behind each reading. An emergency that nobody has taken in 10 minutes sends the coordinators an email with case numbers only.
+Before asking anyone, a **skeptic** looks for reasons why two cases are not the same person: a seeker who wants "my little girl" and a found woman of 40, or middle names that differ. The panel underlines the words behind each reading. A medical case, or someone trapped, that nobody has taken in 10 minutes sends the coordinators an email with case numbers only.
 
 When someone reports gas, rising water or being trapped, the reply starts with a short safety note from Ready.gov, the CDC or the CPSC, with its link.
 
@@ -103,7 +106,7 @@ python -m faro.get_model              # 135 MB, checked by hash; optional
 FARO_INSECURE_COOKIES=1 uvicorn faro.web:app --port 8080
 ```
 
-Open http://localhost:8080 for the site and /demo for the sandbox. It needs no keys: each visitor gets a private room with fictional people.
+Open http://localhost:8080 to play the scene, and /demo for the coordination desk. It needs no keys: each visitor gets a private room with fictional people.
 
 ```
 python -m pytest                      # tests
@@ -128,4 +131,4 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 
 ## Built with
 
-multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The coast on the home page is modelled and animated in Blender from code: [art/coast.py](art/coast.py). Code, tests and datasets were written with AI assistance (Claude) during the hackathon.
+multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.

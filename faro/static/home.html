@@ -10,29 +10,29 @@
 <meta property="og:image" content="/art/cover.jpg">
 <meta name="theme-color" content="#0f3049">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="/art/00.webp">
+<link rel="preload" as="image" href="/art/wide-a00.webp" media="(min-width:761px)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/you.css">
 </head>
 <body>
-<a class="skip" href="#ask" data-t="skip">Skip the opening scene</a>
+<a class="skip" href="#ask" data-t="skip">Skip to the explanation</a>
 <header>
   <a class="mark" href="/"><img src="/icon.svg" alt="" width="34" height="34"><span>FARO</span></a>
-  <nav><button id="lang" type="button">Español</button><a class="try" href="/demo" data-t="try">Try the demo</a></nav>
+  <nav><button id="sound" type="button">Sound: on</button><button id="lang" type="button">Español</button><a href="/demo" data-t="try">Coordination desk</a></nav>
 </header>
 <main>
-  <section id="coast" aria-label="The coast at night, animated">
-    <div class="stage"><canvas id="film" role="img" aria-label="A coastal town at night. A lighthouse beam crosses it and windows light up one by one. A line of light joins two houses, and the sun rises."></canvas><div class="shade"></div><div class="glow"></div></div>
-    <div class="beat"><div><h1 data-t="b0h">When nobody answers the phone, write one email.</h1><p data-t="b0p">FARO reads it, looks for your family, and asks before it tells anyone.</p><p class="go"><a class="big" href="/you" data-t="be">Be the one who was found</a> <span id="address"></span></p></div></div>
-    <div class="beat"><div><h2 data-t="b1h">Each lit window is someone who wrote “I’m safe”.</h2><p data-t="b1p">From any phone, in their own words, with typos and two percent of battery. No account, no app, no form.</p></div></div>
-    <div class="beat"><div><h2 data-t="b2h">Someone is looking for them. FARO asks them first.</h2><p data-t="b2p">“Rosa Torres is looking for you. Do you want me to tell her?” One question confirms who they are and what they want.</p></div></div>
-    <div class="beat day"><div><h2 data-t="b3h">He said yes. Now his mother knows.</h2><p data-t="b3p">If he had said no, she would have heard nothing. Not even that he wrote.</p></div></div>
+  <section id="room" aria-label="One minute as the person who was found">
+    <canvas id="view" role="img"></canvas><div class="dusk"></div>
+    <div id="say" aria-live="polite"></div>
+    <div id="phone"></div>
+    <noscript><p>The opening scene needs JavaScript. What FARO asks is written below.</p></noscript>
   </section>
 
   <section id="ask">
     <h2 data-t="askh">A found person has the right to stay quiet</h2>
     <p class="lead" data-t="askp">Telling a mother where her son is can end the worst night of her life. Telling a violent ex-husband where she sleeps can start another. An email looks the same in both cases, so FARO never decides alone.</p>
-    <p><a class="big" href="/you" data-t="be2">Answer it yourself, in one minute</a></p>
+    <p><a class="big" href="#room" data-t="be2">Answer it yourself, in one minute</a> <span id="address"></span></p>
     <div class="letters">
       <figure><blockquote data-t="l1">Rosa Torres is looking for Diego Torres, 14 years old.
 
@@ -91,6 +91,7 @@ If NO, I will tell them nothing, not even that you wrote.</blockquote><figcaptio
   </section>
 </main>
 <footer><p data-t="foot">Everyone in the scene, the demo and the tests is fictional.</p><p><a href="https://github.com/aleksarriola-max/faro" data-t="code">Code, tests and limits on GitHub</a></p></footer>
+<script src="/you.js"></script>
 <script src="/home.js"></script>
 </body>
 </html>

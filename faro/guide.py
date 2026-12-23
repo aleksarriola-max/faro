@@ -71,6 +71,29 @@ def safety_note(text: str, intent: str, lang: str) -> str | None:
     return None
 
 
+# Danger right now that is not a health case. It only changes the order of the desk and who gets warned, so a false alarm costs a minute.
+PERIL = [
+    ("trapped", r"atrapad|encerrad|(?:bajo|debajo de|entre) (?:los |el )?(?:escombros?|derrumbe)|sepultad|\btrapped|(?:under|beneath) (?:the |all the )?(?:rubble|debris)|buried|"
+                r"(?:no podemos|no puedo|no puede|no pueden) (?:salir|bajar)|(?:can'?t|cannot|can not|unable to) (?:get out|get down|escape)"),
+    ("gas", r"(?:olor|huele|smell\w*)[^.]{0,25}\bgas\b|\bgas (?:leak|smell)|fuga de gas"),
+    ("fire", r"\bhay (?:fuego|un incendio)|se (?:esta )?(?:quemando|incendi)|\bon fire\b|\bfire (?:is|below|next|in)\b"),
+    ("rising water", r"agua[^.]{0,20}(?:subiendo|sube\b|entrando|metiendo|alcanz)|metiendo el agua|(?:water|river|tide)[^.]{0,15}(?:rising|coming in|getting in|up fast)"),
+]
+_PAST = re.compile(r"(?:ya no|no estoy|no estamos|not|never|no longer|estuve|estuvimos|was|were|no hay|there is no)\W+(?:\w+\W+){0,2}$")
+
+
+def peril(text: str, intent: str) -> str | None:
+    """What threatens this person now, or None. People who are safe or offering help are never in it."""
+    if intent not in ("help", "medical", "search"):
+        return None
+    t = fold(text)
+    for name, pattern in PERIL:
+        for m in re.finditer(pattern, t):
+            if not _PAST.search(t[max(0, m.start() - 30):m.start()]) and not (m.group().startswith("hay") and t[:m.start()].endswith("no ")):
+                return name
+    return None
+
+
 def about(text: str, lang: str) -> str | None:
     t = fold(text)
     for _, pattern, es, en in ABOUT:
