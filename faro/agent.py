@@ -31,6 +31,7 @@ REMIND_EVERY = 30 * 60
 
 _ERASE = re.compile(r"^\W*(borrar|delete|apagar|effacer)\W*$")
 _DATA = re.compile(r"^\W*(my data|mis datos|meus dados|mes donnees)\W*$")
+_URGENT = re.compile(r"^\W*(urgente?|es urgente|it'?s urgent|c'?est urgent)\W*$")
 _NO_WORD = re.compile(r"^\W*(no word|sin palabra|sem palavra|sans mot)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
 _NO = re.compile(r"^\W*(no|nope|nao|non|claro que no|claro que nao)\b")
@@ -192,7 +193,9 @@ class Agent:
         erase = bool(_ERASE.match(fold(text)))
         stray = bool(case) and not answer and len(text.split()) <= 3 and bool(_YES.match(fold(text)) or _NO.match(fold(text)))
         data = bool(_DATA.match(fold(text)))
-        skip = m.get("auto") or not text or answer or erase or stray or data
+        doubt = stray and case["facts"].get("doubt")  # the only open question is whether someone is hurt
+        urgent = bool(case) and not answer and bool(_URGENT.match(fold(text)) or (doubt and _YES.match(fold(text))))
+        skip = m.get("auto") or not text or answer or erase or stray or data or urgent
         u = None if skip else self.understand(text)  # slow call: outside the transaction
 
         with self.s.lock, self.s.db:
@@ -202,6 +205,8 @@ class Agent:
                 self._erase_sender(m)
             elif data:
                 self._show_data(m)
+            elif urgent or doubt:
+                self._hurt(case, urgent, m)
             elif answer:
                 self._answer(pending, text, m)
             elif case and case["status"] == "reunited" and _WRONG.search(fold(text)):
@@ -268,7 +273,7 @@ class Agent:
         cid = self.s.run(
             "INSERT INTO cases(sender,thread_id,inbox_id,message_id,text,facts,review,trusted,pre_ok,self_report,created,updated) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, {**u.to_dict(), "peril": guide.peril(text, u.intent), "word": self._keep_word(m["from"], word)}, review, int(m["trusted"]),
+            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, {**u.to_dict(), "peril": guide.peril(text, u.intent), "doubt": u.doubt and not guide.peril(text, u.intent), "word": self._keep_word(m["from"], word)}, review, int(m["trusted"]),
             int(bool(_PRE_OK.search(t))), int(first), now, now)
         self._audit("case opened", cid, f"{u.intent}, read by {u.source}")
         case = self.case(cid)
@@ -314,7 +319,9 @@ class Agent:
             if u.medical or guide.peril(text, old["intent"]):  # news about an emergency: whoever had it must look again
                 self.s.run("UPDATE cases SET taken_by=NULL WHERE id=?", case["id"])
             old["medical"] = old["medical"] or u.medical
+            old["doubt"] = (old.get("doubt") or u.doubt) and not old["medical"]
         old["peril"] = guide.peril(f"{case['text']}\n\n{text}", old["intent"])
+        old["doubt"] = bool(old.get("doubt")) and not old["peril"]
         old["word"] = self._keep_word(m["from"], word) or old.get("word")
         case.update(message_id=m["id"], facts=old, trusted=int(case["trusted"] and m["trusted"]))
         self.s.run("UPDATE cases SET facts=?, message_id=?, text=text||char(10)||char(10)||?, trusted=?, updated=? WHERE id=?",
@@ -562,6 +569,17 @@ class Agent:
                    Understanding().to_dict(), self.clock(), c["id"])
         self._audit("data erased", c["id"], why)
 
+    def _hurt(self, case: dict, yes: bool, m: dict):
+        """The answer to "is someone hurt, sick or trapped?"."""
+        f = {**case["facts"], "doubt": False, "medical": case["facts"]["medical"] or yes}
+        if yes and f["intent"] in ("offer", "other", "safe"):
+            f["intent"] = "help"
+        self.s.run("UPDATE cases SET facts=?, message_id=?, taken_by=CASE WHEN ? THEN NULL ELSE taken_by END, updated=? WHERE id=?", f, m["id"], yes, self.clock(), case["id"])
+        self._audit("sender says someone is hurt" if yes else "sender says nobody is hurt", case["id"])
+        if yes:
+            case = self.case(case["id"])
+            self._say(case, f"{case['id']}:receipt:{m['id']}", self._receipt(case, case["text"]))
+
     def _show_data(self, m: dict):
         """Only to the address that wrote it, and only if the email is really from there."""
         cases = self.s.rows("SELECT * FROM cases WHERE sender=? AND status<>'erased' AND trusted=1 ORDER BY id", m["from"]) if m["trusted"] else []
@@ -630,7 +648,7 @@ class Agent:
                 f["intent"] = intent
                 f["medical"] = f["medical"] or intent == "medical"
             if medical is not None:
-                f["medical"] = medical
+                f["medical"], f["doubt"] = medical, False
             f["peril"] = guide.peril(c["text"], f["intent"])
             self.s.run("UPDATE cases SET facts=?, review=?, updated=? WHERE id=?", f, None if clear_review else c["review"], self.clock(), case_id)
             self._audit("corrected by coordinator", case_id, f"{before} to {f['intent']}, medical {f['medical']}", actor)
@@ -666,7 +684,7 @@ class Agent:
         for c in cases:
             f = c["facts"]
             c["peril"], f["word"] = f.get("peril"), bool(f.get("word"))  # the team knows there is a word, never which one
-            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] or c["peril"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
+            c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] or c["peril"] else 2 if f.get("unsure") or f.get("doubt") or c["review"] else rank[f["intent"]]
             c["has_contact"], f["contact"] = bool(f.get("contact")), None
             c["text"] = hide(c["text"])
             c["count"] = len(f["people"])

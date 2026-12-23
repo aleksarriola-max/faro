@@ -26,7 +26,7 @@ HURT = re.compile(MEDICAL.pattern + r"|\bsick|\bill\b|medic|medec|disease|hospit
 
 
 def with_real_messages(folder: Path, S, yi, yr):
-    """Our own labels count 3, the volunteers' labels 0.3 because they were given in a hurry and for another purpose, a synthetic message 1."""
+    """Our own labels count 3 (10 for the danger), the volunteers' labels 0.3 because they were given in a hurry and for another purpose, a synthetic message 1."""
     own = dict(x.split() for x in (ROOT / "data/real_labels.txt").read_text().splitlines() if x and x[0] != "#")
     kind = {"H": "help", "M": "medical", "S": "search", "O": "offer", "X": "other"}
     a, b = ([], [], []), ([], [], [])  # vectors, answers and weights for the intent and for the danger
@@ -35,17 +35,19 @@ def with_real_messages(folder: Path, S, yi, yr):
             continue
         v, t, mine = encode(r["message"])[0], fold(r["message"]), own.get(r["id"])
         crowd = "1" in (r["medical_help"], r["medical_products"], r["search_and_rescue"])
-        intent = kind[mine[0]] if mine else None if SEARCH.search(t) else "help" if r["request"] == "1" else "other" if r["related"] == "0" and not OFFER.search(t) else None
+        intent = kind.get(mine[0]) if mine else None if SEARCH.search(t) else "help" if r["request"] == "1" else "other" if r["related"] == "0" and not OFFER.search(t) else None
         hurt = "+" in mine if mine else crowd if crowd == bool(HURT.search(t)) else None  # volunteers and words must agree
-        for (x, y, w), answer in ((a, intent and INTENTS.index(intent)), (b, hurt)):
+        for part, answer in ((a, None if intent is None else INTENTS.index(intent)), (b, hurt)):
+            x, y, w = part
             if answer is not None:
-                x.append(v), y.append(int(answer)), w.append(3 if mine else 0.3)
+                x.append(v), y.append(int(answer)), w.append((3 if part is a else 10) if mine else 0.3)
     out = []
     for (x, y, w), old, balance in ((a, yi, len(yi) / (6 * np.bincount(yi))[yi]), (b, yr, np.ones(len(yr)))):
         X, Y, weight = np.vstack([S, *x]), np.concatenate([old, y]).astype(int), np.concatenate([balance, w])
         if old is yr:
+            weight[:len(old)] *= 0.3  # for the danger, real people teach more than our own sentences
             weight *= len(Y) / (2 * np.bincount(Y))[Y]
-        out.append(LogisticRegression(C=10, max_iter=4000).fit(X, Y, sample_weight=weight))
+        out.append(LogisticRegression(C=1 if old is yr else 10, max_iter=4000).fit(X, Y, sample_weight=weight))
     print(f"with {len(a[1])} real messages for the intent and {len(b[1])} for the danger", flush=True)
     return out
 

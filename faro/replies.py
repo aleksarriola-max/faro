@@ -15,6 +15,7 @@ T: dict[str, tuple[str, str, str, str]] = {
                "Did I get something wrong? Reply and tell me. MY DATA: I show you what I keep. DELETE: I erase it. If you don't write for {days} days, I erase it all.",
                "Entendi algo errado? Responda e me diga. MEUS DADOS: digo o que guardo. APAGAR: eu apago. Se você não escrever em {days} dias, apago tudo.",
                "J'ai mal compris ? Répondez et dites-le-moi. MES DONNÉES : je dis ce que je garde. EFFACER : j'efface. Sans email pendant {days} jours, j'efface tout."),
+    "ask_hurt": ("¿Hay alguien herido, enfermo o atrapado? Responde URGENTE.", "Is someone hurt, sick or trapped? Reply URGENT.", "Há alguém ferido, doente ou preso? Responda URGENTE.", "Quelqu'un est blessé, malade ou coincé ? Répondez URGENT."),
     "data": ("Esto es todo lo que guardo de ti:", "This is all I keep about you:", "Isto é tudo o que guardo sobre você:", "Voici tout ce que je garde sur vous :"),
     "data_word": ("- Una palabra de familia. No la puedo leer.", "- A family word. I can't read it.", "- Uma palavra da família. Não consigo ler.", "- Un mot de famille. Je ne peux pas le lire."),
     "data_mail": ("- El texto de tus correos y tu dirección", "- The text of your emails and your address", "- O texto dos seus e-mails e seu endereço", "- Le texte de vos emails et votre adresse"),
@@ -131,8 +132,9 @@ def person(p: dict, lang: str) -> str:
 
 def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None, word: str = "") -> str:
     lang = u["language"]
+    hurt = say(lang, "ask_hurt") if u.get("doubt") else ""
     if u["intent"] == "other":
-        return _wrap(lang, answer or say(lang, "unclear"))
+        return _wrap(lang, hurt, answer or say(lang, "unclear"))
     lines = [say(lang, "understood"), "- " + say(lang, "is_" + u["intent"])]
     if u["source"].startswith("list"):
         lines[1] = say(lang, "list", n=len(u["people"]), name=u["people"][0]["name"])
@@ -149,7 +151,7 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
     if missing:
         items = [say(lang, m) for m in missing]
         ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
-    return _wrap(lang, note or "", then, word, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
+    return _wrap(lang, hurt, note or "", then, word, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
 
 
 def my_data(lang: str, cases: list[dict], told: list[str]) -> str:

@@ -24,7 +24,7 @@ const T = {
     who: "Your name", text: "Your email to FARO", send: "Send email", reset: "Start over", empty: "No mail here yet.",
     desk: "What the team sees", live: "The team’s desk", log: "What happened", none: "No cases yet. They appear here as emails arrive.",
     kinds: { medical: "Medical", help: "Needs help", search: "Searching", safe: "Safe", offer: "Offers help", other: "Unclear" },
-    risk: "health risk", danger: "in danger now", tongue: { es: "Written in Spanish", en: "Written in English", pt: "Written in Portuguese", fr: "Written in French" }, go: "See it", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
+    risk: "health risk", danger: "in danger now", maybe: "maybe hurt: read soon", tongue: { es: "Written in Spanish", en: "Written in English", pt: "Written in Portuguese", fr: "Written in French" }, go: "See it", closed: "Reunited", read: "Read as", person: "Person", place: "Place", contact: "Contact", from: "Written by",
     fix: "Is this wrong? Change it", clear: "I checked it", review: "A person must check",
     states: { asked: "Asked, waiting for a yes", approval: "You choose", connected: "Both know now", declined: "Said no. Nobody was told", rejected: "Not the same person" },
     approve: "Tell the family", status: "Tell the family, without the place", reject: "Not the same person", minor: "This is a child. The child and the team must both say yes.",
@@ -54,7 +54,7 @@ const T = {
     who: "Tu nombre", text: "Tu correo a FARO", send: "Enviar correo", reset: "Empezar de nuevo", empty: "Aún no hay correos aquí.",
     desk: "Lo que ve el equipo", live: "La mesa del equipo", log: "Lo que pasó", none: "Aún no hay casos. Aparecen aquí cuando llegan correos.",
     kinds: { medical: "Urgencia médica", help: "Necesita ayuda", search: "Busca a alguien", safe: "A salvo", offer: "Ofrece ayuda", other: "No está claro" },
-    risk: "riesgo de salud", danger: "en peligro ahora", tongue: { es: "Escrito en español", en: "Escrito en inglés", pt: "Escrito en portugués", fr: "Escrito en francés" }, go: "Verlo", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
+    risk: "riesgo de salud", danger: "en peligro ahora", maybe: "quizá herido: leer pronto", tongue: { es: "Escrito en español", en: "Escrito en inglés", pt: "Escrito en portugués", fr: "Escrito en francés" }, go: "Verlo", closed: "Reunidos", read: "Leído como", person: "Persona", place: "Lugar", contact: "Contacto", from: "Escribe",
     fix: "¿Está mal? Cámbialo", clear: "Ya lo revisé", review: "Lo debe ver una persona",
     states: { asked: "Preguntado, esperando un sí", approval: "Tú decides", connected: "Ya lo saben los dos", declined: "Dijo que no. No se avisó a nadie", rejected: "No es la misma persona" },
     approve: "Avisar a la familia", status: "Avisar a la familia, sin el lugar", reject: "No es la misma persona", minor: "Es un niño. El niño y el equipo deben decir que sí.",
@@ -224,6 +224,7 @@ function drawCases() {
     const f = c.facts, d = el("article", "case p" + c.priority), k = el("div", "kind", c.status === "reunited" ? t.closed : t.kinds[f.intent]);
     if (f.medical && f.intent !== "medical") k.append(" (" + t.risk + ")");
     if (c.peril && c.status !== "reunited") k.append(el("span", "danger", t.danger));
+    else if (f.doubt && c.status === "open") k.append(el("span", "maybe", t.maybe));
     k.append(el("span", "age", ago(c.created)));
     const mid = el("div"), bits = [];
     if (f.people.length) bits.push(`${t.person}: ${f.people.map(who).join("; ")}${c.count > f.people.length ? " " + t.more(c.count - f.people.length) : ""}`);

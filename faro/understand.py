@@ -41,6 +41,7 @@ class Understanding:
     contact: str | None = None
     source: str = "rules"
     unsure: bool = False
+    doubt: bool = False  # someone may be hurt, sick or trapped: a person reads this one early, and FARO asks
     age_hint: int | None = field(default=None, repr=False)
 
     def to_dict(self) -> dict:
@@ -56,13 +57,14 @@ def fold(text: str) -> str:
 # --------------------------------------------------------------------------- rules
 
 MEDICAL = re.compile(
-    r"insulin|sangr|bleed|blood|respira|breath|infart|heart attack|convuls|seizure|inconsci|unconscious|"
+    r"insulin|sangr|bleed|blood|respira|breath|infart|heart attack|convuls|seizure|incon[sc]+i|inconc?ien|unconsc|"
     r"desmay|faint|fractur|broken (?:leg|arm|hip)|quemad|burn(?:ed|s|t)|oxigen|oxygen|dialisis|dialysis|"
     r"herid|injur|wound|dolor (?:de|en el) pecho|chest pain|parto|in labor|giving birth|contraccion|contractions|"
     r"asma|asthma|inhal|epilep|diabet|ambulanc|medico|medic\b|doctor|medicina|medicine|medication|fiebre|fever|"
     r"deshidrat|dehydrat|embarazad|pregnant|"
     r"\b(?:is|are|am|i'?m|we'?re|getting|got|falling|fallen|feel(?:ing)?|become|very|quite|babies|children|kids) (?:\w+ )?(?:sick|ill)\b|\bsick (?:people|child|children|bab(?:y|ies)|kids?)|diarr|pneumon|\binfect(?:ion|ed)|blood pressure|"
-    r"\b(?:medical|first aid|health ?care|\bmedec\w+|medicat\w+|clinics?)\b|need (?:a |an )?(?:doctors?|hospital|nurse)|atencion medica|primeros auxilios|neumon|\binfeccion|atendimento medico|primeiros socorros|soins medicaux|premiers secours|"
+    r"\b(?:medical|first aid|health ?care|\bmedec\w+|medicat\w+|clinics?)\b|need (?:a |an )?(?:doctors?|hospital|nurse)|(?:where|which|what|find|nearest|closest)[^.]{0,30}hospital|(?:donde|que)[^.]{0,25}hospital|health (?:services?|cent(?:er|re)s?|problems?)|"
+    r"\bdying\b(?! (?:of|from|with) (?:hunger|hunber|starv\w+|thirst|cold|boredom))|almost dead|traumati[sz]|\b(?:i|we|he|she|they|is|are|was|got|am|badly|seriously|been|child|son|daughter|baby) (?:\w+ )?hurt\b|atencion medica|primeros auxilios|neumon|\binfeccion|atendimento medico|primeiros socorros|soins medicaux|premiers secours|"
     r"sangue|ferid[oa]|machucad|falta de ar|dor (?:no|de) peito|desidrat|gravida\b|queimad|desmai|remedio|"
     r"saign|bless[eu]|mal a la poitrine|evanoui|enceinte|brule|deshydrat|medicament|crise cardiaque|accouch"
 )
@@ -219,6 +221,7 @@ def death_signal(text: str) -> bool:
     return bool(DEATH.search(_NOBODY_DIED.sub(" ", _THING_DIED.sub(" ", fold(text).replace("’", "'")))))
 
 
+_PLEA = re.compile(r"\b(?:ask(?:ing)? (?:you )?for|in need of|(?:we|i) need|help (?:us|me)\b|necesit(?:o|amos)|pedimos|pido|ayudenos|ayudenme|precis(?:o|amos)|nous avons besoin|j'ai besoin|aidez)")
 _SOMEONE = re.compile(r"\b(?:" + fold(_RELATION)[3:-1] + r"|him|her|them|they|he|she|someone|somebody|people|person|family|familia|kids?|child\w*|parents|relatives?|alguien|personas?|gente|el|ella|ellos|padres|nin[oa]s?|"
                       r"alguem|pessoas?|crianca\w*|eles?|elas?|quelqu'un|personnes?|gens|enfants?|ils?|elles?|famille)s?\b")
 
@@ -382,7 +385,8 @@ def _with_context(u: Understanding, text: str, found=None) -> Understanding:
 _PLURAL = re.compile(r"\b(?:estamos|salimos|llegamos|nosotros|somos|we|we're|us|both)\b")
 _BARE_AGE = re.compile(r"[\s,(]{1,3}(\d{1,3})\b(?![-\d:])")
 MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
-MEDICAL_DOUBT_DEEP = 0.5  # on data/dev.txt real emergencies start at 0.65 and ordinary messages stop at 0.47
+MAYBE_HURT = 0.24  # on 755 real messages of the training split this keeps 98 of every 100 people in danger (cross-validated)
+MEDICAL_DOUBT_DEEP = 0.6  # above this it goes to the top; between the two a person looks early and FARO asks
 
 
 _LINK = r"(?:de la|de los|de las|del|de|of the|of|do|da|dos|das|du|des|the|el|la|los|las)"
@@ -439,10 +443,14 @@ def read_offline(text: str) -> Understanding:
         if deep and intent == "search" and not SEARCH.search(fold(text)) and not deep["spans"]["P"] and not _SOMEONE.search(fold(text)):
             p[INTENTS.index("search")] = 0  # "I would like some information" looks for something, not for someone
             intent = INTENTS[p.index(max(p))]
+        if deep and intent == "offer" and _PLEA.search(fold(text)) and not OFFER.search(fold(text)):
+            intent = "help"  # "we are asking for help" is never an offer
         calm = intent in ("offer", "other")
-        if deep and intent != "medical" and risk >= MEDICAL_DOUBT_DEEP and not medical_signal(text):
+        if deep and intent != "medical" and risk >= MAYBE_HURT and not medical_signal(text):
             risk = min(risk, semantic.read(_nameless(text, deep["spans"]))["risk"])  # a surname must not look like an illness
         u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= (MEDICAL_DOUBT_DEEP if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
+        u.doubt = bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or medical_signal(text)) \
+            and not (_DENIED.search(fold(text)) and not medical_signal(text) and risk < 0.9)  # whatever else the email is about
         u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]

@@ -112,6 +112,7 @@ body:not(.live) input,body:not(.live) textarea{color:var(--ink)}
 body:not(.live) .go{color:var(--ink)}
 body:not(.live) #desk{color:var(--ink);border-radius:26px 0 0 0}
 body:not(.live) #foot{color:#c3d6df}
+.kind .maybe{display:block;font-weight:600}
 .kind .danger{display:block;color:var(--red);font-weight:600}
 body:not(.live) #steps button{background:var(--beam);font-weight:600}
 body:not(.live) #steps button.done{background:none;font-weight:400}
