@@ -1,0 +1,28 @@
+# Free experiments, only on this branch. Nothing here talks to Adaption or spends credits.
+name: recipe-lab
+on:
+  push:
+    branches: [recipe-lab]
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lr: "0", epochs: 0 }
+          - { lr: "1e-5", epochs: 1 }
+          - { lr: "1e-4", epochs: 1 }
+          - { lr: "2e-4", epochs: 1 }
+          - { lr: "1e-4", epochs: 3 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers peft accelerate -r requirements.txt
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+      - run: python scripts/recipe_lab.py /tmp/real Qwen/Qwen3-0.6B ${{ matrix.lr }} ${{ matrix.epochs }}
