@@ -5,34 +5,22 @@ on:
     branches: [adaption-lab]
 permissions: { contents: read, actions: read }
 jobs:
-  first-look:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - uses: actions/download-artifact@v4
-        with: { path: trained, pattern: "answers-*", run-id: 51444062660, github-token: "${{ github.token }}" }
-      - run: |
-          pip install -q -r requirements-dev.txt && python -m faro.get_model
-          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
-          python scripts/adaption_compare.py /tmp/real trained=trained
   base:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q transformers peft accelerate
+          pip install -q transformers peft accelerate httpx pydantic
           git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
           lscpu | grep -E "Model name|bf16|amx" | cut -c1-120
-      - run: python scripts/adaption_exam.py ask /tmp/real --adapter none --shard ${{ matrix.shard }} --of 8 --out answers-${{ matrix.shard }}.jsonl
+      - run: python scripts/adaption_exam.py ask /tmp/real --adapter none --shard ${{ matrix.shard }} --of 16 --out answers-${{ matrix.shard }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "base-${{ matrix.shard }}", path: "answers-*.jsonl" }
