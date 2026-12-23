@@ -1,0 +1,21 @@
+# Free, only on this branch: totals from the answers that are already in.
+name: compare-now
+on:
+  push:
+    branches: [compare-now]
+permissions: { contents: read, actions: read }
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/download-artifact@v4
+        with: { path: trained, pattern: "answers-*", run-id: 51444062660, github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: base, pattern: "base-*", run-id: 51462434588, github-token: "${{ github.token }}" }
+      - run: |
+          pip install -q -r requirements-dev.txt && python -m faro.get_model
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+          python scripts/adaption_compare.py /tmp/real trained=trained base=base
