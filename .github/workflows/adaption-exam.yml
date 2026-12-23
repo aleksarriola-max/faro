@@ -1,0 +1,46 @@
+# The exam for the model trained with Adaption. By hand. It spends no credits: it downloads the weights and answers here.
+name: adaption-exam
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Adaption run id, or none for the untrained base"
+        default: none
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers peft accelerate adaption==0.21.0
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+      - name: Download the trained weights
+        if: inputs.run != 'none'
+        env: { ADAPTION_API_KEY: "${{ secrets.ADOPTION }}", RUN: "${{ inputs.run }}" }
+        run: |
+          python scripts/adaption_train.py download --run "$RUN"
+          mkdir -p /tmp/adapter && tar -xf model/faro.tgz -C /tmp/adapter && find /tmp/adapter -type f | head -20
+      - env: { ADAPTER: "${{ inputs.run == 'none' && 'none' || '/tmp/adapter' }}" }
+        run: python scripts/adaption_exam.py ask /tmp/real --adapter "$ADAPTER" --shard ${{ matrix.shard }} --of 8 --out answers-${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: "answers-${{ matrix.shard }}", path: "answers-*.jsonl" }
+  score:
+    needs: ask
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: |
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+          pip install -q -r requirements-dev.txt
+          python scripts/adaption_exam.py score /tmp/real answers-*.jsonl

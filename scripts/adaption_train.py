@@ -22,7 +22,7 @@ RUN = ROOT / "data" / "adaption-run.json"
 ap = argparse.ArgumentParser()
 ap.add_argument("action", choices=["cancel", "check", "models", "start", "status", "download"])
 ap.add_argument("--model")
-ap.add_argument("--run", help="the run to cancel")
+ap.add_argument("--run", help="which run, to cancel or download")
 a = ap.parse_args()
 client = Adaption()
 
@@ -63,7 +63,7 @@ elif a.action == "start":
         client.autoscientist.cancel(run.id)
         raise SystemExit("More than one round: cancelled")
 else:
-    rid = json.loads(RUN.read_text())["run_id"]
+    rid = a.run or json.loads(RUN.read_text())["run_id"]
     if a.action == "status":
         print(client.autoscientist.get(rid).to_json())
     else:
