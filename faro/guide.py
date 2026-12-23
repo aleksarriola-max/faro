@@ -125,13 +125,28 @@ PERIL = [
 _PAST = re.compile(r"(?:ya no|no estoy|no estamos|not|never|no longer|estuve|estuvimos|was|were|no hay|there is no|ja nao (?:estou|estamos)|nao ha|nao estamos|ne sommes (?:plus|pas)|ne suis (?:plus|pas)|n'y a pas)\W+(?:\w+\W+){0,2}$")
 
 
+_WHAT_IF = re.compile(  # a question about tomorrow is not a person in danger today
+    r"(?:\b(?:what|how|who|que|quien|como|a quien|o que|quoi|comment|qui)\b[^.!]{0,45}\b(?:if|when|si|cuando|se|quando)\b[^.!?]*\?)|\b(?:if|si|se) (?:the |el |la |a |o |l')?(?:water|river|gas|fire|agua|rio|fuego|eau)\b[^.!?,]*")
+_OVER = re.compile(r"\b(?:out (?:now|safe)|got (?:us|me|him|her|them)? ?out|get out safe|rescued|freed|put out|nobody (?:is )?(?:stuck|trapped)|no one (?:is )?(?:stuck|trapped)|ya (?:sali\w*|estamos fuera|estoy fuera|apagaron|paso)|(?:me|nos) (?:sacaron|rescataron)|rescatad\w+|apagaron|nadie (?:esta |quedo )?atrapad\w*|ja saimos|sorti\w* d'affaire)\b|en (?:la )?otra (?:calle|casa|ciudad)|towns? away|not (?:here|us)\b|barbecue|asado|soup|sopa")
+_STUCK = re.compile(r"\b(?:stuck|locked|trapped|blocked|bloque\w+|coince\w*|encerrad\w+|atrapad\w+|atorad\w+|pres[oa]s?) (?:\w+ ){0,3}?(?:roof|attic|basement|elevator|lift|car|room|house|store|techo|azotea|elevador|ascensor|sotano|carro|cuarto|casa|telhado|porao|elevador|toit|cave|ascenseur)\b|"
+                    r"\b(?:smells?|huele|olor|cheir\w+|sent) (?:\w+ ){0,3}?(?:gas|gaz|rotten eggs)\b|monoxid|\b(?:water|agua|eau) (?:\w+ ){0,5}?(?:chest|neck|waist|pecho|cuello|cintura|peito|poitrine|second floor|segundo piso|windows?|ventanas?)\b|"
+                    r"\b(?:door|puerta|porta|porte)\b (?:\w+ ){0,2}?(?:is |esta |est )?(?:blocked|jammed|stuck|atorada|bloquead\w+|trabada|emperrada)|"
+                    r"\b(?:knock\w*|tapping|banging|golpes|gritos?|grit\w+|calling out|voices?|voces|quejidos?|taper|cri\w+)\b (?:\w+ ){0,5}?(?:under|below|beneath|inside|desde abajo|abajo|debajo|bajo|dentro|adentro|sous)\b")
+
+
+def hidden_peril(text: str) -> bool:
+    """Danger inside a message that sounds calm: "we're fine! just stuck on the roof". FARO is not sure, so it asks and a person looks early."""
+    t = _WHAT_IF.sub(" ", fold(text).replace("’", "'"))
+    return bool(_STUCK.search(t) or any(re.search(p, t) for _, p in PERIL)) and not _OVER.search(t)
+
+
 _OTHERS_ALIVE = re.compile(r"\balive\b|\bstill hear|\bviv[oa]s?\b (?:bajo|debajo|entre|sous|debaixo|embaixo)|oimos|on entend")  # the writer is fine, someone under the rubble is not
 _BODIES = re.compile(r"\b(?:dead|bod(?:y|ies)|cadavers?|corpses?|deads|muertos|cuerpos|cadaveres|corps|mortos|corpos)\b")
 
 
 def peril(text: str, intent: str) -> str | None:
     """What threatens this person now, or None. People who are safe or offering help are never in it."""
-    t = fold(text)
+    t = _WHAT_IF.sub(" ", fold(text).replace("’", "'"))
     if intent not in ("help", "medical", "search") and not (intent in ("other", "safe") and _OTHERS_ALIVE.search(t)):
         return None
     for name, pattern in PERIL:

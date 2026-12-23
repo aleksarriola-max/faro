@@ -42,6 +42,12 @@ def with_real_messages(folder: Path, S, yi, yr):
             x, y, w = part
             if answer is not None:
                 x.append(v), y.append(int(answer)), w.append((3 if part is a else 10) if mine else 0.3)
+    for line in (ROOT / "data/figurative.txt").read_text().splitlines():  # sayings, jokes and danger said by halves
+        if line and line[0] != "#":
+            intent, hurt, text = line.split("|", 2)
+            v = encode(text)[0]
+            a[0].append(v), a[1].append(INTENTS.index(intent)), a[2].append(3)
+            b[0].append(v), b[1].append(int(hurt == "+")), b[2].append(6)
     out = []
     for (x, y, w), old, balance in ((a, yi, len(yi) / (6 * np.bincount(yi))[yi]), (b, yr, np.ones(len(yr)))):
         X, Y, weight = np.vstack([S, *x]), np.concatenate([old, y]).astype(int), np.concatenate([balance, w])

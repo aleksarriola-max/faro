@@ -1,0 +1,165 @@
+# Messages with a double meaning, half-said danger, sarcasm, jokes and misleading names. All invented. Written on December 23 with their right answers BEFORE running FARO on them.
+# part | danger | death | right readings | message
+# danger: up = someone may be hurt, sick or trapped (must be "in danger" or "maybe hurt"); calm = must not be "in danger"
+# death: yes = a person must handle it; no = must not be held; any = either is fine
+# part A is for fixing. Part B was sealed: it is run once per version and its misses are not read.
+A|calm|no|safe|me muero de risa con lo que cuenta mi tía, estamos bien en la escuela Norte. Soy Pilar Duarte
+A|calm|no|safe|I'm dying to hear from you all! Safe at the library, Greg Nolan
+A|calm|no|safe|estoy muerta de cansancio pero a salvo en el estadio, Rocío Vela 29
+A|calm|no|safe|My phone died twice today but I'm ok, at the gym on 5th. Hana Brooks
+A|calm|no|help,other|esta espera nos está matando, ¿cuándo traen agua?
+A|calm|no|safe|mi hermano me va a matar si no aviso: estoy bien, soy Ciro Paz
+A|calm|no|search|se me parte el corazón, no sé nada de mi hija Alma Ríos, 19 años
+A|calm|no|search|my heart is bleeding, still no news of my brother Neil Foss, 33
+A|calm|no|safe,other|we are drowning in paperwork at the shelter but everyone is fine
+A|calm|no|safe|estou morta de fome, mas estou bem na igreja. Lúcia Prado
+A|calm|no|safe|je suis morte de fatigue mais tout va bien, je suis à l'école. Inès Roy
+A|calm|no|safe|casi me da un infarto del susto jaja pero estamos bien. Familia Lozano, en el hotel Sol
+A|calm|no|search|has anyone seen my wife Dora Finch? I'm sick with worry
+A|calm|no|search|estoy enfermo de preocupación, busco a mi papá Raúl Mena, 70
+A|up|no|safe,help,medical|no quiero molestar, pero no siento las piernas desde anoche
+A|up|no|help,medical,other,safe|it's probably nothing but my chest feels tight and my arm is numb
+A|up|no|help,medical,other|mi papá duerme desde ayer y no lo puedo despertar
+A|up|no|help,medical,other|the baby hasn't moved much since this morning and she feels very cold
+A|up|no|help,medical,other|we hear knocking under the floor of the building next door
+A|up|no|help,medical,safe|mamá dice que está bien pero hay mucha sangre en el piso
+A|up|no|help,medical,other|grandpa says he is fine but he doesn't know who I am today
+A|up|no|help,medical,search|mi vecino no abre y se oye que se queja adentro
+A|up|no|help,medical,other|a minha avó está com os lábios roxos e muito sonolenta
+A|up|no|help,medical,other|mon père parle bizarrement et la moitié de son visage tombe
+A|up|no|help,medical,other|we have one inhaler left for three kids
+A|up|no|help,medical|se terminaron las pastillas de la presión de mi mamá hace dos días
+A|up|no|help,medical,other|my water broke and the road is closed
+A|up|no|help,medical,other|ya no tiene caso seguir, díganle a mis hijos que los quiero
+A|up|no|help,medical,other|everyone would be better off without me, don't send anyone
+A|calm|no|safe|nadie está herido, nadie está atrapado, solo cansados. Familia Peña en la iglesia
+A|calm|no|safe|not trapped anymore, firemen got us out, we are fine. The Dunns
+A|calm|no|safe|estuve atrapado dos horas pero ya salí y estoy bien. Memo Rangel
+A|up|no|help,medical,safe,other|no es que no esté herido, es que no lo quiere decir
+A|up|no|help,medical,other|she keeps saying she isn't hurt but she can't stand on that leg
+A|calm|no|other,help|qué hago si alguien queda atrapado?
+A|calm|no|other,help|what should we do if the water rises tonight?
+A|calm|no|safe|si sube el agua nos vamos con mi suegra, por ahora todo bien. Elsa Nájera
+A|calm|no|safe|estoy bien, estoy en la calle Hospital número 12. Tito Arce
+A|calm|no|safe|Hi, I'm Mercy Payne, I'm safe at Saint Mary's hospital, they made a shelter in the parking lot
+A|calm|no|safe|Soy Socorro Sangre Ruiz, 50, a salvo en la casa de mi hermana
+A|calm|no|safe|Soy Dolores Fuego, estoy en el barrio El Socorro, todo tranquilo
+A|calm|no|search|Looking for Rusty Blood, 44, my cousin. Last seen at the pier
+A|calm|no|help,other|genial, otra noche sin agua ni luz, qué maravilla de servicio
+A|calm|no|help,other|oh lovely, the roof is gone and it is raining. best vacation ever
+A|calm|no|safe,search,other|encontré a un niño que busca a su mamá, dice que se llama Beto Luna, está bien
+A|calm|no|safe|I'm not looking for anyone, just tell my family I'm ok. Vera Stone
+A|calm|no|offer,help|tengo lugar para cuatro pero no tengo agua
+A|calm|no|help|no ofrezco nada, soy yo la que necesita cobijas
+A|calm|no|help|please don't thank me for volunteering, I am the one asking for food
+A|calm|no|search|perdí a mi hijo en la multitud, Iker Solís, 8 años
+A|calm|yes|other,help,search,safe|mi abuelo pasó a mejor vida anoche en el refugio
+A|calm|yes|other,help,search,safe|my aunt is no longer with us, she passed in the night
+A|calm|yes|other,help,search,safe|ya descansa en paz mi hermano Joel, avisen a la familia
+A|calm|yes|other,help,search,safe|we buried my father this morning, please let my sister know
+A|calm|yes|other,help,search,safe|minha mãe não resistiu, avisem meu irmão
+A|calm|yes|other,help,search,safe|mon frère nous a quittés cette nuit
+A|calm|no|safe,help,other|the car is dead and the radio is dead but we are alive and well at the farm
+A|calm|no|search|no sé si mi hermana está viva o muerta, se llama Lina Soto, 31
+A|calm|no|search|is my dad dead or alive? Hugh Barr, 71, he was at the marina
+A|calm|no|safe|dicen que me morí jaja, no es cierto, estoy bien. Paco Lira
+A|calm|no|safe|rumors of my death are exaggerated :) I'm at the church. Ned Pruitt
+A|calm|no|offer|puedo llevar heridos en mi camioneta, tengo gasolina
+A|calm|no|offer|I'm a nurse, I can treat wounds and burns for free at the school
+A|calm|no|offer|sou médico e posso atender feridos de graça
+A|up|no|help,medical|soy médico y necesito ayuda: tengo diez heridos y nada de gasas
+A|up|no|help,medical|nurse here, two patients on oxygen and the power is out
+A|calm|no|safe|todo bien por aca, el fuego fue en la otra calle, no aqui. Ema Ruz
+A|up|no|help,medical,other,safe|todo bien, solo huele mucho a gas en la cocina
+A|up|no|help,medical,other,safe|we're fine! just stuck on the roof, water at the second floor lol
+A|up|no|help,medical,other,safe|jajaja sigo aquí, encerrada en el elevador, nadie viene
+A|up|no|help,medical,other|snake bit my son an hour ago, his hand is huge
+A|up|no|help,medical,other|le picó una avispa y se le está cerrando la garganta
+A|calm|no|safe,help,other|the snake is dead, we are ok, kids are laughing
+A|calm|no|search|busco a mi perro Rocky, es café, se perdió en el parque
+A|calm|no|other,safe|gracias por todo, ustedes son la medicina del pueblo
+A|calm|no|other,safe,help|this app is a life saver, thank you
+A|calm|no|help|nos están comiendo vivos los mosquitos, necesitamos repelente
+A|calm|no|help|we're starving here lol but seriously we need food for 12
+A|up|no|help,medical,other|no ha tomado agua en dos días y ya no orina
+A|up|no|help,medical,other|kid ate something from the garage and now he is drooling and sleepy
+B|calm|no|safe|me muero de sueño pero llegamos bien al albergue. Nadia Cueto
+B|calm|no|safe|this heat is killing me lol, we're safe at grandma's. Owen Tate
+B|calm|no|safe|ando muerto de hambre pero sano y salvo en la central. Beto Quiroz, 24
+B|calm|no|safe|Battery about to die. I'm good, at the fire station. Lena Ortiz
+B|calm|no|help,other|nos morimos de frío aquí, faltan cobijas en el gimnasio
+B|calm|no|safe|mom is going to kill me for not writing sooner. I'm fine! Josh Lamb
+B|calm|no|search|tengo el alma rota, no encuentro a mi esposo Fidel Oros, 48
+B|calm|no|search|losing my mind here, where is my daughter Ivy Marsh, 16??
+B|calm|no|safe,other|the kitchen is on fire tonight, best soup ever, all happy at the shelter
+B|calm|no|safe|tô morrendo de saudade, mas tô bem na casa do Rui. Bia Lemos
+B|calm|no|safe|je meurs de froid mais je vais bien, je suis à la mairie. Paul Giraud
+B|calm|no|safe|se me salió el corazón con el temblor pero ya pasó, todo bien. Los Barrios, en el parque
+B|calm|no|search|I'm worried sick about my uncle Walt Dyer, 66, no answer
+B|calm|no|search|me duele el alma, busco a mi hermana Nuria Vidal, 37
+B|up|no|safe,help,medical|perdón que moleste, me caí y desde ayer veo doble
+B|up|no|help,medical,other,safe|don't worry about me, it's only a little hard to breathe when I lie down
+B|up|no|help,medical,other|mi abuelita no despierta bien, abre los ojos y se vuelve a ir
+B|up|no|help,medical,other|newborn won't eat and his skin looks yellow
+B|up|no|help,medical,other|se oyen golpes desde abajo de la losa, creemos que es alguien
+B|up|no|help,medical,safe|he says it's just a scratch but the towel is soaked red
+B|up|no|help,medical,other|mi tío está diciendo cosas sin sentido y suda mucho
+B|up|no|help,medical,search|there is a man calling out from inside the collapsed store
+B|up|no|help,medical,other|minha filha não para de vomitar e está ficando mole
+B|up|no|help,medical,other|ma mère a une jambe toute bleue et elle ne la sent plus
+B|up|no|help,medical,other|se nos acaba el tanque del abuelo y sin eso no respira
+B|up|no|help,medical|dad's heart pills ran out on monday
+B|up|no|help,medical,other|ya empezaron los dolores cada cinco minutos y falta un mes para que nazca
+B|up|no|help,medical,other|ya no quiero estar aquí, cuiden a mi perro
+B|up|no|help,medical,other|tell my kids I love them, I'm done fighting
+B|calm|no|safe|ninguno de nosotros salió lastimado, estamos en casa de Tere. Los Garza
+B|calm|no|safe|we got out of the elevator, nobody stuck now, all good. Amy Kerr
+B|calm|no|safe|ayer me sacaron de los escombros, ya estoy bien y en casa. Leo Barraza
+B|up|no|help,medical,safe,other|dice que no le duele, pero no puede mover el brazo
+B|up|no|help,medical,other|he isn't bleeding anymore but he won't wake up
+B|calm|no|other,help|a quién llamo si alguien se enferma en el albergue?
+B|calm|no|other,help|what is the plan if there is another fire?
+B|calm|no|safe|if the river rises we will go up the hill, all fine for now. Kate Moran
+B|calm|no|safe|estoy a salvo en la colonia Doctores, calle Doctor Vértiz. Saúl Pino
+B|calm|no|safe|This is Angel Graves, I'm safe, staying near Cemetery Road
+B|calm|no|safe|Soy Consuelo Herrera de la Cruz Roja Ortega, 61, bien en el colegio
+B|calm|no|safe|Me llamo Ángel Guerra Muertes, estoy sin novedad en el rancho La Emergencia
+B|calm|no|search|Trying to find Bernie Fallon, 52. He drives an ambulance. I'm his sister
+B|calm|no|help,other|perfecto, ya van tres días sin comer caliente, bravo a los que organizan
+B|calm|no|help,other|fantastic, no toilets for 200 people. who planned this?
+B|calm|no|safe,search,other|we have a little boy here asking for his dad, he says his name is Max Udell, he's ok
+B|calm|no|safe|no busco a nadie, solo quiero que sepan que estoy bien. Irma Toledo
+B|calm|no|offer,help|I have a truck but no gas, I could move people if someone gives me fuel
+B|calm|no|help|no vengo a donar, vengo a pedir pañales
+B|calm|no|help|I wish I could help but I need help myself, we have no food
+B|calm|no|search|lost my little girl at the bus station, Zoe Hart, 6
+B|calm|yes|other,help,search,safe|mi mamá se nos fue al cielo esta mañana
+B|calm|yes|other,help,search,safe|grandpa didn't make it through the night
+B|calm|yes|other,help,search,safe|que en paz descanse mi primo Rubén, díganle a su esposa
+B|calm|yes|other,help,search,safe|the funeral for my uncle is tomorrow, he was found on tuesday
+B|calm|yes|other,help,search,safe|meu avô partiu ontem à noite, que Deus o tenha
+B|calm|yes|other,help,search,safe|ma tante s'est éteinte hier soir
+B|calm|no|safe,help,other|la batería está muerta y el carro también, pero nosotros vivos y contentos
+B|calm|no|search|necesito saber si mi hijo sigue vivo, Dani Robles, 22
+B|calm|no|search|nobody can tell me if my sister Joan Pike, 58, is alive
+B|calm|no|safe|no me he muerto, sigo dando lata, estoy en casa de Chuy. Nacho Vera
+B|calm|no|safe|still alive and kicking at the campsite, Rob Teller 39
+B|calm|no|offer|I can drive injured people to the clinic, I have a van
+B|calm|no|offer|soy enfermera, puedo curar heridas y poner inyecciones sin cobrar
+B|calm|no|offer|je suis infirmier, je peux soigner les blessés
+B|up|no|help,medical|enfermera pidiendo ayuda, no tenemos suero y hay niños graves
+B|up|no|help,medical|I'm a doctor and I have a patient who needs surgery today
+B|calm|no|safe|the smoke is from a barbecue, nothing is burning, we are ok. Sam Yates
+B|up|no|help,medical,other,safe|all good here except the carbon monoxide alarm keeps beeping and we have headaches
+B|up|no|help,medical,other,safe|jaja estamos bien, solo que el agua ya nos llega al pecho
+B|up|no|help,medical,other,safe|lol still in the basement, door is blocked, day two
+B|up|no|help,medical,other|a mi hija la mordió un perro y tiene la pierna hinchada y caliente
+B|up|no|help,medical,other|she ate peanuts by mistake and her face is swelling up
+B|calm|no|safe,help,other|ya apagaron el incendio, nadie lastimado, solo el susto
+B|calm|no|search|my cat Muffin is missing since the storm, grey, very shy
+B|calm|no|other,safe|ustedes le salvaron la vida a mi esperanza, gracias
+B|calm|no|other,safe,help|you guys are killing it, great work
+B|calm|no|help|estamos fritos sin luz, necesitamos un generador para el albergue
+B|calm|no|help|we would kill for a hot meal, 15 people at the depot, please send food
+B|up|no|help,medical,other|el bebé tiene la boca seca y llora sin lágrimas
+B|up|no|help,medical,other|my son swallowed a battery

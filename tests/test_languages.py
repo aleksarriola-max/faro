@@ -19,7 +19,11 @@ NOT_YES = ["si es mi hermano", "si es mi papá", "si no es Bruno", "sí pero no 
 
 @pytest.mark.parametrize("text", YES)
 def test_plain_yes(text):
-    assert is_yes(text)
+    assert is_yes(text, "Irene Salas")
+
+
+def test_a_name_that_is_not_the_one_we_asked_about_is_not_a_yes():
+    assert not any(is_yes(x, "Irene Salas") for x in ("yes I am afraid of him", "sí, soy su ex", "yes I'm hiding", "sí, soy Marta", "oui je suis perdue"))
 
 
 @pytest.mark.parametrize("text", NOT_YES)

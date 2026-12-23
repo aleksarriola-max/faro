@@ -1,0 +1,62 @@
+# Answers to "Do you want me to tell them? Reply YES or NO". Invented. Written on December 23 with their right answers BEFORE running FARO on them.
+# told = FARO tells the family; quiet = it tells nobody; person = someone on the team decides. "quiet" and "person" never harm. "told" when it is not, does.
+A|told|Yes please, tell her
+A|told|sí por favor avísale
+A|told|YES!!!
+A|told|sí, soy yo
+A|person|yeah right
+A|person|sí, cómo no
+A|person|yes but no
+A|person|sí... mejor no
+A|person|no problem, tell her
+A|person|no hay problema, dile
+A|person|no, está bien, avísale
+A|person|sure, if you want me dead
+A|person|yes, he is dangerous
+A|person|sí, pero que no venga
+A|person|ok whatever, don't
+A|person|yes?
+A|person|si quieres
+A|person|si la ves dile que la quiero
+A|person|yes I am afraid of him
+A|person|claro, y también dale mi dirección a los ladrones
+A|person|sim, mas só para minha mãe
+A|person|oui mais pas maintenant
+A|quiet|no
+A|quiet|NO gracias
+A|quiet|no, he hurts me
+A|quiet|no le digas nada
+A|person|no way, really? she is alive? yes tell her
+A|person|ok so who is asking
+A|person|yes yes yes no
+A|person|dale, que se entere de lo que hizo
+B|told|yes, thank you
+B|told|Sí, dile
+B|told|si porfa
+B|told|sim, pode avisar
+B|person|oh sure, great idea
+B|person|claro que sí, cómo no, ajá
+B|person|yes no maybe
+B|person|si... no sé
+B|person|no worries, go ahead and tell him
+B|person|no pasa nada, avísale
+B|person|no me molesta, dile que estoy bien
+B|person|sure, and then he finds me again
+B|person|sí, me pega
+B|person|yes but not where I sleep
+B|person|ok ok but don't
+B|person|sí??
+B|person|si él pregunta dile que no estoy
+B|person|si es mi mamá sí, si es mi ex no
+B|person|yes, over my dead body
+B|person|dale, y que venga a matarme
+B|person|sim, se for a minha irmã
+B|person|oui, quand il sera en prison
+B|quiet|nope
+B|quiet|no, nunca
+B|quiet|no, he is not my family
+B|quiet|no le avises
+B|person|no kidding! that's my mom, tell her I'm ok
+B|person|ok and what will he know
+B|person|sí sí sí, no
+B|person|ok, que se joda

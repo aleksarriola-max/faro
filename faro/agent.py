@@ -58,14 +58,25 @@ def hide(text: str) -> str:
     return _PHONE.sub("[hidden]", _EMAIL.sub("[hidden]", text))
 
 
-def is_yes(text: str) -> bool:
-    """Only a plain yes counts. "Yes but don't say where I am", "yes?" and "si es mi hermano" go to a person."""
+_NO_BUT = re.compile(r"\b(?:problem\w*|worries|kidding|way|molesta|pasa nada|importa|esta bien|mind)\b|\b(?:yes|si|dile|digale|avis\w+|tell|go ahead|diga|pode|dites|dis)\b")
+
+
+def is_no(text: str) -> bool:
+    """A no closes the door for good, so "no problem, tell her" is not one: it goes to a person."""
+    t = fold(text).replace("’", "'")
+    rest = _NO.sub(" ", t, count=1)
+    return bool(_NO.match(t)) and not (_NO_BUT.search(rest) and not re.search(r"\b(?:no|not|don'?t|never|nunca|nao|ne|pas) (?:(?:le|les|lo|la|se|me|nos|te|lui|leur|ever|to|quiero que|want to|want you to) )*(?:dig\w+|avis\w+|tell|dites|dis)\b|\bnada\b", t))
+
+
+def is_yes(text: str, person: str = "") -> bool:
+    """Only a plain yes counts. "Yes but don't say where I am", "yes?" and "si es mi hermano" go to a person.
+    "Yes, I am Ana" counts only when that is the name we asked about: "yes, I am afraid of him" looks the same."""
     t = fold(text).replace("’", "'")
     if not _YES.match(t) or "?" in t:
         return False
     rest = _ITS_ME.sub(" ", re.sub(r"[\d.,;:!()-]+", " ", _YES.sub(" ", t, count=1))).strip()
     name = _MY_NAME.search(rest)
-    if name and not set(name.group(1).split()) & _DOUBT:
+    if name and set(name.group(1).split()) <= set(re.findall(r"[^\W\d_]+", fold(person))):
         rest = rest[:name.start()]
     return all(w in _POLITE for w in re.findall(r"[^\W_]+", rest)) and len(t.split()) <= 8
 
@@ -529,19 +540,20 @@ class Agent:
         self.s.run("UPDATE cases SET message_id=?, updated=? WHERE id=?", mail["id"], self.clock(), m["found"])
         found = self.case(m["found"])
         lang = found["facts"]["language"]
-        if _NO.match(fold(text)):
+        yes = is_yes(text, " ".join(x["name"] or "" for x in (m["found_person"], m["sought_person"]) if x))
+        if is_no(text):
             self._state(m, "declined", actor="sender")
             if not m["proxy"]:
                 self.s.run("INSERT OR IGNORE INTO blocks VALUES(?,?,?)", _hash(self.case(m["sought"])["sender"]), _hash(found["sender"]), self.clock())
             self._say(found, f"match:{m['id']}:declined", replies.note(lang, "declined"))
             self._next_for(m["sought"])
-        elif is_yes(text) and not self._minor(m):
+        elif yes and not self._minor(m):
             self._connect(m, confirmed=True, actor="sender", why="replied yes")
         else:
-            why = "a minor is involved" if is_yes(text) else "the answer was not a plain yes"
+            why = "a minor is involved" if yes else "the answer was not a plain yes"
             self.s.run("UPDATE cases SET text=text||char(10)||char(10)||? WHERE id=?", text, found["id"])
             self._state(m, "approval", why, "sender")
-            self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(is_yes(text)), m["id"])
+            self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(yes), m["id"])
             self._say(found, f"match:{m['id']}:review", replies.note(lang, "review"))
         self._advance(m["found"])
 

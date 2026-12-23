@@ -1,0 +1,141 @@
+# Sayings, jokes and half-said danger, written to teach the reader. None is in data/tricky.txt. All invented.
+# intent (- = not taught) | + someone is hurt, sick or trapped, - nobody is | message
+safe|-|I'm dead tired but we made it to the shelter, all of us fine
+safe|-|this line is killing my back haha, we are safe at the school
+safe|-|I nearly had a heart attack when the lights went out, but we're ok
+safe|-|I could eat a horse, otherwise we are doing great at the hall
+safe|-|we laughed until it hurt, everyone is safe here
+safe|-|my charger died, using a neighbor's phone, I'm fine at home
+safe|-|the storm scared me to death but nothing happened to us
+safe|-|I'm bored to death at the gym, safe and dry
+safe|-|you'd have a stroke if you saw my hair, but I'm fine mom
+safe|-|we survived! tired, dirty and happy at my cousin's place
+safe|-|my feet are killing me from walking but I got here safe
+safe|-|muerta de frío pero bien, estamos en el salón comunal
+safe|-|me morí de miedo anoche, ya pasó, estamos bien en casa
+safe|-|casi se me sale el corazón, pero todos estamos completos y bien
+safe|-|traigo los pies destrozados de caminar pero llegué bien al refugio
+safe|-|me duele la panza de tanto reír con los niños, todo tranquilo
+safe|-|se murió mi cargador, escribo del celular de un vecino, estoy bien
+safe|-|mi jefe me va a matar por no avisar, estoy bien en la terminal
+safe|-|seguimos vivitos y coleando en la casa de la abuela
+safe|-|morri de rir com as crianças, estamos todos bem no ginásio
+safe|-|quase tive um ataque do coração com o trovão, mas estou bem
+safe|-|estou morto de cansaço, cheguei bem na casa da minha irmã
+safe|-|j'ai failli avoir une crise cardiaque avec le bruit, mais tout va bien
+safe|-|on est morts de rire ici, tout le monde va bien à la salle
+safe|-|je suis crevée mais en sécurité chez ma soeur
+safe|-|we were stuck in traffic for six hours but arrived safe
+safe|-|we were trapped by the snow yesterday, today the road is open and we are home
+safe|-|ayer nos rescataron del techo, ya estamos secos y bien
+safe|-|me sacaron del elevador hace rato, todo en orden
+safe|-|they took a splinter out of my finger, that's all, we are fine
+safe|-|I live on Doctor Street and I'm safe here
+safe|-|estoy bien en la avenida del Hospital Viejo, junto a la panadería
+safe|-|we are sleeping in the lobby of the hospital because it has power, nobody is ill
+safe|-|estamos en el patio de la clínica porque ahí hay luz, todos sanos
+safe|-|Soy Milagros Salvador, estoy en la colonia Emergencia, bien
+safe|-|I'm Grace Coffin, I'm ok at my son's house
+safe|-|the dog bit the couch, not us, we are all ok here
+safe|-|the fire was two towns away, we only saw smoke, we're safe
+search|-|I'm going crazy with worry, where is my son Eli Crane, 15
+search|-|my heart is broken, nobody has seen my sister May Tully
+search|-|estoy desecha, no encuentro a mi mamá Berta Ochoa, 72
+search|-|me va a dar algo si no aparece mi hijo Saúl Mota, 11
+search|-|no como ni duermo de la angustia, busco a mi novia Karen Lugo
+search|-|estou doente de preocupação, procuro meu filho Caio Reis
+search|-|je suis malade d'inquiétude, je cherche ma fille Zoé Blanc
+search|-|we got separated in the crowd, my daughter Lily Penn is 7
+search|-|se me soltó de la mano en la plaza, mi niño Teo Vargas de 5 años
+search|-|is my brother alive? his name is Kurt Boyle, please anyone
+search|-|quiero saber si vive mi papá, Eusebio Lara, 80
+search|-|looking for Doctor Hurt, he is my uncle, first name Alan
+search|-|busco a Sanador Enfermo Díaz, es mi compadre
+search|-|my turtle got lost, green, name is Speedy
+help|-|we're roasting in here, we need fans for the tent
+help|-|the bugs are eating us, please send spray and nets
+help|-|nos estamos asando en la carpa, necesitamos ventiladores
+help|-|estamos ahogados de trabajo en la cocina, manden manos
+help|-|we are drowning in dirty dishes, we need soap and water for 80 people
+help|-|what a joke, four days and still no blankets
+help|-|qué bonito, prometieron comida y no llegó nada
+help|-|great service, zero toilets, thanks for nothing
+help|-|no soy voluntario, soy damnificado, necesito ropa
+help|-|I am not donating, I am asking for diapers
+help|-|I came to ask for food, not to give it
+help|-|quisiera ayudar pero soy yo quien pide ayuda, no tenemos agua
+help|-|I'd offer you something but we have nothing, please send food
+offer|-|I'm a paramedic, I can look after injured people, where do I go
+offer|-|tengo una ambulancia vieja y puedo trasladar heridos
+offer|-|soy doctora, atiendo gratis a quien esté enfermo en el parque
+offer|-|sou enfermeira, posso cuidar de doentes no abrigo
+offer|-|je suis médecin, je peux aider les malades gratuitement
+offer|-|I have first aid kits to give away
+offer|-|regalo medicinas que me sobraron, están cerradas
+other|-|how do I help someone if they faint?
+other|-|qué se hace si alguien se corta feo?
+other|-|what happens if the gas leaks one day?
+other|-|cómo se cura una quemada, es para la escuela
+other|-|this service is a lifesaver, thanks
+other|-|son unos ángeles, me salvaron el día
+other|-|you are the heart and the lungs of this town, thank you
+other|-|vocês são o remédio desta cidade, obrigado
+other|-|great job people, you are on fire
+other|-|qué padre servicio, están que arden
+medical|+|sorry to bother you, I can't feel my left hand since the fall
+medical|+|it's nothing serious I think, I just keep passing out
+medical|+|no es para tanto pero ya van tres veces que me desvanezco
+medical|+|perdonen la molestia, no puedo mover el cuello desde que me pegó la viga
+medical|+|my husband is talking nonsense and his mouth is crooked
+medical|+|mi papá tiene la cara chueca y no levanta el brazo
+medical|+|she fell asleep hours ago and I can't get her to open her eyes
+medical|+|mi hermana no reacciona aunque le hablo fuerte
+medical|+|the little one is limp and won't cry
+medical|+|la niña está como trapo, no llora ni se mueve
+medical|+|his lips are turning purple
+medical|+|tiene las uñas moradas y respira cortito
+medical|+|o meu avô não acorda e está gelado
+medical|+|ele fala enrolado e um lado do rosto caiu
+medical|+|ma grand-mère ne répond plus quand je lui parle
+medical|+|il a les lèvres bleues et il tremble
+medical|+|grandma ran out of her blood thinner on sunday
+medical|+|ya no hay pastillas para el corazón de mi suegro
+medical|+|we are down to the last dose of his seizure medicine
+medical|+|se acabó el tanque de mi mamá y se está poniendo azul
+medical|+|the contractions started and the bridge is out
+medical|+|se me rompió la fuente y no pasa ni un carro
+medical|+|minha bolsa estourou e a estrada fechou
+medical|+|j'ai perdu les eaux et la route est coupée
+medical|+|he has not peed since yesterday and he is very sleepy
+medical|+|my girl drank something from under the sink
+medical|+|mi niño se tomó algo del bote de limpieza y babea
+medical|+|a spider bit her and her arm is black now
+medical|+|lo picó un alacrán y no puede tragar
+medical|+|his tongue is swelling after he ate shrimp
+medical|+|a cut on my foot smells bad and I am shaking
+medical|+|she says she's fine but there is blood everywhere
+medical|+|dice que no es nada pero dejó un charco de sangre
+medical|+|he swears he isn't hurt but he can't lift his arm
+medical|+|no quiere que diga nada, pero trae un fierro clavado en la pierna
+medical|+|I have headaches and the heater is on inside, the kids are dizzy
+medical|+|prendimos el anafre adentro y ahora todos tenemos mareo
+medical|+|there is no point anymore, look after my cat
+medical|+|ya no quiero seguir con esto, perdónenme todos
+medical|+|they would be happier if I was gone
+medical|+|tomei todos os comprimidos, me desculpem
+medical|+|je n'en peux plus, je veux que tout s'arrête pour toujours
+medical|+|I'm a nurse and I need help, I have six people bleeding
+medical|+|somos médicos, no tenemos anestesia y hay dos operaciones
+help|+|haha still up on the roof, waters at the windows, send a boat maybe
+help|+|todo tranquilo, nomás que no podemos abrir la puerta desde ayer
+help|+|we are fine, just locked in the store freezer room, no key
+help|+|seguimos en el ascensor, ya nos aprendimos los botones jaja
+help|+|estamos bem, só que presos no porão desde ontem
+help|+|on va bien mais on est bloqués dans la cave depuis hier
+help|+|someone is tapping on the pipes under the collapsed school
+help|+|se escucha a alguien gritar abajo de la casa caída
+help|+|on entend quelqu'un taper sous les pierres
+help|+|there is a smell of rotten eggs by the stove, we are okay though
+help|+|estamos bien pero la casa huele a gas desde la mañana
+help|+|a man is waving from a car in the river
+help|+|un señor sigue adentro de la casa que se quemó

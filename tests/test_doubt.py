@@ -9,11 +9,11 @@ READER = Understander()
 
 def room(lang="en"):
     r = Room(READER, lang=lang)
-    mine = ("we need", "there are people here", "necesitamos", "I'm Dana", "Looking for my sister Dana")  # the room already has other people in it
+    mine = ("we need", "all good here", "necesitamos", "I'm Dana", "Looking for my sister Dana")  # the room already has other people in it
     return r, lambda who: [m["text"] for m in r.state()["boxes"].get(who, []) if m["from"] == "faro"], lambda: [c for c in r.state()["cases"] if c["text"].startswith(mine) and "at the church" not in c["text"] and "iglesia" not in c["text"]]
 
 
-DOUBT = "there are people here who need care"
+DOUBT = "all good here! just stuck on the roof lol"
 
 
 def test_a_doubt_goes_before_the_rest_and_faro_asks():
@@ -21,7 +21,7 @@ def test_a_doubt_goes_before_the_rest_and_faro_asks():
     r.send("dana", "we need blankets at the school")
     r.send("joe", DOUBT)
     first = cases()[0]
-    assert first["text"].startswith("there are people here") and first["facts"]["doubt"] and not first["facts"]["medical"]
+    assert first["text"].startswith("all good here") and first["facts"]["doubt"] and not first["facts"]["medical"]
     assert box("joe")[0].startswith("Is someone hurt") and "Reply URGENT" in box("dana")[0] and not box("dana")[0].startswith("Is someone hurt")
 
 
