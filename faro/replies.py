@@ -130,7 +130,7 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
     if missing:
         items = [say(lang, m) for m in missing]
         ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
-    return _wrap(lang, note or "", "\n".join(lines), then, ask)
+    return _wrap(lang, note or "", then, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
 
 
 def narrow(lang: str, sought: dict) -> str:

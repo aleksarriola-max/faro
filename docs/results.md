@@ -62,3 +62,13 @@ The same authors wrote these lists and the rules, so real emails will be harder.
 ## Bad signal
 
 On a slow phone line (400 kbit/s) the first page can be read in about 2 seconds, and FARO's question arrives about 3 seconds after sending. On 60 kbit/s it takes about 10 and 14 seconds. If the signal drops, the page tries again by itself.
+
+## Many visitors at once
+
+On a two-core machine, visitors who all play the whole scene in the same second:
+
+| Visitors | All finished | Usual wait per step |
+| --- | --- | --- |
+| 20 | 20 | 0.2 s |
+| 100 | 100 | 1 s |
+| 300 | 300 | 3.6 s |

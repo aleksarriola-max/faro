@@ -83,3 +83,16 @@ def test_the_stories_work_in_both_languages():
             if story == "urgent":
                 assert any(x["facts"]["medical"] and "insulin" in x["text"] and x["priority"] <= 1 for x in s["cases"])
                 assert any(x["review"] and "death" in x["review"] for x in s["cases"]), lang
+
+
+def test_every_reason_has_simple_words_in_both_languages():
+    import re
+    from pathlib import Path
+    root = Path(web.__file__).parent
+    said = set()
+    for f in ("match.py", "skeptic.py"):
+        said |= set(re.findall(r'"((?:[a-z]+ )+[a-z]+)"', (root / f).read_text()))
+    js = (root / "static/app.js").read_text()
+    for reason in ("first name matches", "surname matches", "age matches", "the middle names differ", "same place mentioned"):
+        assert reason in said and js.count(f'"{reason}": "') == 2, reason
+    assert js.count("apart: ") == 2

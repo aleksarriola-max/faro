@@ -1,6 +1,7 @@
 """A private sandbox per visitor: same agent, same rules, fictional people, mail that never leaves the page."""
 from __future__ import annotations
 
+import copy
 import threading
 import time
 
@@ -31,6 +32,27 @@ LIMIT = 40
 OPS = {"mail": "send", "correct": "correct", "take": "take", "decide": "decide"}
 
 
+class Remembering:
+    """The letters that open every room are always the same: read them once. What a visitor writes is never kept here."""
+
+    def __init__(self, reader):
+        self.reader = reader
+        self.known = reader.__dict__.setdefault("_opening", {})
+
+    def __getattr__(self, name):
+        return getattr(self.reader, name)
+
+    def __call__(self, text: str):
+        if text not in OPENING:
+            return self.reader(text)
+        if text not in self.known:
+            self.known[text] = self.reader(text)
+        return copy.deepcopy(self.known[text])
+
+
+OPENING = {text for _, _, text in SEED + SEED_EN}
+
+
 class Room:
     """Everything a visitor did is in `journal`, and the page keeps a copy. A server that has never seen this visitor
     (it slept, or another machine answered) plays the journal again and arrives at the same room."""
@@ -39,7 +61,7 @@ class Room:
         self.lang = "en" if lang == "en" else "es"
         self.now, self.start, self.events = None, start or time.time(), []
         self.mail = LocalMail()
-        self.agent = Agent(Store(":memory:"), understander, self.mail, clock=lambda: self.now or time.time())
+        self.agent = Agent(Store(":memory:"), Remembering(understander), self.mail, clock=lambda: self.now or time.time())
         self.lock = threading.Lock()
         self.letters: list[dict] = []
         self.threads: dict[str, str] = {}

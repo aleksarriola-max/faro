@@ -20,7 +20,7 @@ const T = {
     doubt: "FARO is not sure about this one", take: "I have it", taken: (w) => w ? `Taken by ${w}` : "You have this case", letgo: "Let it go", whole: "FARO saw this in the whole message, not in one word.", show: "Show contact", none_c: "No phone given", more: (n) => `and ${n} more`,
     chain: (ok) => ok ? "This list is true. Nobody changed an old line." : "Warning: someone changed an old line.",
     turn: "Your turn. You are the team. Choose in the yellow box.",
-    done: "Story finished. Pick another one, or write your own email.",
+    done: "Pick another story, or write your own email.", ends: { reunion: "Rosa knows that Diego is safe.", wrong: "Mark asked twice. He was told nothing.", list: "Lidia knows now. The volunteer asked her dad first.", urgent: "Julia is at the top of the list. FARO said nothing about Mr Paz: a person must call his family." },
     who: "Your name", text: "Your email to FARO", send: "Send email", reset: "Start over", empty: "No mail here yet.",
     desk: "What the team sees", live: "The team’s desk", log: "What happened", none: "No cases yet. They appear here as emails arrive.",
     kinds: { medical: "Medical", help: "Needs help", search: "Searching", safe: "Safe", offer: "Offers help", other: "Unclear" },
@@ -31,7 +31,7 @@ const T = {
     late: "No answer for over 30 minutes.", yes: "They said yes.", noyes: "There is no clear yes. The place stays secret.",
     reading: (m) => m.endsWith(" reader") ? "Read by FARO’s own reader" : `Reading with ${m}`,
     waiting: (n) => `${n} waiting to send`, failed: (n) => `${n} failed`, ago: (m) => m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`,
-    reasons: {}, foot: "FARO connects families. It does not send help or give medical advice. If you are in danger now, call emergency services.",
+    apart: "ages are $1 years apart", reasons: {"first name matches": "same first name", "surname matches": "same last name", "a surname is missing": "one last name is missing", "both surnames match": "same two last names", "the other surname differs": "the second last name is different", "same names in a different order": "same names, other order", "may go by a middle name": "may use a middle name", "mentions a death: only a person may speak with the family": "someone may have died. Only a person may talk with the family", "sender could not be verified": "we can't be sure who wrote this", "message flagged as suspicious": "this email looks strange", "many searches from one address": "one address looks for many people", "several people refused contact with this address": "several people said no to this address", "the middle names differ": "the middle names are different", "the messages speak of a man and a woman": "one email talks about a man, the other about a woman", "age matches": "same age", "same place mentioned": "same place"}, foot: "FARO connects families. It does not send help or give medical advice. If you are in danger now, call emergency services.",
     try: (a) => ` To try the real inbox, write to ${a}.`, offline: "The server did not answer. Your text is still here; try again.",
     steps: { reunion: ["Rosa writes: she is looking for Diego, 14", "Diego writes from the shelter", "Diego answers yes"],
       wrong: ["Marcos writes: he is looking for his wife", "Andrea writes that she is safe", "Andrea answers no", "Marcos tries again"],
@@ -50,7 +50,7 @@ const T = {
     doubt: "FARO no está seguro de este caso", take: "Yo lo atiendo", taken: (w) => w ? `Lo atiende ${w}` : "Tú atiendes este caso", letgo: "Dejar el caso", whole: "FARO lo vio en todo el mensaje, no en una palabra.", show: "Ver contacto", none_c: "No dio teléfono", more: (n) => `y ${n} más`,
     chain: (ok) => ok ? "Esta lista es cierta. Nadie cambió una línea vieja." : "Atención: alguien cambió una línea vieja.",
     turn: "Te toca. Tú eres el equipo. Elige en el cuadro amarillo.",
-    done: "Historia terminada. Elige otra o escribe tu propio correo.",
+    done: "Elige otra historia o escribe tu propio correo.", ends: { reunion: "Rosa ya sabe que Diego está a salvo.", wrong: "Marcos preguntó dos veces. No se le dijo nada.", list: "Lidia ya lo sabe. La voluntaria le preguntó primero a su papá.", urgent: "Julia está al principio de la lista. FARO no dijo nada del señor Paz: una persona debe llamar a su familia." },
     who: "Tu nombre", text: "Tu correo a FARO", send: "Enviar correo", reset: "Empezar de nuevo", empty: "Aún no hay correos aquí.",
     desk: "Lo que ve el equipo", live: "La mesa del equipo", log: "Lo que pasó", none: "Aún no hay casos. Aparecen aquí cuando llegan correos.",
     kinds: { medical: "Urgencia médica", help: "Necesita ayuda", search: "Busca a alguien", safe: "A salvo", offer: "Ofrece ayuda", other: "No está claro" },
@@ -61,7 +61,7 @@ const T = {
     late: "Sin respuesta en más de 30 minutos.", yes: "Dijo que sí.", noyes: "No hay un sí claro. El lugar queda en secreto.",
     reading: (m) => m.endsWith(" reader") ? "Leído por el lector propio de FARO" : `Lectura con ${m}`,
     waiting: (n) => `${n} por enviar`, failed: (n) => `${n} fallidos`, ago: (m) => m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`,
-    reasons: { "first name matches": "nombre coincide", "surname matches": "apellido coincide", "a surname is missing": "falta un apellido", "both surnames match": "ambos apellidos coinciden", "the other surname differs": "el otro apellido difiere", "same names in a different order": "mismos nombres en otro orden", "may go by a middle name": "quizá usa su segundo nombre", "mentions a death: only a person may speak with the family": "menciona una muerte, solo una persona puede hablar con la familia", "sender could not be verified": "no se pudo verificar quién escribe", "message flagged as suspicious": "mensaje marcado como sospechoso", "many searches from one address": "muchas búsquedas desde una misma dirección", "several people refused contact with this address": "varias personas rechazaron el contacto con esta dirección", "the middle names differ": "los segundos nombres difieren", "the messages speak of a man and a woman": "un mensaje habla de un hombre y el otro de una mujer", "age matches": "edad coincide", "same place mentioned": "mencionan el mismo lugar" },
+    apart: "hay $1 años de diferencia", reasons: {"first name matches": "mismo nombre", "surname matches": "mismo apellido", "a surname is missing": "falta un apellido", "both surnames match": "mismos dos apellidos", "the other surname differs": "el segundo apellido es distinto", "same names in a different order": "mismos nombres, en otro orden", "may go by a middle name": "quizá usa su segundo nombre", "mentions a death: only a person may speak with the family": "quizá alguien murió. Solo una persona puede hablar con la familia", "sender could not be verified": "no sabemos quién escribió esto", "message flagged as suspicious": "este correo se ve raro", "many searches from one address": "una sola dirección busca a mucha gente", "several people refused contact with this address": "varias personas le dijeron que no a esta dirección", "the middle names differ": "los segundos nombres son distintos", "the messages speak of a man and a woman": "un correo habla de un hombre y el otro de una mujer", "age matches": "misma edad", "same place mentioned": "mismo lugar"},
     foot: "FARO une familias. No manda ayuda ni da consejos médicos. Si hay peligro inmediato, llama a emergencias.",
     try: (a) => ` Para probar el buzón real, escribe a ${a}.`, offline: "El servidor no respondió. Tu texto sigue aquí; intenta de nuevo.",
     steps: { reunion: ["Rosa escribe: busca a Diego, 14 años", "Diego escribe desde el refugio", "Diego responde que sí"],
@@ -138,6 +138,10 @@ async function reveal(id) {
 }
 function fail(text) { $("error").textContent = text; $("error").hidden = false; }
 
+async function choose(id, action) {  // on a phone the story is far above the desk: go back to it
+  if (await call(`/matches/${id}`, action) && !LIVE && innerWidth <= 900 && !state.matches.some((m) => m.state === "approval")) $("story-p").scrollIntoView({ block: "center" });
+}
+
 function drawPost() {
   const t = T[lang];
   $("stories").replaceChildren(...Object.entries(t.stories).map(([k, v]) => {
@@ -145,12 +149,13 @@ function drawPost() {
     b.setAttribute("aria-pressed", String(k === story)); return b;
   }));
   const script = SCRIPT[lang][story];
-  $("story-p").textContent = state.matches.some((m) => m.state === "approval") ? t.turn : step >= script.length ? t.done : t.stories[story][1];
-  if (state.matches.some((m) => m.state === "approval")) $("story-p").append(" ", btn(t.go, "jump", () => { const y = document.querySelector(".link.approval"); y.scrollIntoView({ block: "center" }); y.querySelector("button")?.focus({ preventScroll: true }); }));
+  const turn = state.matches.some((m) => m.state === "approval"), over = step >= script.length && (!["reunion", "list"].includes(story) || state.stats.reunited > 0);
+  $("story-p").textContent = turn ? t.turn : over ? `${t.ends[story]} ${t.done}` : step >= script.length ? t.done : t.stories[story][1];
+  if (turn) $("story-p").append(" ", btn(t.go, "jump", () => { const y = document.querySelector(".link.approval"); y.scrollIntoView({ block: "center" }); y.querySelector("button")?.focus({ preventScroll: true }); }));
   $("steps").replaceChildren(...t.steps[story].map((s, i) => {
     const text = typeof script[i][1] === "function" ? script[i][1](state) : script[i][1];
     const b = btn(s, i < step ? "done" : "", async () => { box = script[i][0].toLowerCase(); if (await call("/mail", { sender: script[i][0], text })) { step = i + 1; draw(); } });
-    b.disabled = i !== step || !text; b.hidden = i > step; return b;
+    b.disabled = i !== step || !text || (turn && !LIVE); b.hidden = i > step || (i === step && b.disabled); return b;
   }));
   const names = Object.keys(state.boxes).filter((n) => state.boxes[n].some((m) => m.from === "person"));
   const recent = names.sort((a, b) => state.boxes[b].at(-1).at - state.boxes[a].at(-1).at).slice(0, 5);
@@ -182,8 +187,8 @@ function drawLinks() {
     const f = state.cases.find((c) => c.id === m.found);
     b.append(f ? t.kinds[f.facts.intent] : "", el("b", "", who(m.found_person)));
     d.append(a, el("div", "mid", t.states[m.state]), b);
-    const why = [m.reasons.map((r) => t.reasons[r] || r).join(", ") + "."];
-    if (m.proxy && m.state !== "approval") why.push(t.proxy);
+    const why = [m.reasons.map((r) => t.reasons[r] || r.replace(/^ages differ by (\d+)$/, t.apart)).join(", ") + "."];
+    if (m.proxy && m.state === "asked") why.push(t.proxy);
     if (m.wants_family_told && !m.said_yes) why.push(t.wants);
     if (m.state === "approval") why.push(m.said_yes ? t.yes : t.noyes);
     if (m.state === "approval" && m.need > 1) why.push(t.sign(m.approvals.length, m.need));
@@ -193,8 +198,8 @@ function drawLinks() {
     d.append(el("div", "why", line[0].toUpperCase() + line.slice(1)));
     if ((m.state === "approval" || m.late) && state.role !== "viewer") {
       const acts = el("div", "acts"), c = state.cases.find((x) => x.id === m.found);
-      if (m.state === "approval" && !m.said_yes && c && !c.self_report) acts.append(btn(t.ask, "", () => call(`/matches/${m.id}`, { action: "ask" })));
-      acts.append(btn(m.said_yes ? t.approve : t.status, m.said_yes ? "" : "alt", () => call(`/matches/${m.id}`, { action: "approve" })), btn(t.reject, "alt", () => call(`/matches/${m.id}`, { action: "reject" })));
+      if (m.state === "approval" && !m.said_yes && c && !c.self_report) acts.append(btn(t.ask, "", () => choose(m.id, { action: "ask" })));
+      acts.append(btn(m.said_yes ? t.approve : t.status, m.said_yes ? "" : "alt", () => choose(m.id, { action: "approve" })), btn(t.reject, "alt", () => choose(m.id, { action: "reject" })));
       d.append(acts);
     }
     return d;

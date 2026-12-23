@@ -207,7 +207,7 @@ def room(request: Request, journal: dict | None = None, lang: str = "es") -> dem
             rid = rid if rid in rooms else secrets.token_urlsafe(16)
             request.session["room"] = rid
             rooms[rid] = known
-            while len(rooms) > 200:
+            while len(rooms) > 500:  # a room weighs little, and a dropped one is rebuilt from its journal
                 rooms.popitem(last=False)
         rooms.move_to_end(rid)
         return known
