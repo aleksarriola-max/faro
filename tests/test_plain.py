@@ -29,10 +29,11 @@ def js(name: str, lang: str):
     """Every quoted text of one language in a page's script."""
     s = (STATIC / name).read_text()
     if name == "home.js":
-        block = s[s.index("const ES = {"):s.index("const nodes")]
+        a = s.index(f"const {lang.upper()} = {{")
+        block = s[a:s.index("\n};", a)]
     else:
-        a, b = s.index("  en: {"), s.index("  es: {")
-        block = s[a:b] if lang == "en" else s[b:s.index("\n};", b)]
+        a = s.index(f"  {lang}: {{")
+        block = s[a:s.index("\n  },", a)]
     return [json.loads(x) for x in re.findall(r'"(?:[^"\\]|\\.)*"', block)]
 
 
@@ -42,7 +43,7 @@ def page():
 
 
 def mail(lang: str):
-    es = lang == "es"
+    es = lang == "es"  # the few words a person would have written; the rest is FARO's
     who = {"name": "Ana López" if es else "Ana Lopez", "age": 30}
     out = [replies.question(lang, "Luis", who, ["tu nombre" if es else "your name"]), replies.narrow(lang, who), replies.held(lang),
            replies.ask_reporter(lang, 4, "Luis", who, ["que está a salvo" if es else "that they are safe"])]
@@ -59,7 +60,7 @@ def test_english_reads_at_sixth_grade_or_less():
 
 
 def test_sentences_are_short_in_both_languages():
-    for name, texts in (("home en", page()), ("home es", js("home.js", "es")), ("scene en", js("you.js", "en")), ("scene es", js("you.js", "es")), ("emails en", mail("en")), ("emails es", mail("es"))):
+    for name, texts in (("home en", page()), *((f"{n} {k}", f(k)) for k in ("es", "pt", "fr") for n, f in (("home", lambda x: js("home.js", x)), ("scene", lambda x: js("you.js", x)), ("emails", mail))), ("scene en", js("you.js", "en")), ("emails en", mail("en"))):
         ss = [s for t in texts for s in sentences(t)]
         n = [len(s.split()) for s in ss]
         assert sum(n) / len(n) <= 10, (name, sum(n) / len(n))
@@ -68,5 +69,13 @@ def test_sentences_are_short_in_both_languages():
 
 def test_no_office_words():
     office = r"coordina|consent|verif|register|registry|regist|reunif|notif|confirm|submit|process|identif"
-    for texts in (page(), js("home.js", "es"), js("you.js", "en"), js("you.js", "es"), mail("en"), mail("es")):
+    for texts in (page(), js("you.js", "en"), mail("en"), *(f(k) for k in ("es", "pt", "fr") for f in (lambda x: js("home.js", x), lambda x: js("you.js", x), mail))):
         assert not [t for t in texts if re.search(office, t, re.I)]
+
+
+def test_the_page_and_the_scene_say_the_same_things_in_every_language():
+    keys = lambda name, a: set(re.findall(r"[{,\n]\s*(\w+): ", (s := (STATIC / name).read_text())[(i := s.index(a)):s.index("\n};" if name == "home.js" else "\n  },", i)]))  # noqa: E731
+    on_page = set(re.findall(r'data-t="(\w+)"', (STATIC / "home.html").read_text()))
+    for k in ("ES", "PT", "FR"):
+        assert on_page <= keys("home.js", f"const {k} = {{"), (k, on_page - keys("home.js", f"const {k} = {{"))
+    assert keys("you.js", "  en: {") == keys("you.js", "  es: {") == keys("you.js", "  pt: {") == keys("you.js", "  fr: {")

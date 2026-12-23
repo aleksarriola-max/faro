@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import demo
@@ -87,6 +88,8 @@ async def lifespan(_):
 app = FastAPI(title="FARO", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(SessionMiddleware, secret_key=env("SESSION_SECRET") or secrets.token_hex(32), max_age=8 * 3600,
                    same_site="lax", https_only=env("FARO_INSECURE_COOKIES") != "1")
+
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.middleware("http")

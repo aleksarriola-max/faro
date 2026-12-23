@@ -325,7 +325,7 @@ def test_one_minute_as_the_found_person():
     from faro.web import app
     js = (Path(__file__).parent.parent / "faro/static/you.js").read_text()
     pick = lambda key: [json.loads(x) for x in re.findall(rf'\b{key}: ("(?:[^"\\]|\\.)*")', js)]  # noqa: E731
-    people = zip(pick("me"), pick("seeker"), pick("full"), pick("search"), pick("write"), pick("yes")[::4], pick("no")[::4], pick("part")[::4], ("north school", "escuela Norte"))
+    people = zip(pick("me"), pick("seeker"), pick("full"), pick("search"), pick("write"), pick("yes")[::4], pick("no")[::4], pick("part")[::4], ("north school", "escuela Norte", "escola Norte", "école Nord"))
     n = 0
     for me, seeker, full, search, write, yes, no, part, place in people:
         for answer, told in ((yes, True), (no, False), (part, False)):
@@ -341,4 +341,4 @@ def test_one_minute_as_the_found_person():
             news = " ".join(inbox(s, seeker)[before:])
             assert (place in news) == told and (told or news == ""), (answer, news)
             n += 1
-    assert n == 6
+    assert n == 12

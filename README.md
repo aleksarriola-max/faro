@@ -2,7 +2,7 @@
 
 **Write one email. FARO looks for your family, and asks before it tells anyone.**
 
-After a disaster, people write to FARO in their own words, in Spanish or English: "busco a mi hijo diego 14 años", "I'm safe at the school gym". No account, no app, no form. FARO reads the message, compares searched people with people who reported in, and orders medical cases first for coordinators. Email suits bad networks: a phone holds the message and sends it when a signal returns.
+After a disaster, people write to FARO in their own words, in Spanish, English, Portuguese or French: "busco a mi hijo diego 14 años", "I'm safe at the school gym". No account, no app, no form. FARO reads the message, compares searched people with people who reported in, and orders medical cases first for coordinators. Email suits bad networks: a phone holds the message and sends it when a signal returns.
 
 ![Two nights on the same street. The same man with a lantern looks up at the same house. On the left the shutters are open and someone is at the window. On the right they are closed and dark.](faro/static/art/cover.jpg)
 
@@ -11,6 +11,10 @@ After a disaster, people write to FARO in their own words, in Spanish or English
 ![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 
 **Why it matters.** After the 2023 fires in Hawaii, more than 2,000 people were reported missing. Later that number [fell to 66](https://news.northeastern.edu/2025/07/25/texas-flash-flood-missing-persons-reporting/). Phones fail, and the same person is reported twice.
+
+**It speaks four languages.** Its reader never saw a training message in Portuguese or French. On 34 messages written before we touched any rule, it understood 33 and found all 6 people who were hurt or sick. The rules for yes, no, danger and death were then written for each language. The same authors wrote messages and rules, so real emails will be harder.
+
+**Only a plain yes is a yes.** "Yes, only my mom", "si es mi hermano" and "yes?" go to a person. We wrote 38 answers like those first; the old rule took 14 of them as a yes.
 
 **Anyone can read it.** People in a disaster are tired and scared, so every sentence is short and uses common words. A test fails if a page or an email goes above sixth grade, or uses office words.
 
