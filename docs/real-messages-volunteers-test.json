@@ -3,14 +3,14 @@
  "split": "test",
  "reader": "FARO",
  "hurt, sick or trapped: goes to the top": {
-  "caught": "40 of 76",
-  "share": 53,
+  "caught": "43 of 76",
+  "share": 57,
   "95% between": [
-   42,
-   63
+   45,
+   67
   ],
-  "flagged": 111,
-  "of the flagged, right": 36
+  "flagged": 84,
+  "of the flagged, right": 51
  },
  "looks for someone: read as a search": {
   "caught": "0 of 4",
@@ -19,7 +19,7 @@
    0,
    49
   ],
-  "flagged": 19,
+  "flagged": 18,
   "of the flagged, right": 0
  },
  "speaks of a death: held for a person": {
@@ -33,13 +33,13 @@
   "of the flagged, right": 68
  },
  "asks for something: read as a request": {
-  "caught": "364 of 422",
+  "caught": "365 of 422",
   "share": 86,
   "95% between": [
    83,
    89
   ],
-  "flagged": 506,
+  "flagged": 507,
   "of the flagged, right": 72
  }
 }

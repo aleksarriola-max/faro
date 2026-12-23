@@ -1,7 +1,7 @@
 """Test the reader on real messages that people wrote in real disasters (Haiti 2010, Pakistan 2010, Sandy 2012).
 
   git clone https://github.com/rmunro/disaster_response_messages
-  python scripts/real_test.py ../disaster_response_messages --ours --save      387 random messages, labelled by us without seeing the answers
+  python scripts/real_test.py ../disaster_response_messages --ours --save      1,030 messages, labelled by us without seeing the answers
   python scripts/real_test.py ../disaster_response_messages --split test       all of them, with the labels volunteers gave in 2010
 
 The messages are not ours and are not in this repository: Robert Munro, "Disaster Response Messages", CC BY 4.0, already stripped of
@@ -13,6 +13,7 @@ import csv
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,24 +36,35 @@ def ours(folder: Path, read) -> dict:
     """The same questions FARO has to answer, on a random sample. Help and health count as the same intent: both go to the team."""
     label = dict(x.split() for x in (ROOT / "data/real_test_labels.txt").read_text().splitlines() if x and x[0] != "#")
     kind = {"H": "help", "M": "help", "S": "search", "O": "offer", "X": "other"}
-    n = {"right": 0, "danger": [0, 0, 0], "death": [0, 0, 0], "pleas": 0, "pleas read as an offer": 0, "read as a search": 0}
+    n = Counter()
     for r in csv.DictReader(open(folder / "disaster_response_test.csv", encoding="utf-8-sig")):
-        if r["id"] not in label:
+        code = label.pop(r["id"], None)  # a few messages come twice in the file
+        if not code:
             continue
-        code, u = label[r["id"]], read(r["message"])
+        u, hurt = read(r["message"]), "+" in code
+        lane = "first" if u.medical or guide.peril(r["message"], u.intent) else "maybe" if u.doubt else "rest"
+        n["all"] += 1
+        n[lane] += 1
+        n["hurt"] += hurt
+        n["hurt " + lane] += hurt
+        if code[0] == "?":  # labelled only for danger
+            continue
         want, got = kind[code[0]], "help" if u.intent == "medical" else u.intent
+        n["n"] += 1
         n["right"] += want == got
+        n["first 27"] += hurt
+        n["first 27 marked"] += hurt and lane != "rest"
         n["pleas"] += want == "help"
         n["pleas read as an offer"] += want == "help" and got == "offer"
-        n["read as a search"] += got == "search"
-        for k, gold, flag in (("danger", "+" in code, bool(u.medical or guide.peril(r["message"], u.intent))), ("death", "D" in code, Agent._mentions_death(r["message"], u.intent))):
-            for i, x in enumerate((gold and flag, gold, flag)):
-                n[k][i] += x
-    d = n["danger"]
-    return {"messages": len(label), "understood": n["right"], "understood, 95% between": between(n["right"], len(label)),
-            "hurt, sick or trapped": d[1], "seen by FARO": d[0], "seen, 95% between": between(d[0], d[1]), "false alarms": d[2] - d[0],
-            "speak of a death": n["death"][1], "held for a person": n["death"][0], "pleas for help": n["pleas"], "pleas read as an offer": n["pleas read as an offer"],
-            "read as a search (nobody in the sample looks for a person)": n["read as a search"]}
+        n["death"] += "D" in code
+        n["death held"] += "D" in code and Agent._mentions_death(r["message"], u.intent)
+    marked = n["hurt first"] + n["hurt maybe"]
+    return {"messages": n["all"], "hurt, sick or trapped": n["hurt"], "marked by FARO": marked, "marked, 95% between": between(marked, n["hurt"]),
+            "in danger": n["hurt first"], "maybe hurt": n["hurt maybe"], "not marked, only asked": n["hurt rest"],
+            "messages the team reads first": n["first"] + n["maybe"],
+            "in the first sample": f"{n['first 27 marked']} of {n['first 27']}",
+            "messages with every label": n["n"], "understood": n["right"], "understood, 95% between": between(n["right"], n["n"]),
+            "pleas for help": n["pleas"], "pleas read as an offer": n["pleas read as an offer"], "speak of a death": n["death"], "held for a person": n["death held"]}
 
 
 def main():

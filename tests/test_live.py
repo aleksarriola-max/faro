@@ -309,4 +309,4 @@ def test_numbers_on_the_site_match_the_published_results():
         r["list search: impostors who see the person"], r["impostors told"]]
     assert "3,167" in html and r["families searching for someone who reported"] == 3167 and "out of 301" in html and r["list search: impostors"] == 301
     real = json.loads((root / "docs/real-messages.json").read_text())
-    assert shown("acc") == real["understood"] and f"FARO saw {real['seen by FARO']}." in html and f"In {real['hurt, sick or trapped']} of them" in html
+    assert shown("acc") == real["marked by FARO"] and f"{real['messages']:,} messages" in html and f"In {real['hurt, sick or trapped']} of them" in html

@@ -21,7 +21,7 @@
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.009,
+ "seconds_per_message": 0.007,
  "confusions": {
   "medical read as help": 3,
   "search read as medical": 3,

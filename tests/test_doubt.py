@@ -64,7 +64,8 @@ def test_a_yes_to_the_family_question_is_not_a_yes_to_this_one():
     assert not any(c["facts"]["medical"] for c in cases()) and any("Dana Cole" in t and "north school" in t for t in box("joe"))
 
 
-@pytest.mark.parametrize("text", ["we are 6 people at the gym, nobody hurt", "Somos 6 personas en el gimnasio, ninguno herido", "I'm Dana Cole, 34, safe at the school", "not hurt, house is gone but I am alive. Tasha Greene"])
+@pytest.mark.parametrize("text", ["we are 6 people at the gym, nobody hurt", "Somos 6 personas en el gimnasio, ninguno herido", "I'm Dana Cole, 34, safe at the school", "not hurt, house is gone but I am alive. Tasha Greene",
+                                  "Hi, Emma Lowell here, 68. I'm fine at the stadium. My phone is almost dead", "I'm safe at the church, my battery is dying. Tom Reyes, 40"])
 def test_no_doubt_when_they_say_they_are_fine(text):
     u = read_offline(text)
     assert not u.doubt and not u.medical

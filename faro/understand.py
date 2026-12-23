@@ -203,8 +203,11 @@ _DENIED = re.compile(
     r"(?:herid\w*|lastimad\w*|enferm\w*|ambulanc\w*|injur\w*|wound\w*|hurt|sick|ill|burn\w*|bleeding|fever|fiebre|sangre|ferid\w*|machucad\w*|doente\w*|sangue|febre|bless\w*|malade\w*|sang)\b(?:,? (?:ni|or|nor|o|nem|ou) \w+)?")
 
 
+_FLAT = re.compile(r"\b(?:phone|battery|cell|line|car|radio|signal|charge|flashlight|lamp)\b (?:\w+ ){0,2}?(?:almost dead|dying)")  # "my phone is dying" is not a person
+
+
 def medical_signal(text: str) -> bool:
-    t = _DENIED.sub(" ", fold(text))
+    t = _FLAT.sub(" ", _DENIED.sub(" ", fold(text)))
     return bool(MEDICAL.search(t) or SELF_HARM.search(t))
 
 
@@ -445,12 +448,14 @@ def read_offline(text: str) -> Understanding:
             intent = INTENTS[p.index(max(p))]
         if deep and intent == "offer" and _PLEA.search(fold(text)) and not OFFER.search(fold(text)):
             intent = "help"  # "we are asking for help" is never an offer
+        if _FLAT.search(fold(text)) and not medical_signal(text):
+            risk = min(risk, 0.2)
         calm = intent in ("offer", "other")
         if deep and intent != "medical" and risk >= MAYBE_HURT and not medical_signal(text):
             risk = min(risk, semantic.read(_nameless(text, deep["spans"]))["risk"])  # a surname must not look like an illness
         u.medical = intent == "medical" or (not calm and (u.medical or medical_signal(text) or risk >= (MEDICAL_DOUBT_DEEP if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
         u.doubt = bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or medical_signal(text)) \
-            and not (_DENIED.search(fold(text)) and not medical_signal(text) and risk < 0.9)  # whatever else the email is about
+            and not ((_DENIED.search(fold(text)) or _FLAT.search(fold(text))) and not medical_signal(text) and risk < 0.9)  # whatever else the email is about
         u.intent, u.unsure, u.source = intent, sure < 0.5, "multilingual reader" if deep else "built-in reader"
         if intent in ("safe", "help", "medical") and not u.people and u.reporter:
             u.people = [{"name": u.reporter, "age": u.age_hint}]
