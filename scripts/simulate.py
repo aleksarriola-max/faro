@@ -292,5 +292,6 @@ if __name__ == "__main__":
               "reunion rate": round(total["reunited"] / total["families searching for someone who reported"], 3),
               "questions about the right person": round(total["pairs that were the right person"] / total["pairs compared and kept"], 3)}
     slug = f"simulation-misread{int(a.misread * 100)}-careless{int(a.careless * 100)}"
-    (ROOT / "docs" / f"{slug}.json").write_text(json.dumps(result, indent=1))
+    if a.people * a.seeds >= 9000:  # a quick try must not replace the published numbers
+        (ROOT / "docs" / f"{slug}.json").write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))

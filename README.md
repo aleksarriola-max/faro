@@ -35,7 +35,7 @@ That one question confirms identity and consent together.
 | A shelter sends a list, or a photo of one | A volunteer asks the person face to face, then replies yes or no |
 | Several people share the name | Asks the family for more details before bothering anyone |
 | Someone is trapped, smells gas, or has fire or water coming in | Goes to the top of the desk, next to the medical cases |
-| The message mentions a death | Stops. Only a person speaks with that family |
+| The message mentions a death, in any of four languages | Stops. Only a person speaks with that family |
 | The family says "that's not them" | Reopens the search |
 | Forged sender, or many searches from one address | Held for review |
 

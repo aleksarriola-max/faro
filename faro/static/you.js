@@ -143,6 +143,7 @@ async function open(text) {  // a clean room: he searches, then you write
 
 // ---- what is written on the wall and on the phone
 const words = (h, p) => { say.replaceChildren(el(step === "write" ? "h1" : "h2", "", h), el("p", "", p)); };
+const lead = () => { const h = say.firstElementChild; h.tabIndex = -1; h.focus({ preventScroll: true }); };  // keyboard and screen reader follow the story, and no answer is chosen for them
 function screen(who, battery, ...nodes) {
   const bar = el("div", "bar"); bar.append(el("span", "", who), el("span", battery < 10 ? "low" : "", battery + "%"));
   const body = el("div", "body"); body.append(...nodes.filter(Boolean)); phone.replaceChildren(bar, body); body.scrollTop = 0;
@@ -191,13 +192,13 @@ async function ask(o, twin) {
     const b = el("span", "", t[k]); if (means[k]) b.append(el("small", "", means[k])); l.append(r, b); list.append(l);
   }
   screen(t.yours, twin ? 2 : 3, twin ? mail(t.seeker, t.search) : faroMail(parts.join("\n\n"), 2), el("small", "hint", t.hint), list, send);
-  await cut("s00"); if (!twin) thud(); view.classList.add("grab"); phone.querySelector("input").focus({ preventScroll: true });
+  await cut("s00"); if (!twin) thud(); view.classList.add("grab"); lead();
 }
 const outcome = (r) => (r.got.length ? faroMail(r.got.join("\n\n")) : el("p", "none", t.nothing));
 async function told() {
   const r = past[0]; step = "told"; words(t.h3[r.k], t.p3[r.k]);
   screen(t.his, 71, outcome(r), el("p", "turn", t.turn), action(t.again, async () => ask(await open(mine), true)));
-  await cut("street-" + r.k, 1100);
+  await cut("street-" + r.k, 1100); lead();
 }
 async function end() {
   step = "end"; const r = past[1]; words(t.h3[r.k], t.p3[r.k]); phone.replaceChildren(); await cut("street-" + r.k, 1100); await new Promise((ok) => setTimeout(ok, calm.matches ? 0 : 1300));
@@ -208,7 +209,7 @@ async function end() {
     c.append(el("b", "", i ? t.second : t.first), el("span", "", `${t.said}: ${t[x.k]}.`), outcome(x)); f.append(im, c); two.append(f);
   });
   const go = el("div", "go"), desk = el("a", "send", t.more); desk.href = "/demo"; go.append(desk, action(t.restart, async () => { start(); room.scrollIntoView(); }, "plain"));
-  phone.replaceChildren(two, go); room.scrollIntoView(); draw();
+  phone.replaceChildren(two, go); room.scrollIntoView(); draw(); lead();
 }
 
 // ---- the shutters are the answer: drag them

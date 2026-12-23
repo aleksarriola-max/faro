@@ -64,3 +64,4 @@
 .choices small{display:block;font-weight:400;font-size:.9rem;line-height:1.300;margin-top:.1rem}
 @media(max-width:760px){.body>.mail{min-height:6rem}}
 @media(max-width:760px),(max-height:760px){.hint{display:none}.choices span{padding:.45rem .8rem}}
+#say h1:focus,#say h2:focus{outline:none;box-shadow:none}

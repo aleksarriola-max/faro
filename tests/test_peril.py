@@ -58,3 +58,17 @@ def test_a_trapped_person_is_above_a_request_for_blankets_and_nobody_forgets_her
     assert "Teo" in first["text"] and first["peril"] == "trapped" and s["stats"]["urgent"] == 1
     assert [c["id"] for c in r.agent.untaken()] == [first["id"]]
     assert any("principio de la lista" in m["text"] for m in s["boxes"]["teo"] if m["from"] == "faro")
+
+
+def test_danger_can_begin_and_end_in_a_later_email():
+    from faro.demo import Room
+    from faro.understand import Understander
+    r = Room(Understander())
+    case = lambda: next(c for c in r.state()["cases"] if "Nadia Ferro" in c["text"])  # noqa: E731
+    r.send("Nadia", "Soy Nadia Ferro, 30 años, necesitamos agua en la calle Sol")
+    assert case()["peril"] is None
+    r.agent.take(case()["id"], "luis")
+    r.send("Nadia", "ahora estamos atrapados, el techo se cayó")
+    assert case()["peril"] == "trapped" and case()["priority"] <= 1 and case()["taken_by"] is None
+    r.send("Nadia", "ya salimos, estamos bien y a salvo en la escuela")
+    assert case()["peril"] is None

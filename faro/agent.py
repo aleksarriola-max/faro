@@ -121,8 +121,8 @@ class Agent:
 
     def untaken(self) -> list[dict]:
         """Open emergencies that no coordinator has said "I have it" to, oldest first."""
-        rows = self.s.rows("SELECT id, text, facts, created, alerted FROM cases WHERE status='open' AND taken_by IS NULL ORDER BY created")
-        return [c for c in rows if (c["facts"]["medical"] and c["facts"]["intent"] not in ("offer", "other")) or guide.peril(c["text"], c["facts"]["intent"])]
+        return self.s.rows("SELECT id, created, alerted FROM cases WHERE status='open' AND taken_by IS NULL AND (json_extract(facts,'$.peril') IS NOT NULL "
+                           "OR (json_extract(facts,'$.medical')=1 AND json_extract(facts,'$.intent') NOT IN ('offer','other'))) ORDER BY created")
 
     def _raise_alarm(self):
         """A red case on a screen nobody watches helps no one: write to the coordinators until somebody takes it."""
@@ -252,7 +252,7 @@ class Agent:
         cid = self.s.run(
             "INSERT INTO cases(sender,thread_id,inbox_id,message_id,text,facts,review,trusted,pre_ok,self_report,created,updated) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, u.to_dict(), review, int(m["trusted"]),
+            m["from"], m["thread_id"], m["inbox_id"], m["id"], text, {**u.to_dict(), "peril": guide.peril(text, u.intent)}, review, int(m["trusted"]),
             int(bool(_PRE_OK.search(t))), int(first), now, now)
         self._audit("case opened", cid, f"{u.intent}, read by {u.source}")
         case = self.case(cid)
@@ -295,9 +295,10 @@ class Agent:
                     people.append(p)
             for k in ("location", "contact", "reporter"):
                 old[k] = getattr(u, k) or old.get(k)
-            if u.medical:  # news about an emergency: whoever had it must look again
+            if u.medical or guide.peril(text, old["intent"]):  # news about an emergency: whoever had it must look again
                 self.s.run("UPDATE cases SET taken_by=NULL WHERE id=?", case["id"])
             old["medical"] = old["medical"] or u.medical
+        old["peril"] = guide.peril(f"{case['text']}\n\n{text}", old["intent"])
         case.update(message_id=m["id"], facts=old, trusted=int(case["trusted"] and m["trusted"]))
         self.s.run("UPDATE cases SET facts=?, message_id=?, text=text||char(10)||char(10)||?, trusted=?, updated=? WHERE id=?",
                    old, m["id"], text, case["trusted"], self.clock(), case["id"])
@@ -535,6 +536,7 @@ class Agent:
                 f["medical"] = f["medical"] or intent == "medical"
             if medical is not None:
                 f["medical"] = medical
+            f["peril"] = guide.peril(c["text"], f["intent"])
             self.s.run("UPDATE cases SET facts=?, review=?, updated=? WHERE id=?", f, None if clear_review else c["review"], self.clock(), case_id)
             self._audit("corrected by coordinator", case_id, f"{before} to {f['intent']}, medical {f['medical']}", actor)
             self._drop_unasked(case_id)
@@ -568,7 +570,7 @@ class Agent:
         rank = {"medical": 0, "help": 3, "search": 4, "other": 5, "offer": 6, "safe": 7}
         for c in cases:
             f = c["facts"]
-            c["peril"] = guide.peril(c["text"], f["intent"])
+            c["peril"] = f.get("peril")
             c["priority"] = 9 if c["status"] != "open" else 0 if f["intent"] == "medical" else 1 if f["medical"] or c["peril"] else 2 if f.get("unsure") or c["review"] else rank[f["intent"]]
             c["has_contact"], f["contact"] = bool(f.get("contact")), None
             c["text"] = hide(c["text"])

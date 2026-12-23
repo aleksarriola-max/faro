@@ -16,7 +16,11 @@
  "questions sent": 7719,
  "most questions to one person": 6,
  "messages": 20915,
- "seconds": 469.40000000000003,
+ "seconds": 298.5,
+ "list search: families who see the right person": 1706,
+ "list search: families who see a stranger": 903,
+ "list search: impostors": 301,
+ "list search: impostors who see the person": 104,
  "reunion rate": 0.659,
  "questions about the right person": 0.238
 }
