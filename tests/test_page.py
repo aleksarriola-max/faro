@@ -1,0 +1,32 @@
+"""The page must work with a bad signal and must not call anyone else."""
+import re
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from faro import web
+
+STATIC = Path(web.__file__).parent / "static"
+
+
+def test_the_site_loads_nothing_from_other_places():
+    for f in STATIC.glob("*.*"):
+        if f.suffix in (".html", ".css", ".js"):
+            assert not re.search(r"""(?:src|srcset)=["']https?:|url\(["']?https?:|<link[^>]+href=["']https?:|fetch\(["'`]https?:|@import""", f.read_text()), f.name
+
+
+def test_words_are_light():
+    """Everything that is needed to read the page and write, without pictures, compressed."""
+    import gzip
+    size = sum(len(gzip.compress((STATIC / f).read_bytes())) for f in ("home.html", "home.css", "you.css", "home.js", "you.js"))
+    assert size < 40_000, size
+    assert max(f.stat().st_size for f in (STATIC / "art").glob("*.webp")) < 60_000
+
+
+def test_a_shared_link_shows_its_picture():
+    c = TestClient(web.app, base_url="https://testserver")
+    h = c.get("/", headers={"host": "faro.example", "x-forwarded-proto": "https"}).text
+    assert 'content="https://faro.example/art/cover.jpg"' in h
+    assert "{site}" not in c.get("/", headers={"host": 'x"><script>'}).text and "<script>/" not in c.get("/", headers={"host": 'x"><script>'}).text
+    assert c.get("/art/cover.jpg").status_code == c.get("/fonts/atkinson-400.woff2").status_code == 200
+    assert c.get("/fonts/../web.py").status_code == 404

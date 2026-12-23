@@ -7,11 +7,13 @@
 <meta name="description" content="After a disaster, write one email. FARO looks for your family. It asks you before it tells anyone.">
 <meta property="og:title" content="FARO: write one email, find your family">
 <meta property="og:description" content="After a disaster, write one email. FARO looks for your family. It asks you before it tells anyone.">
-<meta property="og:image" content="/art/cover.jpg">
+<meta property="og:image" content="{site}/art/cover.jpg">
+<meta property="og:url" content="{site}/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3049">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="/art/wide-a00.webp" media="(min-width:761px)">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<link rel="preload" as="image" href="/art/tall-a00.webp" media="(max-width:760px)">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/you.css">
 </head>
@@ -91,7 +93,7 @@
   </section>
 </main>
 <footer><p data-t="foot">All the people here are made up.</p><p><a href="https://github.com/aleksarriola-max/faro" data-t="code">See the code</a></p></footer>
-<script src="/you.js"></script>
-<script src="/home.js"></script>
+<script src="/you.js" defer></script>
+<script src="/home.js" defer></script>
 </body>
 </html>

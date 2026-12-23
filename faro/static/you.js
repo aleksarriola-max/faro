@@ -14,7 +14,7 @@ const T = {
     h4: "Same email. Another Joe.", p4: "This Joe is the man you left. He wrote it word for word. Will you open?",
     h5: "Only you know which Joe is outside.", p5: "A computer can’t tell if a brother or a dangerous man wrote the email. So FARO asks the person who knows.",
     first: "When he was your brother", second: "When he was not", said: "You said", saw: "Joe received", nothing: "Nothing about you.", to: "To", his: "Joe’s phone", yours: "Your phone", quiet: "Sound: on", loud: "Sound: off", street: { yes: "A street at night. A man with a lantern looks up at an open window with someone in it.", no: "The same street and the same man. The window is shut and dark.", part: "The same street. The shutters are almost closed." }, room: "Your room at night. Through the window, a lighthouse and a town without power.",
-    more: "See what the team sees", restart: "Start again", oops: "The server did not answer. Try again.", lost: "FARO could not link that email with Joe's search. Try with your name and age: Dana Cole, 34.", faro: "FARO", you: "You",
+    more: "See what the team sees", restart: "Start again", oops: "No signal. Your words are still here. Press again.", lost: "FARO could not link that email with Joe's search. Try with your name and age: Dana Cole, 34.", faro: "FARO", you: "You",
   },
   es: {
     me: "Irene", seeker: "Bruno", full: "Bruno Salas",
@@ -29,7 +29,7 @@ const T = {
     h4: "El mismo correo. Otro Bruno.", p4: "Este Bruno es el hombre del que te fuiste. Lo escribió palabra por palabra. ¿Le abres?",
     h5: "Solo tú sabes cuál Bruno está afuera.", p5: "Una computadora no sabe si escribe un hermano o un hombre peligroso. Por eso FARO le pregunta a quien lo sabe.",
     first: "Cuando era tu hermano", second: "Cuando no lo era", said: "Dijiste", saw: "Bruno recibió", nothing: "Nada sobre ti.", to: "Para", his: "El teléfono de Bruno", yours: "Tu teléfono", quiet: "Sonido: sí", loud: "Sonido: no", street: { yes: "Una calle de noche. Un hombre con una lámpara mira una ventana abierta con alguien dentro.", no: "La misma calle y el mismo hombre. La ventana está cerrada y oscura.", part: "La misma calle. Las persianas están casi cerradas." }, room: "Tu cuarto de noche. Por la ventana, un faro y un pueblo sin luz.",
-    more: "Ver lo que ve el equipo", restart: "Empezar de nuevo", oops: "El servidor no respondió. Intenta otra vez.", lost: "FARO no pudo unir ese correo con la búsqueda de Bruno. Prueba con tu nombre y tu edad: Irene Salas, 34 años.", faro: "FARO", you: "Tú",
+    more: "Ver lo que ve el equipo", restart: "Empezar de nuevo", oops: "No hay señal. Tus palabras siguen aquí. Presiona otra vez.", lost: "FARO no pudo unir ese correo con la búsqueda de Bruno. Prueba con tu nombre y tu edad: Irene Salas, 34 años.", faro: "FARO", you: "Tú",
   },
   pt: {
     me: "Marina", seeker: "Rafael", full: "Rafael Costa",
@@ -45,7 +45,7 @@ const T = {
     h5: "Só você sabe qual Rafael está lá fora.", p5: "Um computador não sabe se quem escreve é um irmão ou um homem perigoso. Por isso o FARO pergunta a quem sabe.",
     first: "Quando era seu irmão", second: "Quando não era", said: "Você disse", saw: "Rafael recebeu", nothing: "Nada sobre você.", to: "Para", his: "O telefone de Rafael", yours: "Seu telefone", quiet: "Som: sim", loud: "Som: não",
     street: { yes: "Uma rua à noite. Um homem com uma lanterna olha para uma janela aberta com alguém dentro.", no: "A mesma rua e o mesmo homem. A janela está fechada e escura.", part: "A mesma rua. As janelas estão quase fechadas." }, room: "Seu quarto à noite. Pela janela, um farol e uma cidade sem luz.",
-    more: "Ver o que a equipe vê", restart: "Começar de novo", oops: "O servidor não respondeu. Tente de novo.", lost: "O FARO não ligou esse e-mail à busca de Rafael. Tente com seu nome e idade: Marina Costa, 34 anos.", faro: "FARO", you: "Você",
+    more: "Ver o que a equipe vê", restart: "Começar de novo", oops: "Sem sinal. Suas palavras continuam aqui. Aperte de novo.", lost: "O FARO não ligou esse e-mail à busca de Rafael. Tente com seu nome e idade: Marina Costa, 34 anos.", faro: "FARO", you: "Você",
   },
   fr: {
     me: "Claire", seeker: "Paul", full: "Paul Moreau",
@@ -61,7 +61,7 @@ const T = {
     h5: "Vous seule savez quel Paul est dehors.", p5: "Un ordinateur ne sait pas si c'est un frère ou un homme dangereux qui écrit. Alors FARO demande à la personne qui le sait.",
     first: "Quand c'était votre frère", second: "Quand ce n'était pas lui", said: "Vous avez dit", saw: "Paul a reçu", nothing: "Rien sur vous.", to: "À", his: "Le téléphone de Paul", yours: "Votre téléphone", quiet: "Son : oui", loud: "Son : non",
     street: { yes: "Une rue la nuit. Un homme avec une lanterne regarde une fenêtre ouverte avec quelqu'un dedans.", no: "La même rue et le même homme. La fenêtre est fermée et noire.", part: "La même rue. Les volets sont presque fermés." }, room: "Votre chambre la nuit. Par la fenêtre, un phare et une ville sans lumière.",
-    more: "Voir ce que voit l'équipe", restart: "Recommencer au début", oops: "Le serveur n'a pas répondu. Essayez encore.", lost: "FARO n'a pas relié cet email à la recherche de Paul. Essayez avec votre nom et votre âge : Claire Moreau, 34 ans.", faro: "FARO", you: "Vous",
+    more: "Voir ce que voit l'équipe", restart: "Recommencer au début", oops: "Pas de réseau. Vos mots sont encore là. Appuyez encore.", lost: "FARO n'a pas relié cet email à la recherche de Paul. Essayez avec votre nom et votre âge : Claire Moreau, 34 ans.", faro: "FARO", you: "Vous",
   },
 };
 const keep = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -80,7 +80,14 @@ function pic(n) {
   return pics[u];
 }
 const all = (l, n) => Array.from({ length: n }, (_, i) => l + String(i).padStart(2, "0"));
-async function loadRest() { await pic("a00").ready; await Promise.all(all("a", 14).map((n) => pic(n).ready)); all("s", 12).forEach(pic); ["street-no", "street-yes", "street-part"].forEach(pic); }
+const weak = () => { const c = navigator.connection || {}; return c.saveData || /2g|3g/.test(c.effectiveType || ""); };
+const soon = (n, ms = 900) => Promise.race([pic(n).ready, new Promise((ok) => setTimeout(ok, ms))]);  // a late picture never makes anyone wait
+async function loadRest() {  // the pictures that tell the story first, then the ones that only make it smooth
+  await pic("a00").ready;
+  await new Promise((ok) => setTimeout(ok, 1300)); await line;  // words travel before pictures
+  await Promise.all(["s00", "street-yes", "street-no", "s11", "s02", "street-part"].map((n) => pic(n).ready));
+  if (!weak()) { await Promise.all(all("a", 14).map((n) => pic(n).ready)); all("s", 12).forEach(pic); }
+}
 function place(im) {  // which part of the picture is kept when the screen has another shape
   const w = view.width, h = view.height, street = shown.pic.startsWith("street");
   if (tall) { const s = street ? Math.max(w / 390 * 650, h * 0.62) / im.height : w / im.width; return [(w - im.width * s) * (street ? 0.475 : 0.5), 0, im.width * s, im.height * s]; }
@@ -105,7 +112,7 @@ function run(ms, each) {
   return new Promise((done) => { const f = (now) => { if (id !== moving) return done(); const u = Math.min(1, (now - t0) / ms); each(u); draw(); u < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
 }
 const ease = (u) => u * u * (3 - 2 * u);
-async function cut(n, ms = 700) { if (room.getBoundingClientRect().top < -20) room.scrollIntoView(); await pic(n).ready; from = shown.pic; shown = { pic: n }; fade = 0; view.setAttribute("aria-label", n.startsWith("street") ? t.street[n.slice(7)] : t.room); await run(ms, (u) => { fade = ease(u); }); from = null; fade = 1; draw(); }
+async function cut(n, ms = 700) { if (room.getBoundingClientRect().top < -20) room.scrollIntoView(); await soon(n); from = shown.pic; shown = { pic: n }; fade = 0; view.setAttribute("aria-label", n.startsWith("street") ? t.street[n.slice(7)] : t.room); await run(ms, (u) => { fade = ease(u); }); from = null; fade = 1; draw(); }
 const swing = (v) => { shutter = v; from = null; shown = { pic: "s" + String(Math.round(v)).padStart(2, "0") }; };
 async function shutters(to) { const a = shutter; if (a === to) { swing(to); draw(); return; } creak(Math.abs(to - a) / LAST); await run(160 + 70 * Math.abs(to - a), (u) => swing(a + (to - a) * ease(u))); if (to === 0) thud(); }
 
@@ -126,15 +133,27 @@ const creak = (much) => noise(180 + 500 * much, 420, 14, 0.18, 1.7), thud = () =
 
 // ---- the agent: a private room on the server, with the same code that answers real mail
 let journal = null;  // our own copy of this visit: if the server slept, it rebuilds the room from it
+// With a bad signal it tries again by itself. An email is never counted twice: the server starts from our copy, which does not have it yet.
+async function send(path, options, tries = 3) {
+  try { return await fetch("/api/demo" + path, { ...options, signal: AbortSignal.timeout(20000) }); } catch (e) {
+    if (!tries) throw e;
+    await new Promise((ok) => setTimeout(ok, 1000 * (4 - tries))); return send(path, options, tries - 1);
+  }
+}
 async function post(path, body = {}) {
-  const r = await fetch("/api/demo" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(path === "/reset" ? body : { ...body, journal }) });
+  const r = await send(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(path === "/reset" ? body : { ...body, journal }) });
   if (!r.ok) throw new Error(r.status);
   const s = await r.json(); journal = s.journal; return s;
 }
 const inbox = (state, who) => (state.boxes[who.toLowerCase()] || []).filter((m) => m.from === "faro").map((m) => m.text);
+let ready = null, line = Promise.resolve();
+function prepare() {  // his email is already there before you write yours
+  const words = t, p = line.then(async () => { await post("/reset"); await post("/mail", { sender: words.seeker, text: words.search }); });
+  line = p.catch(() => {});  // one at a time, also when the language changes in the middle
+  p.catch(() => { if (ready === p) ready = null; }); return p;
+}
 async function open(text) {  // a clean room: he searches, then you write
-  await post("/reset");
-  await post("/mail", { sender: t.seeker, text: t.search });
+  await (ready || prepare()); ready = null;
   const s = await post("/mail", { sender: t.me, text });
   const question = inbox(s, t.me).find((m) => m.includes(t.full));
   if (!question) throw Object.assign(new Error("no link"), { lost: true });
@@ -160,14 +179,14 @@ function action(text, go, cls = "send") {
   return b;
 }
 function start() {
-  step = "write"; past = []; choice = null; shutter = 0; moving++; from = null; shown = { pic: "a00" }; room.classList.remove("over"); view.classList.remove("grab"); draw();
+  step = "write"; ready = null; clearTimeout(start.later); start.later = setTimeout(() => { if (step === "write" && !busy) ready = prepare(); }, 1200); past = []; choice = null; shutter = 0; moving++; from = null; shown = { pic: "a00" }; room.classList.remove("over"); view.classList.remove("grab"); draw();
   view.setAttribute("aria-label", t.room); words(t.h1, t.p1);
   const area = el("textarea"); area.id = "own"; area.value = t.write; area.maxLength = 600; area.rows = 4;
   const label = el("label", "", `${t.to}: ${t.faro}`); label.htmlFor = "own"; area.setAttribute("aria-label", t.own);
   screen(t.yours, 4, label, area, action(t.send, async () => {
     mine = area.value.trim() || t.write;
     const b = phone.querySelector(".send"), answer = open(mine); b.textContent = t.sending; answer.catch(() => { b.textContent = t.send; });
-    if (shown.pic === "a00") { swell(); const o = pic("a13"); await o.ready; await run(1900, (u) => { from = null; shown = { pic: "a" + String(Math.round(ease(u) * 13)).padStart(2, "0") }; }); }
+    if (shown.pic === "a00") { swell(); if (pic("a13").ok) await run(1900, (u) => { from = null; shown = { pic: "a" + String(Math.round(ease(u) * 13)).padStart(2, "0") }; }); }
     let o; try { o = await answer; } catch (e) { shown = { pic: "a00" }; draw(); throw e; }
     await ask(o, false);
   }));
@@ -192,13 +211,13 @@ async function ask(o, twin) {
     const b = el("span", "", t[k]); if (means[k]) b.append(el("small", "", means[k])); l.append(r, b); list.append(l);
   }
   screen(t.yours, twin ? 2 : 3, twin ? mail(t.seeker, t.search) : faroMail(parts.join("\n\n"), 2), el("small", "hint", t.hint), list, send);
-  await cut("s00"); if (!twin) thud(); view.classList.add("grab"); lead();
+  busy = false; await cut("s00"); if (!twin) thud(); view.classList.add("grab"); lead();
 }
 const outcome = (r) => (r.got.length ? faroMail(r.got.join("\n\n")) : el("p", "none", t.nothing));
 async function told() {
   const r = past[0]; step = "told"; words(t.h3[r.k], t.p3[r.k]);
   screen(t.his, 71, outcome(r), el("p", "turn", t.turn), action(t.again, async () => ask(await open(mine), true)));
-  await cut("street-" + r.k, 1100); lead();
+  busy = false; await cut("street-" + r.k, 1100); lead();
 }
 async function end() {
   step = "end"; const r = past[1]; words(t.h3[r.k], t.p3[r.k]); phone.replaceChildren(); await cut("street-" + r.k, 1100); await new Promise((ok) => setTimeout(ok, calm.matches ? 0 : 1300));

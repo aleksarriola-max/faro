@@ -1,3 +1,6 @@
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400;font-display:swap;src:url(/fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:600;font-display:swap;src:url(/fonts/atkinson-600.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:800;font-display:swap;src:url(/fonts/atkinson-800.woff2) format("woff2")}
 :root{--night:#0f3049;--ink:#10314f;--sea:#d5e6ec;--shoal:#eaf3f5;--dawn:#e9d6bf;--beam:#ffc629;--soft:#3f5c73;--line:#a9c3cf}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

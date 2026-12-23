@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -99,7 +99,7 @@ async def headers(request: Request, call_next):
     r.headers["X-Frame-Options"] = "DENY"
     r.headers["Referrer-Policy"] = "no-referrer"
     r.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'")
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
     if request.url.path.startswith("/api/"):
         r.headers["Cache-Control"] = "no-store"
     return r
@@ -391,8 +391,12 @@ def live_audit(request: Request):
 # ---------------------------------------------------------------------------- pages
 
 @app.get("/")
-def home():
-    return FileResponse(STATIC / "home.html")
+def home(request: Request):
+    # A shared link only shows its picture when the address is complete.
+    host = request.headers.get("host", "")
+    site = f"{request.headers.get('x-forwarded-proto', request.url.scheme)}://{host}" if re.fullmatch(r"[A-Za-z0-9.-]+(:\d+)?", host) else ""
+    site = site if site.startswith(("http://", "https://")) else ""
+    return HTMLResponse((STATIC / "home.html").read_text(encoding="utf-8").replace("{site}", site))
 
 
 @app.get("/demo")
@@ -415,6 +419,13 @@ def art(name: str):
     if not re.fullmatch(r"(wide|tall)-[as]\d\d\.webp|(street|way)-(yes|no|part)\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
         raise HTTPException(404)
     return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400, s-maxage=604800"})
+
+
+@app.get("/fonts/{name}")
+def font(name: str):
+    if not re.fullmatch(r"atkinson-[468]00\.woff2|LICENSE\.txt", name):
+        raise HTTPException(404)
+    return FileResponse(STATIC / "fonts" / name, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/coordination")
