@@ -209,7 +209,7 @@ def test_photo_of_a_shelter_list(w):
     assert "pregúntale cara a cara" in w.sent[-1]["text"]
     w.hook("s3", "refugio", f"SI {m['id']}")
     w.wait(5)
-    told = next(x for x in w.sent if x["to"] == "s1" and "reportó" in x["text"])
+    told = next(x for x in w.sent if x["to"] == "s1" and "Otra persona escribió" in x["text"])
     assert "Ramón Escobar" in told["text"]
 
 

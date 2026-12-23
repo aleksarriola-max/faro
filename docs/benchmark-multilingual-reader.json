@@ -17,11 +17,11 @@
   "person name": 0.886,
   "age": 0.873,
   "reporter": 0.743,
-  "location": 0.614,
+  "location": 0.627,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.006,
+ "seconds_per_message": 0.007,
  "confusions": {
   "medical read as help": 3,
   "search read as medical": 3,

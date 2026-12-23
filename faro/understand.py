@@ -60,35 +60,46 @@ MEDICAL = re.compile(
     r"desmay|faint|fractur|broken (?:leg|arm|hip)|quemad|burn(?:ed|s|t)|oxigen|oxygen|dialisis|dialysis|"
     r"herid|injur|wound|dolor (?:de|en el) pecho|chest pain|parto|in labor|giving birth|contraccion|contractions|"
     r"asma|asthma|inhal|epilep|diabet|ambulanc|medico|medic\b|doctor|medicina|medicine|medication|fiebre|fever|"
-    r"deshidrat|dehydrat|embarazad|pregnant"
+    r"deshidrat|dehydrat|embarazad|pregnant|"
+    r"sangue|ferid[oa]|machucad|falta de ar|dor (?:no|de) peito|desidrat|gravida\b|queimad|desmai|remedio|"
+    r"saign|bless[eu]|mal a la poitrine|evanoui|enceinte|brule|deshydrat|medicament|crise cardiaque|accouch"
 )
 # Kept apart from everything else: only a person may talk to a family about a death.
 DEATH = re.compile(
     r"\b(?:murio|murieron|fallecio|fallecid[oa]s?|cadaver(?:es)?|sin vida|died|deceased|passed away|killed|body of|bodies|lifeless)\b|"
     r"\b(?:esta|estan|encontraron|encontramos|vi) (?:\w+ ){0,3}?muert[oa]s?\b(?! de (?:miedo|hambre|sed|frio|cansancio|sueno))|"
-    r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b"
+    r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b|"
+    r"\b(?:morreu|morreram|faleceu|faleceram|falecid[oa]s?)\b(?! de (?:medo|fome|rir|cansaco|sono|sede|frio))|\b(?:o )?corpo (?:do|da|de)\b|esta(?:o)? mort[oa]s?\b(?! de)|"
+    r"\bdecede[es]*\b|\b(?:il|elle|ils|elles|on|\w+) (?:est|sont) morte?s?\b(?! de (?:peur|faim|fatigue|soif|froid|rire))|\ble corps (?:de|du)\b|sans vie"
 )
 SELF_HARM = re.compile(r"(?:quiero|quiere) morir|no quiero (?:seguir )?vivi|matarse|matarme|quitarme la vida|suicid|kill myself|wants? to die|killing (?:my|him|her)self|end my life|hurt myself")
 SEARCH = re.compile(
     r"\bbusc|no (?:lo |la |los |las )?encuentr|no (?:me )?contesta|no aparece|desaparecid|"
     r"alguien (?:ha visto|sabe|vio)|han visto|no se nada de|sin noticias de|"
     r"looking for|search(?:ing)? for|can'?t find|cant reach|can'?t reach|missing|has anyone seen|"
-    r"any(?:one| ?body) (?:seen|know)|haven'?t heard from|not answering|trying to find|no word from"
+    r"any(?:one| ?body) (?:seen|know)|haven'?t heard from|not answering|trying to find|no word from|"
+    r"\bprocur(?:o|a|ando|amos)\b|nao (?:o |a )?(?:encontr|ach)|alguem (?:viu|sabe)|nao atende|\bsumi(?:u|ram|do|da)|sem noticias|"
+    r"\bcherch|quelqu'?un (?:a vu|sait)|pas de nouvelles|ne repond|(?:ne |on )(?:le |la )?trouve pas|disparu"
 )
 SAFE = re.compile(
     r"\b(?:estoy|estamos|esta|estan|toy|tamos) (?:todos? |todas? )?(?:muy )?(?:bien|a salvo|vivos?|vivas?|sanos?)|a salvo|sin heridas|"
     r"\b(?:i'?m|im|i am|we'?re|we are|he is|she is|he'?s|she'?s|they are) (?:all )?(?:ok|okay|safe|alive|fine|unhurt)|"
-    r"\bsafe at|\bmade it (?:out|to)|llegamos (?:bien|al)|\bvi a\b|\bi saw\b"
+    r"\bsafe at|\bmade it (?:out|to)|llegamos (?:bien|al)|\bvi a\b|\bi saw\b|"
+    r"\b(?:estou|to|estamos|tamo|esta|estao) (?:todos? |todas? )?(?:muito )?(?:bem|a salvo|vivos?|vivas?|segur[oa]s?)|cheg(?:uei|amos) bem|"
+    r"\b(?:je vais|nous allons|on va|il va|elle va|ils vont|tout va) (?:tous |tres )?bien|en securite|sains? et saufs?|a l'abri|bien arrive"
 )
 OFFER = re.compile(
     r"\bofrez|\bofrec|puedo (?:llevar|recibir|ayudar|donar|prestar)|podemos (?:llevar|recibir|ayudar|donar)|"
     r"tengo (?:espacio|cuartos?|camioneta|lugar|comida para)|\bdono|\bdonar|voluntari|"
     r"\bi can (?:take|host|drive|give|help|offer|bring)|we can (?:take|host|drive|give|help|offer|bring)|"
-    r"\boffer|volunteer|spare room|donat|have (?:room|space) for"
+    r"\boffer|volunteer|spare room|donat|have (?:room|space) for|"
+    r"(?:posso|podemos) (?:levar|receber|ajudar|doar|dar)|\boferec|(?:je peux|nous pouvons|on peut) (?:accueillir|apporter|aider|donner|heberger|conduire)|\bbenevole"
 )
 HELP = re.compile(
     r"ayud|auxilio|socorro|necesit|atrapad|sin agua|sin comida|sin luz|rescat|nos falta|se esta inundando|agua subiendo|"
-    r"\bhelp|\bneed|trapped|stuck|no water|no food|rescue|water (?:is )?rising|running out|stranded"
+    r"\bhelp|\bneed|trapped|stuck|no water|no food|rescue|water (?:is )?rising|running out|stranded|"
+    r"\bprecis|\bajud|\bpresos?\b|\bpresas?\b|sem (?:agua|comida|luz)|falta (?:agua|comida)|agua (?:esta )?subindo|"
+    r"\baide[rz]?\b|au secours|besoin|coince|bloque|plus rien|pas d'eau|l'eau monte|sans (?:eau|electricite)"
 )
 SPANISH = re.compile(
     r"\b(?:el|la|los|las|de|que|en|mi|mis|esta|estoy|estamos|soy|busco|con|por|una?|necesito|necesitamos|hijo|hija|mama|papa|bien|no|y|se|su)\b"
@@ -97,23 +108,25 @@ ENGLISH = re.compile(
     r"\b(?:the|and|my|is|are|we|i|im|at|for|with|in|of|need|looking|son|daughter|mom|dad|safe|have|has|was|he|she|a|to)\b"
 )
 _NAME = r"([A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+(?:\s+(?:de\s+la\s+|de\s+|del\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+){0,3})"
-_REPORTER = re.compile(r"(?:\b[Ss]oy|[Mm]e llamo|[Mm]i nombre es|\b[Aa]tte\.?|[Tt]his is|[Mm]y name is|\bI'?m|\bI am)[\s,:]+" + _NAME)
+_REPORTER = re.compile(r"(?:\b[Ss]oy|[Mm]e llamo|[Mm]i nombre es|\b[Aa]tte\.?|[Tt]his is|[Mm]y name is|\b[Ss]ou|[Mm]eu nome é|[Aa]qui é (?:o |a )?|\b[Jj]e suis|[Jj]e m['’]appelle|[Cc]['’]est|\bI'?m|\bI am)[\s,:]+" + _NAME)
 _RELATION = (
     r"(?:hij[oa]|mam[aá]|pap[aá]|madre|padre|herman[oa]|abuel[oa]|t[ií][oa]|prim[oa]|espos[oa]|novi[oa]|amig[oa]|"
     r"sobrin[oa]|niet[oa]|vecin[oa]|son|daughter|mom|mother|dad|father|brother|sister|grandmother|grandfather|"
-    r"grandma|grandpa|aunt|uncle|cousin|wife|husband|friend|neighbou?r|nephew|niece)"
+    r"grandma|grandpa|aunt|uncle|cousin|wife|husband|friend|neighbou?r|nephew|niece|"
+    r"filh[oa]|m[ãa]e|pai|irm[ãa]o?|av[óôo]|tia|tio|marido|mulher|vizinh[oa]|"
+    r"fils|fille|m[èe]re|p[èe]re|fr[èe]re|s[œo]e?ur|grand-m[èe]re|grand-p[èe]re|tante|oncle|cousine?|mari|femme|ami[e]?|voisine?|neveu|ni[èe]ce)"
 )
 _PERSON = re.compile(
-    r"(?:\b[Bb]usc\w+ a|\b[Vv]i a|[Ll]ooking for|[Ss]earching for|[Ff]ind|[Ss]een|[Hh]eard from|[Rr]each|I saw|"
-    r"[Ss]e llama|[Nn]amed?|called|" + _RELATION + r")[\s,:]+(?:(?:a|to|my|mi|is)\s+)?(?:" + _RELATION + r"[\s,:]+)?" + _NAME
+    r"(?:\b[Bb]usc\w+ a|\b[Vv]i a|[Ll]ooking for|[Ss]earching for|[Ff]ind|[Ss]een|[Hh]eard from|[Rr]each|I saw|[Pp]rocur\w+(?: por)?|[Vv]iu|[Cc]herch\w+|a vu|nouvelles de|"
+    r"[Ss]e llama|[Nn]amed?|called|" + _RELATION + r")[\s,:]+(?:(?:a|o|to|my|mi|is|meu|minha|mon|ma)\s+)?(?:" + _RELATION + r"[\s,:]+)?" + _NAME
 )
-_AGE = re.compile(r"\b(\d{1,3})\s*(?:años|anos|añitos|a[nñ]os? de edad|years?(?: old)?|yrs?|yo\b|y/o)|\b(?:age|aged|edad)[\s:]+(\d{1,3})", re.I)
+_AGE = re.compile(r"\b(\d{1,3})\s*(?:años|anos|añitos|a[nñ]os? de edad|years?(?: old)?|yrs?|ans\b|yo\b|y/o)|\b(?:age|aged|edad)[\s:]+(\d{1,3})", re.I)
 _PHONE = re.compile(r"\+?\d[\d\s().-]{6,}\d")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _LOCATION = re.compile(
-    r"\b(?:en|por|cerca de|x|at|in|near|by)\s+((?:el|la|los|las|the|un|una|a)?\s*"
+    r"\b(?:en|por|cerca de|x|at|in|near|by|em|no|na|ao|perto d[oa]|au|aux|dans|pr[èe]s d[ue]|[àa])\s+((?:el|la|los|las|the|un|una|a|le|les|l['’]|o)?\s*"
     r"(?:refugio|albergue|escuela|mercado|iglesia|hospital|parque|puente|colonia|barrio|zona|estadio|terminal|calle|avenida|"
-    r"shelter|school|market|church|park|bridge|stadium|station|street|library|gym|centro|edificio|building)"
+    r"shelter|school|market|church|park|bridge|stadium|station|street|library|gym|centro|edificio|building|abrigo|escola|igreja|ponte|rua|est[áa]dio|pr[ée]dio|gin[áa]sio|refuge|[ée]cole|march[ée]|[ée]glise|h[ôo]pital|parc|pont|rue|stade|gare|gymnase|immeuble)"
     r"(?:\s+(?!con\b|with\b|y\b|and\b|no\b|pero\b|but\b|desde\b|since\b)[\wáéíóúñü']+){0,4})", re.I)
 _NOT_NAMES = {"Hola", "Ayuda", "Por", "Hi", "Hello", "Please", "Help", "Safe", "Ok", "Bien", "Looking", "Trapped", "Stuck", "At", "In", "Alive", "Fine", "Okay"}
 
@@ -123,11 +136,13 @@ _STOP = set(
     "vivo viva salvo safe ok okay im i am is are was at in on and with my the from years old age anos edad "
     "looking for he she they we trapped stuck hurt fine alive here desde ayer hace necesito necesitamos need please "
     "por favor porfa urge hoy ya pero but estaba iba andaba trabaja vive lives last seen ultima vez del al medico diabetic "
-    "enfermera voluntario volunteer nurse doctor hijo hija mama papa hermano hermana son daughter mom dad brother sister".split()
+    "enfermera voluntario volunteer nurse doctor hijo hija mama papa hermano hermana son daughter mom dad brother sister "
+    "estou bem aqui nao minha meu com na no em da do os as uma um filho filha mae pai irmao irma anos perto ha tem preciso "
+    "je suis vais nous sommes et dans sur au aux du des le les ma mon ans fils fille mere pere frere soeur pres il elle est etait depuis hier pas ne".split()
 )
-_SELF_LOWER = re.compile(r"\b(?:soy|me llamo|mi nombre es|this is|my name is)\s+")
+_SELF_LOWER = re.compile(r"\b(?:soy|me llamo|mi nombre es|this is|my name is|sou|meu nome e|aqui e (?:o |a )?|je suis|je m'appelle|c'est)\s+")
 _SOUGHT_LOWER = re.compile(
-    r"\b(?:busco|buscando|vi|looking for|searching for|i saw|seen|encuentro)\s+(?:a\s+)?(?:(?:mi|my)\s+)?(?:" + _RELATION + r"\s+)?")
+    r"\b(?:busco|buscando|vi|looking for|searching for|i saw|seen|encuentro|procuro|procurando|cherche|cherchons)\s+(?:a\s+)?(?:(?:mi|my|meu|minha|mon|ma)\s+)?(?:" + _RELATION + r"\s+)?")
 
 
 def _lower_name(pattern: re.Pattern, text: str) -> str | None:
@@ -145,17 +160,33 @@ def _lower_name(pattern: re.Pattern, text: str) -> str | None:
     return " ".join(x.capitalize() for x in out) or None
 
 
+_WORDS = {  # everyday words that Spanish and English do not have
+    "pt": (r"\b(?:nao|estou|to|tou|meu|minha|meus|minhas|sou|voces?|em|uma|um|com|ele|ela|das|mae|pai|irmao|irma|filh[oa]|procur\w+|precis\w+|ajud\w+|desde ontem|ontem|muito|bem|obrigad[oa]|na|ao|e|oi|cheguei|estavam?|estao|subindo|sangrando|gravida|andar|sem|presos no|criancas|ficamos)\b"),
+    "fr": (r"\b(?:je|j|suis|nous|sommes|vous|mon|ma|mes|est|sont|et|dans|avec|pas|ne|du|aux?|le|fils|fille|mere|pere|frere|soeur|cherch\w+|besoin|arrivee?s?|depuis|hier|ans|chez|peux|qui|quelle?|heure|une|elle|il|oui|merci|aide\w*)\b"),
+}
+
+
 def detect_language(text: str) -> str:
     t = fold(text)
-    es, en = len(SPANISH.findall(t)), len(ENGLISH.findall(t))
+    score = {"es": 1.0 * len(SPANISH.findall(t)), "en": 1.0 * len(ENGLISH.findall(t))}
     if re.search(r"[ñ¿¡áéíóú]", text.lower()):
-        es += 1
-    return "en" if en > es else "es"
+        score["es"] += 1
+    if re.search(r"[ñ¿¡]", text.lower()):
+        score["es"] += 3
+    for lang, own in _WORDS.items():
+        score[lang] = 1.0 * len(re.findall(own, t))
+    if re.search(r"[ãõ]|\bhá\b", text.lower()):
+        score["pt"] += 4
+    if re.search(r"[èêëœùûî]|\b[ldjnmscq]['’][aeiouhéè]", text.lower()) and not re.search(r"\bi'm|\bdon't", text.lower()):
+        score["fr"] += 2
+    best = max(score.values())
+    order = ("pt", "fr", "es", "en") if best >= 3 else ("es", "en", "pt", "fr")  # their lists hold only words the others lack
+    return next(lang for lang in order if score[lang] == best)
 
 
 _DENIED = re.compile(
-    r"\b(?:sin|ni|ningun[oa]?|nadie|no (?:hay|hubo|tengo|tiene|tenemos|esta|estoy|estan|estamos)|no one|nobody|not|no|never|without)\b(?: \w+){0,2}? "
-    r"(?:herid\w*|lastimad\w*|enferm\w*|ambulanc\w*|injur\w*|wound\w*|hurt|sick|ill|burn\w*|bleeding|fever|fiebre|sangre)\b(?:,? (?:ni|or|nor|o) \w+)?")
+    r"\b(?:sin|ni|ningun[oa]?|nadie|no (?:hay|hubo|tengo|tiene|tenemos|esta|estoy|estan|estamos)|no one|nobody|not|no|never|without|sem|nao|ninguem|pas|sans|personne|aucune?)\b(?: [\w']+){0,2}? "
+    r"(?:herid\w*|lastimad\w*|enferm\w*|ambulanc\w*|injur\w*|wound\w*|hurt|sick|ill|burn\w*|bleeding|fever|fiebre|sangre|ferid\w*|machucad\w*|doente\w*|sangue|febre|bless\w*|malade\w*|sang)\b(?:,? (?:ni|or|nor|o|nem|ou) \w+)?")
 
 
 def medical_signal(text: str) -> bool:
@@ -163,7 +194,8 @@ def medical_signal(text: str) -> bool:
     return bool(MEDICAL.search(t) or SELF_HARM.search(t))
 
 
-_THING_DIED = re.compile(r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la) (?:telefono|bateria|celular)")
+_THING_DIED = re.compile(r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la) (?:telefono|bateria|celular)|"
+    r"\b(?:telefone|celular|bateria|carro|luz) (?:morreu|esta mort[oa])|\b(?:telephone|batterie|portable|voiture|reseau) (?:est )?morte?")
 
 
 def death_signal(text: str) -> bool:
@@ -304,7 +336,8 @@ def _with_context(u: Understanding, text: str, found=None) -> Understanding:
     if found["R"]:
         u.reporter = tidy(found["R"][0][0])
     if found["L"]:
-        u.location = max((x[0] for x in found["L"]), key=len)
+        best = max((x[0] for x in found["L"]), key=len)
+        u.location = u.location if u.location and best in u.location else best  # keep "igreja do centro", not only "do centro"
     rows = [(tidy(v), a, b) for v, a, b in found["P"]]
     if u.intent in ("safe", "help", "medical") and found["R"] and (not rows or (u.intent == "safe" and _PLURAL.search(fold(text)))):
         rows = [(u.reporter, *found["R"][0][1:])] + rows

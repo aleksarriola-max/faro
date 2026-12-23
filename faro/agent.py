@@ -28,16 +28,22 @@ MAX_ATTEMPTS = 20
 URGENT_AFTER = 10 * 60  # an emergency nobody took is announced after this long
 REMIND_EVERY = 30 * 60
 
-_ERASE = re.compile(r"^\W*(borrar|delete)\W*$")
-_YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale)\b")
-_NO = re.compile(r"^\W*(no|nope)\b")
-_FIRST_PERSON = re.compile(r"\b(soy|me llamo|mi nombre|estoy|toy|estamos|tamos|necesito|necesitamos|tengo|me |mi |i'?m|i am|this is|we|my|i need)\b")
-_PRE_OK = re.compile(r"(?:pueden |puedes )?(?:avis(?:en|ar|a|enle|ale)|digan(?:le)?|dile) a (?:mi|mis)\b|(?:tell|let|notify) my\b")
+_ERASE = re.compile(r"^\W*(borrar|delete|apagar|effacer)\W*$")
+_YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
+_NO = re.compile(r"^\W*(no|nope|nao|non|claro que no|claro que nao)\b")
+# Words that may follow a yes and leave it a yes. Anything else ("yes, only my mom", "si es mi hermano") goes to a person.
+_POLITE = set("si yes yep claro ok okay dale sim oui por favor please gracias thanks thank you obrigado obrigada merci s il vous te plait of course sure d accord bien sur com certeza "
+              "avisa avisale avisele avisen avisenle avise avisem avisar pode podem dile digale diganle diga digam tell him her them dites dis lui leur prevenez quiero quero".split())
+_ITS_ME = re.compile(r"\b(?:soy yo|it'?s me|that'?s me|sou eu|c'?est moi|c est moi)\b")
+_MY_NAME = re.compile(r"\b(?:soy|i'?m|i am|sou|je suis) ((?:[^\W\d_]+ ?){1,4})$")
+_DOUBT = set("ex pero mas mais but only solo sola so seulement si if se not no nao pas ne sin sem sans donde where onde ou quien who quem qui".split())
+_FIRST_PERSON = re.compile(r"\b(soy|me llamo|mi nombre|estoy|toy|estamos|tamos|necesito|necesitamos|tengo|me |mi |i'?m|i am|this is|we|my|i need|sou|meu nome|estou|estamos|tenho|preciso|precisamos|meu |minha |je|j'ai|j'|nous|mon|ma|on a|on est)\b")
+_PRE_OK = re.compile(r"(?:pueden |puedes )?(?:avis(?:en|ar|a|enle|ale)|digan(?:le)?|dile) a (?:mi|mis)\b|(?:tell|let|notify) my\b|avis(?:em|e|ar) (?:a |o )?(?:minha|meu|meus|minhas)\b|(?:prevenez|dites a|avertissez) (?:ma|mon|mes)\b")
 
 
-_DONE = re.compile(r"\bya (?:lo|la|los|las) (?:encontre|encontramos|halle)|\bya aparecio|\bya aparecieron|\b(?:i|we) (?:have )?found (?:him|her|them)\b")
-_WRONG = re.compile(r"^\W*(?:no es (?:el|ella|la persona|mi|quien)|no es\W*$|not (?:him|her|them|my|the)|wrong person|that'?s not)")
-_NOT_DONE = re.compile(r"\b(?:no|aun|todavia|not|haven'?t|si|if)\b[^.]{0,12}(?:encontr|found|aparec)")
+_DONE = re.compile(r"\bya (?:lo|la|los|las) (?:encontre|encontramos|halle)|\bya aparecio|\bya aparecieron|\b(?:i|we) (?:have )?found (?:him|her|them)\b|\bja (?:o |a |os |as )?(?:encontrei|encontramos|achei|achamos)|\bja apareceu|\b(?:on l'a|je l'ai|nous l'avons|on les a) (?:retrouve|trouve)")
+_WRONG = re.compile(r"^\W*(?:no es (?:el|ella|la persona|mi|quien)|no es\W*$|not (?:him|her|them|my|the)|wrong person|that'?s not|nao e (?:ele|ela|a pessoa|meu|minha|quem)|nao e\W*$|ce n'?est pas|c'?est pas)")
+_NOT_DONE = re.compile(r"\b(?:no|aun|todavia|not|haven'?t|si|if|nao|ainda|se|pas|encore)\b[^.]{0,12}(?:encontr|found|aparec|ach|trouv)")
 
 
 def _hash(address: str) -> str:
@@ -49,9 +55,15 @@ def hide(text: str) -> str:
 
 
 def is_yes(text: str) -> bool:
-    """Only a plain yes counts. 'Yes but don't say where I am' goes to a person."""
-    t = fold(text)
-    return bool(_YES.match(t)) and len(t.split()) <= 4 and not re.search(r"\b(no|pero|but|not|dont|don't)\b", t)
+    """Only a plain yes counts. "Yes but don't say where I am", "yes?" and "si es mi hermano" go to a person."""
+    t = fold(text).replace("’", "'")
+    if not _YES.match(t) or "?" in t:
+        return False
+    rest = _ITS_ME.sub(" ", re.sub(r"[\d.,;:!()-]+", " ", _YES.sub(" ", t, count=1))).strip()
+    name = _MY_NAME.search(rest)
+    if name and not set(name.group(1).split()) & _DOUBT:
+        rest = rest[:name.start()]
+    return all(w in _POLITE for w in re.findall(r"[^\W_]+", rest)) and len(t.split()) <= 8
 
 
 class Agent:
@@ -236,7 +248,7 @@ class Agent:
         dead = self._mentions_death(text, u.intent)
         if dead:
             review = "mentions a death: only a person may speak with the family"
-        first = not u.source.startswith("list") and bool(_FIRST_PERSON.search(t)) and not re.match(r"\W*(vi a|i saw)\b", t)
+        first = not u.source.startswith("list") and bool(_FIRST_PERSON.search(t)) and not re.match(r"\W*(vi [ao]|i saw|j\'ai vu)\b", t)
         cid = self.s.run(
             "INSERT INTO cases(sender,thread_id,inbox_id,message_id,text,facts,review,trusted,pre_ok,self_report,created,updated) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -409,13 +421,7 @@ class Agent:
 
     def _ask(self, m: dict, found: dict, proxy: bool, actor: str = "faro"):
         f, seeker = found["facts"], self.case(m["sought"])["facts"].get("reporter")
-        es = f["language"] == "es"
-        if proxy:
-            shares = ["que está a salvo" if es and f["intent"] == "safe" else "que está contigo" if es else "that they are safe" if f["intent"] == "safe" else "that they are with you"]
-        else:
-            shares = ["tu nombre, que escribiste" if es else "your name, that you wrote"]
-        place, phone = (("su lugar", "su contacto") if proxy else ("tu lugar", "tu contacto")) if es else (("their place", "their contact") if proxy else ("your place", "your contact"))
-        shares += [f"{label} ({v})" for label, v in ((place, f.get("location")), (phone, f.get("contact"))) if v]
+        shares = replies.shares(f["language"], proxy, f["intent"], f.get("location"), f.get("contact"))
         self.s.run("UPDATE matches SET proxy=? WHERE id=?", int(proxy), m["id"])
         self._state(m, "asked", "through the person who reported them" if proxy else f"{m['level']} confidence", actor)
         text = replies.ask_reporter(f["language"], m["id"], seeker, m["sought_person"], shares) if proxy else replies.question(
@@ -453,15 +459,13 @@ class Agent:
     def _connect(self, m: dict, confirmed: bool, actor: str, why: str = ""):
         found, sought = self.case(m["found"]), self.case(m["sought"])
         f, lang = found["facts"], sought["facts"]["language"]
-        at = datetime.fromtimestamp(found["created"], timezone.utc)
-        month = ("ene feb mar abr may jun jul ago sep oct nov dic" if sought["facts"]["language"] == "es" else "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split()[at.month - 1]
-        when = f"{at.day} {month}, {at:%H:%M} UTC" if sought["facts"]["language"] == "es" else f"{month} {at.day}, {at:%H:%M} UTC"
+        when = replies.date(lang, datetime.fromtimestamp(found["created"], timezone.utc))
         self._state(m, "connected", why, actor)
         self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(confirmed), m["id"])
         self._say(sought, f"match:{m['id']}:reunited", replies.reunited(
             lang, m["found_person"].get("name") or m["sought_person"]["name"], f["intent"], when,
             f.get("location") if confirmed else None, f.get("contact") if confirmed else None, confirmed, not found["self_report"]))
-        who = sought["facts"].get("reporter") or ("la persona que te busca" if f["language"] == "es" else "the person looking for you")
+        who = sought["facts"].get("reporter") or replies.say(f["language"], "seeker_unknown")
         self._say(found, f"match:{m['id']}:told", replies.note(f["language"], "told", who=who))
         if len(sought["facts"]["people"]) == 1:
             self.s.run("UPDATE cases SET status='reunited', updated=? WHERE id=?", self.clock(), sought["id"])

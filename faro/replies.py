@@ -1,153 +1,172 @@
-"""Every word FARO sends. Templates, never generated text: nobody should get an improvised sentence here."""
+"""Every word FARO sends. Templates, never generated text: nobody should get an improvised sentence here.
+
+Each line exists in Spanish, English, Portuguese and French, in that order. Short sentences and common words: tests/test_plain.py checks.
+"""
 from __future__ import annotations
 
-EMERGENCY = {
-    "es": "Si hay peligro inmediato, llama a emergencias. FARO une familias. No manda ayuda.",
-    "en": "If you are in danger now, call emergency services. FARO connects families. It does not send help.",
+LANGS = ("es", "en", "pt", "fr")
+
+T: dict[str, tuple[str, str, str, str]] = {
+    "emergency": ("Si hay peligro inmediato, llama a emergencias. FARO une familias. No manda ayuda.",
+                  "If you are in danger now, call emergency services. FARO connects families. It does not send help.",
+                  "Se há perigo agora, ligue para a emergência. O FARO une famílias. Ele não manda ajuda.",
+                  "En cas de danger, appelez les secours. FARO réunit des familles. Il n'envoie pas d'aide."),
+    "footer": ("¿Entendí algo mal? Responde y dime cómo es. Para borrar tus datos, responde BORRAR.",
+               "Did I get something wrong? Reply and tell me. To erase your data, reply DELETE.",
+               "Entendi algo errado? Responda e me diga. Para apagar seus dados, responda APAGAR.",
+               "J'ai mal compris ? Répondez et dites-le-moi. Pour effacer vos données, répondez EFFACER."),
+    "is_safe": ("está a salvo", "safe", "está a salvo", "à l'abri"),
+    "is_help": ("necesita ayuda", "needs help", "precisa de ajuda", "a besoin d'aide"),
+    "is_medical": ("urgencia médica", "medical emergency", "emergência médica", "urgence médicale"),
+    "is_search": ("buscas a alguien", "you are looking for someone", "você procura alguém", "vous cherchez quelqu'un"),
+    "is_offer": ("ofreces ayuda", "you are offering help", "você oferece ajuda", "vous offrez de l'aide"),
+    "no_name": ("nombre sin indicar", "no name given", "sem nome", "sans nom"),
+    "aged": ("{name}, {age} años", "{name}, {age} years old", "{name}, {age} anos", "{name}, {age} ans"),
+    "unclear": ("Me llegó tu mensaje, pero no lo entendí. Escribe como hablas. Por ejemplo:\n«Estoy bien, soy Ana López, estoy en el refugio de la escuela»\n«Busco a mi hermano Luis López, 30 años»",
+                "I got your message, but I did not understand it. Write the way you talk. For example:\n\"I'm safe, this is Ana Lopez, I'm at the school shelter\"\n\"Looking for my brother Luis Lopez, 30\"",
+                "Recebi sua mensagem, mas não entendi. Escreva como você fala. Por exemplo:\n«Estou bem, sou Ana Lopes, estou no abrigo da escola»\n«Procuro meu irmão Luís Lopes, 30 anos»",
+                "J'ai reçu votre message, mais je n'ai pas compris. Écrivez comme vous parlez. Par exemple :\n« Je vais bien, je suis Anne Petit, je suis au refuge de l'école »\n« Je cherche mon frère Luc Petit, 30 ans »"),
+    "understood": ("Esto entendí:", "This is what I understood:", "Eu entendi isto:", "Voici ce que j'ai compris :"),
+    "list": ("- Lista con {n} personas, por ejemplo {name}", "- A list of {n} people, for example {name}", "- Lista com {n} pessoas, por exemplo {name}", "- Une liste de {n} personnes, par exemple {name}"),
+    "person": ("- Persona: ", "- Person: ", "- Pessoa: ", "- Personne : "),
+    "place": ("- Lugar: ", "- Place: ", "- Lugar: ", "- Lieu : "),
+    "contact": ("- Contacto: ", "- Contact: ", "- Contato: ", "- Contact : "),
+    "sick": ("- Alguien está mal de salud", "- Someone is hurt or sick", "- Alguém está ferido ou doente", "- Quelqu'un est blessé ou malade"),
+    "then_search": ("Sigo buscando. Te escribo cuando la persona diga que sí quiere que sepas. Si no te escribo, es que aún no sé nada. Mucha gente está sin señal.",
+                    "I keep looking. I will write to you when the person says yes. If I don't write, I just don't know yet. Many people have no signal.",
+                    "Eu continuo procurando. Escrevo quando a pessoa disser que sim. Se eu não escrever, é porque ainda não sei. Muita gente está sem sinal.",
+                    "Je continue à chercher. Je vous écris quand la personne dit oui. Si je n'écris pas, c'est que je ne sais pas encore. Beaucoup de gens n'ont pas de réseau."),
+    "then_safe": ("Si alguien te busca, primero te pregunto a ti.", "If someone looks for you, I will ask you first.", "Se alguém procurar você, eu pergunto a você primeiro.", "Si quelqu'un vous cherche, je vous demande d'abord."),
+    "then_help": ("El equipo ya tiene tu mensaje.", "The team has your message now.", "A equipe já tem sua mensagem.", "L'équipe a votre message."),
+    "then_medical": ("Tu mensaje es urgente. Está al principio de la lista del equipo.", "Your message is urgent. It is at the top of the team's list.",
+                     "Sua mensagem é urgente. Ela está no topo da lista da equipe.", "Votre message est urgent. Il est en haut de la liste de l'équipe."),
+    "then_offer": ("Gracias. El equipo ya sabe que quieres ayudar.", "Thank you. The team knows you want to help.", "Obrigado. A equipe já sabe que você quer ajudar.", "Merci. L'équipe sait que vous voulez aider."),
+    "then_list": ("Si alguien busca a una de estas personas, te escribimos. Tú le preguntas primero a ella.", "If someone looks for one of these people, we will write to you. Then you ask that person first.",
+                  "Se alguém procurar uma dessas pessoas, nós escrevemos. Você pergunta a ela primeiro.", "Si quelqu'un cherche une de ces personnes, nous vous écrivons. Vous lui demandez d'abord."),
+    "surname": ("apellido", "last name", "sobrenome", "nom de famille"), "age": ("edad", "age", "idade", "âge"), "name": ("nombre completo", "full name", "nome completo", "nom complet"),
+    "reporter": ("tu nombre", "your own name", "seu nome", "votre nom"), "and": (" y ", " and ", " e ", " et "),
+    "missing": ("Para no confundir personas, me falta: {joined}. Si puedes, dímelo.", "So I don't mix people up, I still need: {joined}. Tell me if you can.",
+                "Para não confundir pessoas, falta: {joined}. Se puder, me diga.", "Pour ne pas confondre des gens, il me manque : {joined}. Dites-le-moi si vous pouvez."),
+    "common": ("{who} es un nombre de mucha gente. No quiero confundir personas.", "{who} is a name many people have. I don't want to mix people up.",
+               "{who} é um nome de muita gente. Não quero confundir pessoas.", "{who} est un nom que beaucoup de gens portent. Je ne veux pas me tromper."),
+    "tell_more": ("Dime lo que sepas: sus nombres, sus apellidos, su edad y dónde estaba. Con eso sigo buscando.", "Tell me what you know: all their names, their age and where they were. Then I keep looking.",
+                  "Me diga o que sabe: os nomes, a idade e onde estava. Com isso eu continuo.", "Dites-moi ce que vous savez : tous ses noms, son âge et où elle était. Ensuite je continue."),
+    "someone": ("Una persona que no dio su nombre", "Someone who gave no name", "Uma pessoa que não deu o nome", "Quelqu'un qui n'a pas donné son nom"),
+    "seeks": ("{seeker} busca a {who}.", "{seeker} is looking for {who}.", "{seeker} procura {who}.", "{seeker} cherche {who}."),
+    "is_it_you": ("¿Eres tú, o está contigo? ¿Quieres que le avise? Responde SÍ o NO.", "Is that you, or someone with you? Do you want me to tell them? Reply YES or NO.",
+                  "É você, ou está com você? Quer que eu avise? Responda SIM ou NÃO.", "C'est vous, ou cette personne est avec vous ? Voulez-vous que je le dise ? Répondez OUI ou NON."),
+    "if_yes": ("Con SÍ, le digo: {give}.", "If YES, I tell them: {give}.", "Com SIM, eu digo: {give}.", "Avec OUI, je dis : {give}."),
+    "if_no": ("Con NO, no le digo nada. Ni que escribiste.", "If NO, I tell them nothing. Not even that you wrote.", "Com NÃO, eu não digo nada. Nem que você escreveu.", "Avec NON, je ne dis rien. Même pas que vous avez écrit."),
+    "seeks_yours": ("{seeker} busca a {who}. Esa persona está en tu mensaje.", "{seeker} is looking for {who}. That person is in your message.",
+                    "{seeker} procura {who}. Essa pessoa está na sua mensagem.", "{seeker} cherche {who}. Cette personne est dans votre message."),
+    "ask_them": ("Por favor, pregúntale cara a cara si quiere que le avise. Responde SÍ {code} o NO {code}.", "Please ask them face to face if they want me to tell. Reply YES {code} or NO {code}.",
+                 "Por favor, pergunte cara a cara se ela quer que eu avise. Responda SIM {code} ou NÃO {code}.", "Demandez-lui en face si elle veut que je le dise. Répondez OUI {code} ou NON {code}."),
+    "if_no_short": ("Con NO, no le digo nada.", "If NO, I tell them nothing.", "Com NÃO, eu não digo nada.", "Avec NON, je ne dis rien."),
+    "held": ("Me llegó tu mensaje. Lo va a leer una persona del equipo. Yo no le digo nada a nadie sobre esto.", "I got your message. A person on the team will read it. I will not tell anyone about this.",
+             "Recebi sua mensagem. Uma pessoa da equipe vai ler. Eu não conto isso a ninguém.", "J'ai reçu votre message. Une personne de l'équipe va le lire. Je n'en parle à personne."),
+    "other_safe": ("Otra persona escribió que {who} está a salvo ({when}).", "Someone else wrote that {who} is safe ({when}).", "Outra pessoa escreveu que {who} está a salvo ({when}).", "Quelqu'un d'autre a écrit que {who} va bien ({when})."),
+    "other_help": ("Otra persona pidió ayuda para {who} ({when}). El equipo ya lo sabe.", "Someone else asked for help for {who} ({when}). The team knows.",
+                   "Outra pessoa pediu ajuda para {who} ({when}). A equipe já sabe.", "Quelqu'un d'autre a demandé de l'aide pour {who} ({when}). L'équipe le sait."),
+    "own_safe": ("{who} escribió que está a salvo ({when}).", "{who} wrote that they are safe ({when}).", "{who} escreveu que está a salvo ({when}).", "{who} a écrit : tout va bien ({when})."),
+    "own_help": ("{who} escribió y pidió ayuda ({when}). El equipo ya lo sabe.", "{who} wrote and asked for help ({when}). The team knows.", "{who} escreveu e pediu ajuda ({when}). A equipe já sabe.", "{who} a écrit et demande de l'aide ({when}). L'équipe le sait."),
+    "said_yes": ("Dijo que sí quiere que sepas.", "They said yes, they want you to know.", "A pessoa disse que sim, quer que você saiba.", "Cette personne a dit oui : elle veut que vous le sachiez."),
+    "not_yet": ("Una persona del equipo revisó este aviso. Aún no nos ha dicho que sí.", "A person on the team checked this. They have not said yes to us yet.",
+                "Uma pessoa da equipe revisou este aviso. Ela ainda não nos disse que sim.", "Une personne de l'équipe a relu ce message. Nous n'avons pas encore son oui."),
+    "where": ("Dónde está: ", "Where they are: ", "Onde está: ", "Où : "), "phone": ("Contacto: ", "Contact: ", "Contato: ", "Contact : "),
+    "not_them": ("Otra persona puede llamarse igual. Si no es quien buscas, responde NO ES. Yo sigo buscando.", "Someone else may have the same name. If it is not them, reply NOT THEM. I will keep looking.",
+                 "Outra pessoa pode ter o mesmo nome. Se não for quem você procura, responda NÃO É. Eu continuo procurando.", "Une autre personne peut avoir le même nom. Si ce n'est pas elle, répondez CE N'EST PAS ELLE. Je continue."),
+    "note_told": ("Listo. Ya le avisé a {who}.", "Done. I told {who}.", "Pronto. Já avisei {who}.", "C'est fait. Je l'ai dit à {who}."),
+    "note_review": ("Gracias. Una persona del equipo lo revisa antes de avisar.", "Thank you. A person on the team will check first. Then we tell them.", "Obrigado. Uma pessoa da equipe revisa antes de avisar.", "Merci. Une personne de l'équipe relit d'abord."),
+    "note_declined": ("Está bien. No le digo nada.", "OK. I will not tell them anything.", "Está bem. Eu não digo nada.", "D'accord. Je ne dis rien."),
+    "note_reopened": ("Gracias por decirme. Lo siento. Sigo buscando.", "Thank you for telling me. I'm sorry. I keep looking.", "Obrigado por me dizer. Sinto muito. Eu continuo procurando.", "Merci de me le dire. Je suis désolé. Je continue à chercher."),
+    "note_closed": ("Qué bueno. Ya no busco más. No te escribo más sobre esto.", "I'm glad. I will stop looking now. I will not write about this again.", "Que bom. Eu paro de procurar. Não escrevo mais sobre isso.", "Tant mieux. J'arrête de chercher. Je n'écris plus à ce sujet."),
+    "note_erased": ("Ya borré tus datos.", "I erased your data.", "Já apaguei seus dados.", "J'ai effacé vos données."),
+    "seeker_unknown": ("la persona que te busca", "the person looking for you", "a pessoa que procura você", "la personne qui vous cherche"),
+    # what a yes gives away
+    "give_self": ("tu nombre, que escribiste", "your name, that you wrote", "seu nome, que você escreveu", "votre nom, que vous avez écrit"),
+    "give_safe": ("que está a salvo", "that they are safe", "que está a salvo", "que tout va bien"), "give_with": ("que está contigo", "that they are with you", "que está com você", "que cette personne est avec vous"),
+    "your_place": ("tu lugar", "your place", "seu lugar", "votre lieu"), "your_contact": ("tu contacto", "your contact", "seu contato", "votre contact"),
+    "their_place": ("su lugar", "their place", "o lugar", "le lieu"), "their_contact": ("su contacto", "their contact", "o contato", "le contact"),
+    "months": ("ene feb mar abr may jun jul ago sep oct nov dic", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", "jan fev mar abr mai jun jul ago set out nov dez", "janv févr mars avr mai juin juil août sept oct nov déc"),
 }
-FOOTER = {
-    "es": "¿Entendí algo mal? Responde y dime cómo es. Para borrar tus datos, responde BORRAR.",
-    "en": "Did I get something wrong? Reply and tell me. To erase your data, reply DELETE.",
-}
-_INTENT = {
-    "es": {"safe": "está a salvo", "help": "necesita ayuda", "medical": "urgencia médica", "search": "buscas a alguien",
-           "offer": "ofreces ayuda", "other": ""},
-    "en": {"safe": "safe", "help": "needs help", "medical": "medical emergency", "search": "you are looking for someone",
-           "offer": "you are offering help", "other": ""},
-}
+
+
+def say(lang: str, key: str, **kw) -> str:
+    text = T[key][LANGS.index(lang) if lang in LANGS else 1]
+    return text.format(**kw) if kw else text
+
+
+def date(lang: str, at) -> str:
+    month = say(lang, "months").split()[at.month - 1]
+    return (f"{month} {at.day}" if lang == "en" else f"{at.day} {month}") + f", {at:%H:%M} UTC"
 
 
 def _wrap(lang: str, *parts: str) -> str:
-    return "\n\n".join([p for p in parts if p] + [EMERGENCY[lang], FOOTER[lang]])
+    return "\n\n".join([p for p in parts if p] + [say(lang, "emergency"), say(lang, "footer")])
 
 
 def person(p: dict, lang: str) -> str:
-    name = p.get("name") or ("nombre sin indicar" if lang == "es" else "no name given")
-    if p.get("age") is None:
-        return name
-    return f"{name}, {p['age']} " + ("años" if lang == "es" else "years old")
+    name = p.get("name") or say(lang, "no_name")
+    return name if p.get("age") is None else say(lang, "aged", name=name, age=p["age"])
 
 
 def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None) -> str:
-    lang, es = u["language"], u["language"] == "es"
+    lang = u["language"]
     if u["intent"] == "other":
-        if answer:
-            return _wrap(lang, answer)
-        return _wrap(lang, (
-            "Me llegó tu mensaje, pero no lo entendí. Escribe como hablas. Por ejemplo:\n"
-            "«Estoy bien, soy Ana López, estoy en el refugio de la escuela»\n«Busco a mi hermano Luis López, 30 años»"
-            if es else
-            "I got your message, but I did not understand it. Write the way you talk. For example:\n"
-            "\"I'm safe, this is Ana Lopez, I'm at the school shelter\"\n\"Looking for my brother Luis Lopez, 30\""))
-    lines = [("Esto entendí:" if es else "This is what I understood:"), "- " + _INTENT[lang][u["intent"]]]
+        return _wrap(lang, answer or say(lang, "unclear"))
+    lines = [say(lang, "understood"), "- " + say(lang, "is_" + u["intent"])]
     if u["source"].startswith("list"):
-        n = len(u["people"])
-        lines[1] = f"- Lista con {n} personas, por ejemplo {u['people'][0]['name']}" if es else f"- A list of {n} people, for example {u['people'][0]['name']}"
+        lines[1] = say(lang, "list", n=len(u["people"]), name=u["people"][0]["name"])
         missing = []
     elif u["people"]:
-        lines.append(("- Persona: " if es else "- Person: ") + "; ".join(person(p, lang) for p in u["people"]))
-    if u.get("location"):
-        lines.append(("- Lugar: " if es else "- Place: ") + u["location"])
-    if u.get("contact"):
-        lines.append(("- Contacto: " if es else "- Contact: ") + u["contact"])
+        lines.append(say(lang, "person") + "; ".join(person(p, lang) for p in u["people"]))
+    lines += [say(lang, k) + u[f] for k, f in (("place", "location"), ("contact", "contact")) if u.get(f)]
     if u.get("medical") and u["intent"] != "medical":
-        lines.append("- Alguien está mal de salud" if es else "- Someone is hurt or sick")
-    then = {
-        "search": ("Sigo buscando. Te escribo cuando la persona diga que sí quiere que sepas. "
-                   "Si no te escribo, es que aún no sé nada. Mucha gente está sin señal.",
-                   "I keep looking. I will write to you when the person says yes. "
-                   "If I don't write, I just don't know yet. Many people have no signal."),
-        "safe": ("Si alguien te busca, primero te pregunto a ti.",
-                 "If someone looks for you, I will ask you first."),
-        "help": ("El equipo ya tiene tu mensaje.", "The team has your message now."),
-        "medical": ("Tu mensaje es urgente. Está al principio de la lista del equipo.",
-                    "Your message is urgent. It is at the top of the team's list."),
-        "offer": ("Gracias. El equipo ya sabe que quieres ayudar.",
-                  "Thank you. The team knows you want to help."),
-    }["medical" if u.get("peril") and u["intent"] == "help" else u["intent"]][0 if es else 1]
+        lines.append(say(lang, "sick"))
+    then = say(lang, "then_" + ("medical" if u.get("peril") and u["intent"] == "help" else u["intent"]))
     if u["source"].startswith("list") and u["intent"] == "safe":
-        then = ("Si alguien busca a una de estas personas, te escribimos. Tú le preguntas primero a ella."
-                if es else "If someone looks for one of these people, we will write to you. Then you ask that person first.")
+        then = say(lang, "then_list")
     ask = ""
     if missing:
-        words = {"surname": ("apellido", "last name"), "age": ("edad", "age"), "name": ("nombre completo", "full name"),
-                 "reporter": ("tu nombre", "your own name")}
-        items = [words[m][0 if es else 1] for m in missing]
-        joined = (" y " if es else " and ").join(items) if len(items) < 3 else ", ".join(items)
-        ask = (f"Para no confundir personas, me falta: {joined}. Si puedes, dímelo." if es
-               else f"So I don't mix people up, I still need: {joined}. Tell me if you can.")
+        items = [say(lang, m) for m in missing]
+        ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
     return _wrap(lang, note or "", "\n".join(lines), then, ask)
 
 
 def narrow(lang: str, sought: dict) -> str:
-    who = person(sought, lang)
-    if lang == "es":
-        return _wrap(lang, f"{who} es un nombre de mucha gente. No quiero confundir personas.",
-                     "Dime lo que sepas: sus nombres, sus apellidos, su edad y dónde estaba. Con eso sigo buscando.")
-    return _wrap(lang, f"{who} is a name many people have. I don't want to mix people up.",
-                 "Tell me what you know: all their names, their age and where they were. Then I keep looking.")
+    return _wrap(lang, say(lang, "common", who=person(sought, lang)), say(lang, "tell_more"))
 
 
 def question(lang: str, seeker: str | None, sought: dict, shares: list[str]) -> str:
-    who = person(sought, lang)
-    give = ", ".join(shares)
-    if lang == "es":
-        return _wrap(lang, f"{seeker or 'Una persona que no dio su nombre'} busca a {who}.",
-                     "¿Eres tú, o está contigo? ¿Quieres que le avise? Responde SÍ o NO.",
-                     f"Con SÍ, le digo: {give}.\nCon NO, no le digo nada. Ni que escribiste.")
-    return _wrap(lang, f"{seeker or 'Someone who gave no name'} is looking for {who}.",
-                 "Is that you, or someone with you? Do you want me to tell them? Reply YES or NO.",
-                 f"If YES, I tell them: {give}.\nIf NO, I tell them nothing. Not even that you wrote.")
+    return _wrap(lang, say(lang, "seeks", seeker=seeker or say(lang, "someone"), who=person(sought, lang)), say(lang, "is_it_you"),
+                 say(lang, "if_yes", give=", ".join(shares)) + "\n" + say(lang, "if_no"))
 
 
 def ask_reporter(lang: str, code: int, seeker: str | None, sought: dict, shares: list[str]) -> str:
-    who, give = person(sought, lang), ", ".join(shares)
-    if lang == "es":
-        return _wrap(lang, f"{seeker or 'Una persona que no dio su nombre'} busca a {who}. Esa persona está en tu mensaje.",
-                     f"Por favor, pregúntale cara a cara si quiere que le avise. Responde SÍ {code} o NO {code}.", f"Con SÍ, le digo: {give}.\nCon NO, no le digo nada.")
-    return _wrap(lang, f"{seeker or 'Someone who gave no name'} is looking for {who}. That person is in your message.",
-                 f"Please ask them face to face if they want me to tell. Reply YES {code} or NO {code}.", f"If YES, I tell them: {give}.\nIf NO, I tell them nothing.")
+    return _wrap(lang, say(lang, "seeks_yours", seeker=seeker or say(lang, "someone"), who=person(sought, lang)), say(lang, "ask_them", code=code),
+                 say(lang, "if_yes", give=", ".join(shares)) + "\n" + say(lang, "if_no_short"))
+
+
+def shares(lang: str, proxy: bool, intent: str, place: str | None, contact: str | None) -> list[str]:
+    """What a yes will give away, in words, before anyone answers."""
+    whose = "their" if proxy else "your"
+    return [say(lang, ("give_safe" if intent == "safe" else "give_with") if proxy else "give_self")] + [
+        f"{say(lang, f'{whose}_{k}')} ({v})" for k, v in (("place", place), ("contact", contact)) if v]
 
 
 def held(lang: str) -> str:
     """For messages that mention a death. No name, no fact, no condolence: a person takes it from here."""
-    return _wrap(lang, "Me llegó tu mensaje. Lo va a leer una persona del equipo. Yo no le digo nada a nadie sobre esto." if lang == "es"
-                 else "I got your message. A person on the team will read it. I will not tell anyone about this.")
+    return _wrap(lang, say(lang, "held"))
 
 
 def reunited(lang: str, who: str, intent: str, when: str, location: str | None, contact: str | None, confirmed: bool, reported: bool = False) -> str:
-    es = lang == "es"
-    if reported and intent == "safe":
-        status = (f"Otra persona escribió que {who} está a salvo ({when})." if es else f"Someone else wrote that {who} is safe ({when}).")
-    elif reported:
-        status = (f"Otra persona pidió ayuda para {who} ({when}). El equipo ya lo sabe." if es
-                  else f"Someone else asked for help for {who} ({when}). The team knows.")
-    elif intent == "safe":
-        status = (f"{who} escribió que está a salvo ({when})." if es else f"{who} wrote that they are safe ({when}).")
-    else:
-        status = (f"{who} escribió y pidió ayuda ({when}). El equipo ya lo sabe." if es
-                  else f"{who} wrote and asked for help ({when}). The team knows.")
-    src = ("Dijo que sí quiere que sepas." if es else "They said yes, they want you to know.") if confirmed else (
-        "Una persona del equipo revisó este aviso. Aún no nos ha dicho que sí." if es
-        else "A person on the team checked this. They have not said yes to us yet.")
-    more = [((("Dónde está: " if es else "Where they are: ") + location) if location else ""),
-            ((("Contacto: " if es else "Contact: ") + contact) if contact else "")]
-    undo = ("Otra persona puede llamarse igual. Si no es quien buscas, responde NO ES. Yo sigo buscando." if es
-            else "Someone else may have the same name. If it is not them, reply NOT THEM. I will keep looking.")
-    return _wrap(lang, status, src, "\n".join(m for m in more if m), undo)
+    status = say(lang, ("other_" if reported else "own_") + ("safe" if intent == "safe" else "help"), who=who, when=when)
+    more = [say(lang, k) + v for k, v in (("where", location), ("phone", contact)) if v]
+    return _wrap(lang, status, say(lang, "said_yes" if confirmed else "not_yet"), "\n".join(more), say(lang, "not_them"))
 
 
 def note(lang: str, key: str, **kw) -> str:
-    texts = {
-        "told": ("Listo. Ya le avisé a {who}.", "Done. I told {who}."),
-        "review": ("Gracias. Una persona del equipo lo revisa antes de avisar.",
-                   "Thank you. A person on the team will check first. Then we tell them."),
-        "declined": ("Está bien. No le digo nada.", "OK. I will not tell them anything."),
-        "reopened": ("Gracias por decirme. Lo siento. Sigo buscando.", "Thank you for telling me. I'm sorry. I keep looking."),
-        "closed": ("Qué bueno. Ya no busco más. No te escribo más sobre esto.", "I'm glad. I will stop looking now. I will not write about this again."),
-        "erased": ("Ya borré tus datos.", "I erased your data."),
-    }
-    text = texts[key][0 if lang == "es" else 1].format(**kw)
+    text = say(lang, "note_" + key, **kw)
     return text if key == "erased" else _wrap(lang, text)
 
 

@@ -1,0 +1,35 @@
+# Portuguese and French, written before the rules knew either language. intent|health risk (+)|person|age|message
+safe||João Pereira|45|Sou João Pereira, 45 anos, estou bem no abrigo da escola
+safe||Marina Costa|29|oi aqui é a marina costa, 29 anos, tô a salvo na igreja
+safe||Beatriz Lima|33|Meu nome é Beatriz Lima, tenho 33 anos. Estamos todos bem, avisem minha família
+safe||Rui Alves|60|Rui Alves, 60, cheguei bem ao estádio
+search||Lucas Pereira|12|procuro meu filho lucas pereira 12 anos estava perto do mercado
+search||Teresa Lima|70|Alguém viu minha mãe Teresa Lima, 70 anos? Ela não atende o telefone. Sou Beatriz Lima
+search||Pedro Santos|38|Estou procurando meu marido Pedro Santos, 38 anos, sumiu desde ontem
+search||Ana Rocha|9|não encontro minha filha Ana Rocha de 9 anos
+help||||precisamos de água e cobertores na igreja, somos 15 pessoas
+help||||socorro, estamos presos no segundo andar e a água está subindo
+help||||ficamos sem comida desde ontem, há crianças aqui
+medical|+|||minha avó precisa de insulina, acabou ontem
+medical|+|||meu pai está com dor no peito e não consegue respirar
+medical|+|||ela está grávida e sangrando, por favor uma ambulância
+offer||||posso receber duas famílias na minha casa
+offer||||tenho uma caminhonete e posso levar água
+other||||que horas abre a estrada amanhã?
+safe||Claire Moreau|41|Je suis Claire Moreau, 41 ans, je vais bien, je suis au refuge de l'école
+safe||Paul Girard|27|salut c'est paul girard, 27 ans, je suis en sécurité à l'église
+safe||Nadia Benali|35|Je m'appelle Nadia Benali, j'ai 35 ans. Nous sommes sains et saufs, prévenez ma famille
+safe||Luc Martin|58|Luc Martin, 58 ans, bien arrivé au stade
+search||Hugo Moreau|10|je cherche mon fils hugo moreau 10 ans il était près du marché
+search||Jeanne Petit|78|Quelqu'un a vu ma grand-mère Jeanne Petit, 78 ans ? Elle ne répond pas. Je suis Marc Petit
+search||Karim Benali|44|Je n'ai pas de nouvelles de mon mari Karim Benali, 44 ans, depuis hier
+search||Léa Dubois|6|on ne trouve pas ma fille Léa Dubois, 6 ans
+help||||nous avons besoin d'eau et de couvertures à l'église, on est 20
+help||||au secours, nous sommes coincés au troisième étage, l'eau monte
+help||||on n'a plus rien à manger depuis hier, il y a des enfants
+medical|+|||ma grand-mère a besoin d'insuline, on n'en a plus
+medical|+|||mon père a mal à la poitrine et ne peut pas respirer
+medical|+|||elle est enceinte et elle saigne, une ambulance s'il vous plaît
+offer||||je peux accueillir deux familles chez moi
+offer||||j'ai une camionnette et je peux apporter de l'eau
+other||||à quelle heure ouvre la route demain ?

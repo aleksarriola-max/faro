@@ -61,25 +61,66 @@ ABOUT = [
 ]
 
 
+# The same notes in Portuguese and French, by name.
+SAFETY_MORE = {
+    "gas": ("Se há cheiro de gás: saia agora com todos. Não acenda nem apague luzes. Não use o telefone lá dentro. Ligue para a emergência do lado de fora.",
+            "Si ça sent le gaz : sortez tout de suite avec tout le monde. N'allumez et n'éteignez rien. Pas de téléphone à l'intérieur. Appelez les secours dehors."),
+    "car in water": ("Em um carro preso por água rápida: fique dentro. Se a água subir dentro do carro, suba no teto.",
+                     "Dans une voiture bloquée par une eau rapide : restez dedans. Si l'eau monte dans la voiture, montez sur le toit."),
+    "rising water": ("Se a água sobe: vá para o andar mais alto. Não entre em um sótão fechado, a água pode prender você. Suba no telhado só se for preciso e faça sinais.",
+                     "Si l'eau monte : allez à l'étage le plus haut. N'entrez pas dans un grenier fermé, l'eau peut vous y bloquer. Montez sur le toit seulement s'il le faut et faites des signes."),
+    "trapped": ("Se você está preso: cubra a boca. Bata em um cano ou na parede, use um apito ou mande mensagens. É melhor do que gritar.",
+                "Si vous êtes coincé : couvrez votre bouche. Tapez sur un tuyau ou un mur, utilisez un sifflet ou envoyez des messages. C'est mieux que crier."),
+    "power line": ("Nunca toque em um fio elétrico caído. Não passe por água onde há um fio.", "Ne touchez jamais un câble électrique tombé. Ne passez pas dans une eau où il y en a un."),
+    "generator": ("Um gerador fica sempre do lado de fora, a mais de 6 metros de portas e janelas. O gás dele não tem cheiro e mata.",
+                  "Un générateur reste toujours dehors, à plus de 6 mètres des portes et des fenêtres. Son gaz n'a pas d'odeur et peut tuer."),
+    "water to drink": ("Se não tem água engarrafada: ferva água clara por 1 minuto, ou 3 minutos em lugares acima de 2.000 metros. Ferver não tira combustível nem químicos.",
+                       "Sans eau en bouteille : faites bouillir de l'eau claire 1 minute, ou 3 minutes au-dessus de 2 000 mètres. Bouillir n'enlève ni l'essence ni les produits chimiques."),
+}
+SAFETY_WORDS = {  # what the Spanish and English patterns would miss
+    "gas": r"cheiro de gas|vazamento de gas|sent le gaz|odeur de gaz|fuite de gaz", "car in water": r"voiture[^.]{0,40}(?:eau|inond)|carro[^.]{0,40}(?:agua|alagad)",
+    "rising water": r"agua[^.]{0,30}(?:subindo|entrando)|alagad|l'eau (?:monte|entre|rentre)|inond", "trapped": r"\bpres[oa]s? (?:no|na|em|debaixo|dentro)|soterrad|coince|decombres|escombros",
+    "power line": r"fio[^.]{0,20}(?:caid|solto|eletric)|cable[^.]{0,20}(?:tomb|electrique)", "generator": r"gerador|generateur|groupe electrogene",
+    "water to drink": r"sem agua|precis\w+ de agua|agua potavel|besoin d'eau|pas d'eau|plus d'eau|eau potable",
+}
+ABOUT_MORE = {
+    "who": (r"quem (?:e voce|responde)|o que e (?:isso|o faro)|cruz vermelha|qui (?:etes|es|repond)|c'est quoi|croix.rouge",
+            "Sou o FARO, um programa. Leio e-mails depois de um desastre e ajudo famílias a se encontrar. Não sou a Cruz Vermelha nem o governo. Uma equipe de pessoas cuida dos casos difíceis.",
+            "Je suis FARO, un programme. Je lis des emails après une catastrophe et j'aide les familles à se retrouver. Je ne suis ni la Croix-Rouge ni l'État. Une équipe s'occupe des cas difficiles."),
+    "privacy": (r"meus dados|privacidade|quem (?:ve|le)|mes donnees|vie privee|qui (?:voit|lit)",
+                "Guardo só o que você escreve. Se alguém procurar você, pergunto a você primeiro. Responda APAGAR e eu apago tudo.",
+                "Je garde seulement ce que vous écrivez. Si quelqu'un vous cherche, je vous demande d'abord. Répondez EFFACER et j'efface tout."),
+    "cost": (r"quanto custa|e de graca|gratis|combien|gratuit|payant", "É de graça para as famílias.", "C'est gratuit pour les familles."),
+    "how": (r"como (?:funciona|uso)|nao entendo|comment (?:ca marche|faire)|comprends pas",
+            "Escreva como você fala. Se procura alguém: nome, idade e onde estava. Se está bem: seu nome, sua idade e onde está.",
+            "Écrivez comme vous parlez. Si vous cherchez quelqu'un : son nom, son âge et où il était. Si vous allez bien : votre nom, votre âge et où vous êtes."),
+    "press": (r"jornalista|entrevista|imprensa|journaliste|interview|presse", "Para a imprensa, uma pessoa da equipe vai ler sua mensagem. Não dou dados de ninguém.", "Pour la presse, une personne de l'équipe lira votre message. Je ne donne aucune donnée sur les gens."),
+    "not me": (r"tremor|clima|chuva|estrada|escola|energia|seisme|meteo|pluie|route|ecole|courant", "Não tenho notícias. Para isso, siga as autoridades da sua região.", "Je n'ai pas de nouvelles de la situation. Pour cela, suivez les autorités de votre région."),
+}
+SOURCE = {"es": "Fuente", "en": "Source", "pt": "Fonte", "fr": "Source"}
+
+
 def safety_note(text: str, intent: str, lang: str) -> str | None:
     if intent not in ("help", "medical"):
         return None
     t = fold(text)
-    for _, pattern, es, en, (name, url) in SAFETY:
-        if re.search(pattern, t):
-            return (f"{es}\n(Fuente: {name}, {url})" if lang == "es" else f"{en}\n(Source: {name}, {url})")
+    for key, pattern, es, en, (name, url) in SAFETY:
+        if re.search(pattern, t) or re.search(SAFETY_WORDS[key], t):
+            text = {"es": es, "en": en, "pt": SAFETY_MORE[key][0], "fr": SAFETY_MORE[key][1]}[lang]
+            return f"{text}\n({SOURCE[lang]}: {name}, {url})"
     return None
 
 
 # Danger right now that is not a health case. It only changes the order of the desk and who gets warned, so a false alarm costs a minute.
 PERIL = [
-    ("trapped", r"atrapad|encerrad|(?:bajo|debajo de|entre) (?:los |el )?(?:escombros?|derrumbe)|sepultad|\btrapped|(?:under|beneath) (?:the |all the )?(?:rubble|debris)|buried|"
+    ("trapped", r"atrapad|encerrad|(?:bajo|debajo de|entre) (?:los |el )?(?:escombros?|derrumbe)|sepultad|\btrapped|(?:under|beneath) (?:the |all the )?(?:rubble|debris)|buried|\bpres[oa]s? (?:no|na|em|debaixo|dentro)|(?:sob|debaixo d)\w* (?:os )?escombros|soterrad|coince|bloque(?:e|s|es)? (?:au|dans|sous)|sous les decombres|enseveli|"
+                r"(?:nao (?:conseguimos|consigo|podemos|posso|da para)) (?:sair|descer)|(?:ne (?:peut|peux|pouvons) pas) (?:sortir|descendre)|"
                 r"(?:no podemos|no puedo|no puede|no pueden) (?:salir|bajar)|(?:can'?t|cannot|can not|unable to) (?:get out|get down|escape)"),
-    ("gas", r"(?:olor|huele|smell\w*)[^.]{0,25}\bgas\b|\bgas (?:leak|smell)|fuga de gas"),
-    ("fire", r"\bhay (?:fuego|un incendio)|se (?:esta )?(?:quemando|incendi)|\bon fire\b|\bfire (?:is|below|next|in)\b"),
-    ("rising water", r"agua[^.]{0,20}(?:subiendo|sube\b|entrando|metiendo|alcanz)|metiendo el agua|(?:water|river|tide)[^.]{0,15}(?:rising|coming in|getting in|up fast)"),
+    ("gas", r"(?:olor|huele|smell\w*)[^.]{0,25}\bgas\b|\bgas (?:leak|smell)|fuga de gas|vazamento de gas|cheiro de gas|sent le gaz|odeur de gaz|fuite de gaz"),
+    ("fire", r"\bhay (?:fuego|un incendio)|se (?:esta )?(?:quemando|incendi)|\bon fire\b|\bfire (?:is|below|next|in)\b|\bha (?:fogo|um incendio)|pegando fogo|il y a le feu|en feu\b|au feu\b"),
+    ("rising water", r"agua[^.]{0,20}(?:subiendo|sube\b|entrando|metiendo|alcanz)|metiendo el agua|(?:water|river|tide)[^.]{0,15}(?:rising|coming in|getting in|up fast)|agua[^.]{0,20}(?:subindo|entrando)|l'eau (?:monte|entre|rentre)"),
 ]
-_PAST = re.compile(r"(?:ya no|no estoy|no estamos|not|never|no longer|estuve|estuvimos|was|were|no hay|there is no)\W+(?:\w+\W+){0,2}$")
+_PAST = re.compile(r"(?:ya no|no estoy|no estamos|not|never|no longer|estuve|estuvimos|was|were|no hay|there is no|ja nao (?:estou|estamos)|nao ha|nao estamos|ne sommes (?:plus|pas)|ne suis (?:plus|pas)|n'y a pas)\W+(?:\w+\W+){0,2}$")
 
 
 def peril(text: str, intent: str) -> str | None:
@@ -96,7 +137,8 @@ def peril(text: str, intent: str) -> str | None:
 
 def about(text: str, lang: str) -> str | None:
     t = fold(text)
-    for _, pattern, es, en in ABOUT:
-        if re.search(pattern, t):
-            return es if lang == "es" else en
+    for key, pattern, es, en in ABOUT:
+        more, pt, fr = ABOUT_MORE[key]
+        if re.search(more if lang in ("pt", "fr") else pattern, t):
+            return {"es": es, "en": en, "pt": pt, "fr": fr}[lang]
     return None

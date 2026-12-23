@@ -215,12 +215,12 @@ def test_old_database_gains_the_new_columns(tmp_path):
 # --- words FARO must never send
 
 PROMISES = re.compile(r"(?i)\b(?:rescate en camino|vamos por ti|help is on the way|we found|encontramos a|lo encontramos|garantiz\w*|guarante\w*|prometemos|promise\w*|"
-                      r"est[aá] viv[oa]|is alive|diagn[oó]s\w*|seguro que|definitely|no te preocupes|don'?t worry)\b")
+                      r"est[aá] viv[oa]|is alive|diagn[oó]s\w*|seguro que|definitely|no te preocupes|don'?t worry|a ajuda (?:vai|esta)|est[aá] viv[oa]|les secours arrivent|est vivante?|ne vous inquietez|nao se preocupe)\b")
 
 
 def every_reply():
     p = {"name": "Ana López", "age": 30}
-    for lang in ("es", "en"):
+    for lang in replies.LANGS:
         base = {"language": lang, "people": [p], "location": "x", "contact": "y", "medical": True, "source": "rules"}
         for intent in ("safe", "help", "medical", "search", "offer", "other"):
             for source in ("rules", "list"):
@@ -238,7 +238,7 @@ def test_no_reply_promises_or_diagnoses_and_all_carry_the_emergency_line():
     assert len(texts) > 40
     for t in texts:
         assert not PROMISES.search(t), t
-        assert any(e in t for e in replies.EMERGENCY.values()), t
+        assert any(e in t for e in replies.T["emergency"]), t
 
 
 def test_silence_is_explained_to_who_searches():
