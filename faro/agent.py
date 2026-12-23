@@ -413,8 +413,9 @@ class Agent:
         if proxy:
             shares = ["que está a salvo" if es and f["intent"] == "safe" else "que está contigo" if es else "that they are safe" if f["intent"] == "safe" else "that they are with you"]
         else:
-            shares = ["tu nombre y que escribiste" if es else "your name and that you wrote"]
-        shares += [x for x in (f.get("location"), f.get("contact")) if x]
+            shares = ["tu nombre, que escribiste" if es else "your name, that you wrote"]
+        place, phone = (("su lugar", "su contacto") if proxy else ("tu lugar", "tu contacto")) if es else (("their place", "their contact") if proxy else ("your place", "your contact"))
+        shares += [f"{label} ({v})" for label, v in ((place, f.get("location")), (phone, f.get("contact"))) if v]
         self.s.run("UPDATE matches SET proxy=? WHERE id=?", int(proxy), m["id"])
         self._state(m, "asked", "through the person who reported them" if proxy else f"{m['level']} confidence", actor)
         text = replies.ask_reporter(f["language"], m["id"], seeker, m["sought_person"], shares) if proxy else replies.question(
@@ -452,7 +453,9 @@ class Agent:
     def _connect(self, m: dict, confirmed: bool, actor: str, why: str = ""):
         found, sought = self.case(m["found"]), self.case(m["sought"])
         f, lang = found["facts"], sought["facts"]["language"]
-        when = datetime.fromtimestamp(found["created"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        at = datetime.fromtimestamp(found["created"], timezone.utc)
+        month = ("ene feb mar abr may jun jul ago sep oct nov dic" if sought["facts"]["language"] == "es" else "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split()[at.month - 1]
+        when = f"{at.day} {month}, {at:%H:%M} UTC" if sought["facts"]["language"] == "es" else f"{month} {at.day}, {at:%H:%M} UTC"
         self._state(m, "connected", why, actor)
         self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(confirmed), m["id"])
         self._say(sought, f"match:{m['id']}:reunited", replies.reunited(

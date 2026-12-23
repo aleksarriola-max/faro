@@ -244,7 +244,7 @@ def test_no_reply_promises_or_diagnoses_and_all_carry_the_emergency_line():
 def test_silence_is_explained_to_who_searches():
     w = World()
     w.write("lucia", SEEK)
-    assert "solo significa que aún no tengo datos" in w.to("lucia")[0]
+    assert "aún no sé nada" in w.to("lucia")[0]
 
 
 # --- the guard itself

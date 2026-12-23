@@ -206,7 +206,7 @@ def test_photo_of_a_shelter_list(w):
     assert m["found_person"]["name"] == "Ramón Escobar" and m["state"] == "approval"
     assert c.post(f"/api/live/matches/{m['id']}", json={"action": "ask"}).status_code == 200
     w.wait(3)
-    assert "pregúntale en persona" in w.sent[-1]["text"]
+    assert "pregúntale cara a cara" in w.sent[-1]["text"]
     w.hook("s3", "refugio", f"SI {m['id']}")
     w.wait(5)
     told = next(x for x in w.sent if x["to"] == "s1" and "reportó" in x["text"])
@@ -302,10 +302,12 @@ def test_numbers_on_the_site_match_the_published_results():
     from pathlib import Path
     root = Path(__file__).parent.parent
     html = (root / "faro/static/home.html").read_text()
-    shown = lambda i: re.search(rf'id="{i}">([^<]+)<', html).group(1).replace(",", "").strip("%")  # noqa: E731
-    for i, f in ((0, "careless0"), (1, "careless1")):
-        r = json.loads((root / f"docs/simulation-misread0-{f}.json").read_text())
-        assert [int(shown(f"s{i}-{k}")) for k in ("told", "noyes", "wrong")] == [r["families told"], r["told without a yes"], r.get("told about the wrong person", 0)]
-    assert float(shown("acc")) / 100 == json.loads((root / "docs/benchmark-multilingual-reader.json").read_text())["intent_accuracy"]
+    shown = lambda i: int(re.search(rf'id="{i}">([^<]+)<', html).group(1).replace(",", ""))  # noqa: E731
+    r = json.loads((root / "docs/simulation-misread0-careless1.json").read_text())
+    assert [shown(i) for i in ("l-right", "f-right", "l-wrong", "f-wrong", "l-liar", "f-liar")] == [
+        r["list search: families who see the right person"], r["reunited"], r["list search: families who see a stranger"], r["told about the wrong person"],
+        r["list search: impostors who see the person"], r["impostors told"]]
+    assert "3,167" in html and r["families searching for someone who reported"] == 3167 and "out of 301" in html and r["list search: impostors"] == 301
+    assert shown("acc") == json.loads((root / "docs/benchmark-multilingual-reader.json").read_text())["intent_accuracy"] * 200
     blind = json.loads((root / "docs/blind-test.json").read_text())
-    assert blind["intent_accuracy"] == 0.75 and blind["medical_recall"] == "11/11" and "75%" in html and "all 11 health" in html
+    assert blind["intent_accuracy"] * 60 == 45 and blind["medical_recall"] == "11/11" and "understood 45" in html and "all 11" in html

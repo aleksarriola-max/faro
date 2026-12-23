@@ -21,20 +21,21 @@ main>section:not(#room){padding:clamp(4rem,9vw,7.500rem) clamp(1.200rem,5vw,4.50
 main>section:not(#room)>*{max-width:68rem}
 .lead{font-size:clamp(1.150rem,1.600vw,1.350rem);max-width:44rem!important}
 #ask{background:var(--dawn)}
-#ask h2,#proof h2,#read h2{max-width:22ch}
-.letters{display:grid;grid-template-columns:minmax(0,1.050fr) minmax(0,1fr);gap:clamp(1.500rem,4vw,4rem);margin-top:2.600rem;align-items:start}
-figure{margin:0}
-blockquote{margin:0;background:#fff;padding:clamp(1.300rem,2.500vw,2.200rem);white-space:pre-line;border-radius:3px 22px 22px 22px}
-figcaption{padding:.8rem 0;color:#4d4337}
-.ways p{padding:1rem 0;margin:0;border-top:1px solid #b99f80}
-.ways b{display:block;font-size:1.300rem}
+#why h2,#ask h2,#proof h2,#read h2{max-width:22ch}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.200rem,3vw,2.500rem);margin:2.400rem 0 2rem}
+.ways img{display:block;width:100%;height:auto;border-radius:6px}
+.ways h3{font-size:1.350rem;margin:.9rem 0 .3rem}
+.ways p{margin:0}
+#why{background:var(--night);color:#fff}
+#lights{display:block;width:100%;margin:2rem 0 1rem}
+.src{color:#bcd2de}
 #proof{background:var(--ink);color:#fff}
 table{border-collapse:collapse;width:100%;margin:2.200rem 0 1.400rem;font-variant-numeric:tabular-nums}
 caption{caption-side:bottom;text-align:left;padding-top:.9rem;color:#bcd2de}
 th,td{text-align:left;padding:1rem 1rem 1rem 0;border-bottom:1px solid #45647d;vertical-align:baseline;font-weight:400}
 thead th{color:#bcd2de}
 td{font-size:clamp(1.700rem,3.300vw,2.800rem);font-weight:800;line-height:1.100}
-td:nth-child(3){color:var(--beam)}
+td:last-child{color:var(--beam)}
 .pairs{margin:2.200rem 0}
 .pairs p{display:grid;grid-template-columns:minmax(0,1.100fr) minmax(0,1fr);gap:.4rem clamp(1.500rem,4vw,4rem);padding:1.150rem 0;margin:0;border-top:1px solid var(--line)}
 .pairs strong{font-size:1.250rem;font-weight:600}
@@ -49,7 +50,7 @@ td:nth-child(3){color:var(--beam)}
 footer{display:flex;flex-wrap:wrap;gap:.3rem 2rem;justify-content:space-between;padding:1.600rem clamp(1.200rem,5vw,4.500rem);background:var(--sea);border-top:1px solid var(--line)}
 footer p{margin:0}
 @media(max-width:760px){
-  .letters,.pairs p,#made dl{grid-template-columns:minmax(0,1fr)}
+  .ways,.pairs p,#made dl{grid-template-columns:minmax(0,1fr)}
   nav{gap:.3rem}
   th,td{padding:.8rem .6rem .8rem 0;font-size:.95rem}
   td{font-size:1.500rem}

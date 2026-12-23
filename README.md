@@ -10,11 +10,15 @@ After a disaster, people write to FARO in their own words, in Spanish or English
 
 ![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 
+**Why it matters.** After the 2023 fires in Hawaii, more than 2,000 people were reported missing. Later that number [fell to 66](https://news.northeastern.edu/2025/07/25/texas-flash-flood-missing-persons-reporting/). Phones fail, and the same person is reported twice.
+
+**Anyone can read it.** People in a disaster are tired and scared, so every sentence is short and uses common words. A test fails if a page or an email goes above sixth grade, or uses office words.
+
 ## The idea that shapes everything
 
 Telling someone "we found Diego, he is at the school" can reunite a family. It can also lead a violent ex-partner to a door, or give false hope about a different Diego. So when two cases look alike, FARO writes to the *found* person first:
 
-> Rosa Torres is looking for Diego Torres, 14 years old. Is that you, and do you want me to tell them?
+> Rosa Torres is looking for Diego Torres, 14 years old. Is that you? Do you want me to tell them?
 
 That one question confirms identity and consent together.
 

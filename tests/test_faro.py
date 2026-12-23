@@ -105,7 +105,7 @@ def test_coordinator_alone_can_confirm_status_but_not_whereabouts(w):
     w.write("andres", FOUND)
     w.a.decide(w.match()["id"], "approve", "c@x.com")
     w.a.work()
-    assert "Aún no tenemos su confirmación" in w.to("lucia")[-1] and "estadio" not in w.to("lucia")[-1]
+    assert "Aún no nos ha dicho que sí" in w.to("lucia")[-1] and "estadio" not in w.to("lucia")[-1]
 
 
 def test_first_name_alone_asks_for_details_then_matches(w):
@@ -121,7 +121,7 @@ def test_family_can_say_it_is_someone_else(w):
     w.write("andres", FOUND)
     w.write("andres", "si")
     w.write("lucia", "No es él")
-    assert w.match()["state"] == "rejected" and "Reabrí" in w.to("lucia")[-1]
+    assert w.match()["state"] == "rejected" and "Sigo buscando" in w.to("lucia")[-1]
     w.write("andres2", FOUND)
     assert any(m["state"] == "asked" for m in w.a.snapshot()["matches"])
 
@@ -152,7 +152,7 @@ def test_erase_removes_everything(w):
     w.write("andres", "BORRAR")
     dump = json.dumps([w.a.s.rows(f"SELECT * FROM {t}") for t in ("inbox", "cases", "matches", "audit", "outbox")], ensure_ascii=False)
     assert "estadio" not in dump and w.match() is None
-    assert "borrados" in w.to("andres")[-1]
+    assert "Ya borré" in w.to("andres")[-1]
 
 
 def test_auto_replies_are_ignored(w):
@@ -264,7 +264,7 @@ def test_seeker_closes_the_search(w):
     w.write("lucia", SEEK)
     w.write("lucia", "Ya lo encontré, gracias a todos por la ayuda")
     w.write("andres", FOUND)
-    assert w.match() is None and "Cerré" in w.to("lucia")[-1]
+    assert w.match() is None and "Ya no busco más" in w.to("lucia")[-1]
 
 
 @pytest.mark.parametrize("text,n", [
