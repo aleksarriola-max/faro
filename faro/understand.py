@@ -270,6 +270,7 @@ def death_signal(text: str) -> bool:
 
 
 _PLEA = re.compile(r"\b(?:ask(?:ing)? (?:you )?for|in need of|(?:we|i) need|help (?:us|me)\b|necesit(?:o|amos)|pedimos|pido|ayudenos|ayudenme|precis(?:o|amos)|nous avons besoin|j'ai besoin|aidez)")
+_SAW = re.compile(r"^\W*(?:hola,? |hi,? |hello,? |ayer |hoy |yesterday |today )?(?:(?:yo |i |we |eu |j'ai |nous avons )?(?:vi|vimos|saw|just saw|have seen|encontre|encontramos|found|vu|trouve|encontrei)) (?!.*(?:\?|ultima vez|last time|antes de|before the|depois nao|desde entonces|since then))")
 _NOT_GIVING = re.compile(r"\b(?:no (?:ofrezco|vengo a (?:donar|dar|ofrecer)|soy voluntari\w+|estoy (?:ofreciendo|donando))|(?:not|don'?t|never) (?:\w+ ){0,4}?(?:volunteer\w*|donat\w+|offer\w*)|i am the one (?:asking|who needs?)|soy (?:yo )?(?:el|la) que (?:necesita|pide)|need (?:help|it|some) (?:myself|too))")
 _SOMEONE = re.compile(r"\b(?:" + fold(_RELATION)[3:-1] + r"|him|her|them|they|he|she|someone|somebody|people|person|family|familia|kids?|child\w*|parents|relatives?|alguien|personas?|gente|el|ella|ellos|padres|nin[oa]s?|"
                       r"alguem|pessoas?|crianca\w*|eles?|elas?|quelqu'un|personnes?|gens|enfants?|ils?|elles?|famille)s?\b")
@@ -495,6 +496,8 @@ def read_offline(text: str) -> Understanding:
             intent = INTENTS[p.index(max(p))]
         if deep and intent == "offer" and (_NOT_GIVING.search(fold(text)) or (_PLEA.search(fold(text)) and not OFFER.search(fold(text)))):
             intent = "help"  # "we are asking for help" is never an offer
+        if deep and intent in ("search", "other") and deep["spans"]["P"] and _SAW.search(fold(text)) and not SEARCH.search(fold(text)):
+            intent = "safe"  # "I saw Ana at the gym" tells where she is, it does not look for her
         calm = intent in ("offer", "other")
         bare = _nameless(text, deep["spans"]) if deep else text  # a surname must not look like an illness, and neither must a street
         said = medical_signal(bare)

@@ -76,3 +76,13 @@ def test_a_question_about_a_hospital_is_not_lost(text):
     from faro.guide import peril
     u = read_offline(text)
     assert u.doubt or u.medical or peril(text, u.intent)
+
+
+@pytest.mark.parametrize("text", ["Vi a Andrés Molina en el estadio, 32 años", "I saw Tom Reyes at the gym, 40", "encontré a Luis Mora, 50, en la iglesia", "Vimos a Rosa Paz en la escuela"])
+def test_a_sighting_is_not_a_search(text):
+    assert read_offline(text).intent == "safe"
+
+
+@pytest.mark.parametrize("text", ["vi a mi hermana Ana Ruz por última vez en el puente, 30 años", "I last saw my son Tom Reyes at the pier, 9", "¿han visto a Luis Mora, 50?"])
+def test_the_last_time_i_saw_her_is_a_search(text):
+    assert read_offline(text).intent == "search"
