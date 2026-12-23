@@ -10,3 +10,5 @@ art/*.blend*
 art/frames/
 docs/devpost.md
 web/node_modules/
+art/lights/node_modules/
+art/lights/__pycache__/

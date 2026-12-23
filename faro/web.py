@@ -417,7 +417,7 @@ def address():
 
 @app.get("/art/{name}")
 def art(name: str):
-    if not re.fullmatch(r"(wide|tall)-[as]\d\d\.webp|(street|way)-(yes|no|part)\.webp|signal-(on|off)\.webp|town\.webp|cover\.jpg", name) or not (STATIC / "art" / name).exists():
+    if not re.fullmatch(r"(wide|tall)-[as]\d\d\.webp|(street|way)-(yes|no|part)\.webp|signal-(on|off)\.webp|town\.webp|film\.(webp|mp4)|cover\.jpg", name) or not (STATIC / "art" / name).exists():
         raise HTTPException(404)
     return FileResponse(STATIC / "art" / name, headers={"Cache-Control": "public, max-age=86400, s-maxage=604800"})
 

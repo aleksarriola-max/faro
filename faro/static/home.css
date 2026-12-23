@@ -32,6 +32,16 @@ main>section:not(#room)>*{max-width:68rem}
 #why{background:var(--night);color:#fff}
 #lights{display:block;width:100%;margin:2rem 0 1rem}
 .src{color:#bcd2de}
+#film{background:#0b2233;color:#fff}
+#film figure{position:relative;margin:2rem 0 0;max-width:min(68rem,max(20rem,calc((100svh - 21rem) * 16 / 9)))!important}
+#reel{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:#071a28}
+#watch{position:absolute;left:clamp(1rem,3vw,2rem);bottom:clamp(1rem,3vw,2rem);background:var(--beam);color:var(--ink);border:0;border-radius:4px;font:inherit;font-weight:600;padding:.75rem 1.300rem;cursor:pointer}
+.on #watch{display:none}
+#beats{list-style:none;margin:1.200rem 0 1.400rem;padding:0;font-size:clamp(1.150rem,1.900vw,1.600rem);font-weight:600;line-height:1.300}
+#beats li{margin:.25rem 0}
+.on #beats{display:grid}
+.on #beats li{grid-area:1/1;opacity:0;transition:opacity .4s}
+.on #beats .now{opacity:1}
 #proof{background:var(--ink);color:#fff}
 table{border-collapse:collapse;width:100%;margin:2.200rem 0 1.400rem;font-variant-numeric:tabular-nums}
 caption{caption-side:bottom;text-align:left;padding-top:.9rem;color:#bcd2de}

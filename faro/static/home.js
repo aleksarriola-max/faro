@@ -1,5 +1,6 @@
 "use strict";
 const ES = {
+  filh: "Una luz que vuelve con noticias", filp: "Cada luz es un correo. Sube por alguien que falta. Baja cuando esa persona dice que sí.", filw: "Ver, 35 segundos", b1: "Un papá y su niña buscan a mamá. Mandan un solo correo.", b2: "Otras personas del pueblo también escriben.", b3: "FARO junta todos los correos.", b4: "FARO la encuentra. Le pregunta a ella primero. Ella abre: dice que sí.", b5: "Ahora la noticia puede bajar.", b6: "El dibujo está completo otra vez.", filn: "Es un corto. Las personas son inventadas. Si ella dice que no, sus persianas siguen cerradas y nadie se entera.",
   towh: "Un pueblo. La primera noche.", towp: "Cada luz es una persona que le escribió a FARO. Las personas son inventadas. Las respuestas de FARO son reales.", towt: "Toca una luz para leer su historia.",
   worh: "Elige hoy una palabra de familia", worp: "Tu teléfono se puede apagar después de un solo correo. Entonces no puedes decir que sí. Por eso, pon la palabra de tu familia en ese correo. Quien la sepa recibe la noticia enseguida.",
   worl: "Prueba una palabra", wors: "Cada faro tiene su propia luz. Tu palabra también. Misma palabra, misma luz. Se queda en tu pantalla: nadie más la ve.",
@@ -33,6 +34,7 @@ const ES = {
   foot: "Todas las personas de aquí son inventadas.", code: "Ver el código",
 };
 const PT = {
+  filh: "Uma luz que volta com notícias", filp: "Cada luz é um e-mail. Ela sobe por alguém que falta. Desce quando essa pessoa diz sim.", filw: "Ver, 35 segundos", b1: "Um pai e sua menina procuram a mamãe. Mandam um só e-mail.", b2: "Outras pessoas da cidade também escrevem.", b3: "O FARO junta todos os e-mails.", b4: "O FARO a encontra. Pergunta a ela primeiro. Ela abre: diz sim.", b5: "Agora a notícia pode descer.", b6: "O desenho está completo de novo.", filn: "É um curta. As pessoas são inventadas. Se ela disser não, a janela fica fechada e ninguém fica sabendo.",
   towh: "Uma cidade. A primeira noite.", towp: "Cada luz é uma pessoa que escreveu ao FARO. As pessoas são inventadas. As respostas do FARO são reais.", towt: "Toque em uma luz para ler a história.",
   worh: "Escolha hoje uma palavra da família", worp: "Seu telefone pode apagar depois de um só e-mail. Então você não pode dizer sim. Por isso, ponha a palavra da família nesse e-mail. Quem souber a palavra recebe a notícia na hora.",
   worl: "Teste uma palavra", wors: "Cada farol tem sua própria luz. Sua palavra também. Mesma palavra, mesma luz. Ela fica na sua tela: ninguém mais vê.",
@@ -66,6 +68,7 @@ const PT = {
   foot: "Todas as pessoas aqui são inventadas.", code: "Ver o código",
 };
 const FR = {
+  filh: "Une lumière qui revient avec des nouvelles", filp: "Chaque lumière est un e-mail. Elle monte pour une personne qui manque. Elle descend quand cette personne dit oui.", filw: "Voir, 35 secondes", b1: "Un papa et sa fille cherchent maman. Ils envoient un seul e-mail.", b2: "D'autres gens de la ville écrivent aussi.", b3: "FARO réunit tous les e-mails.", b4: "FARO la trouve. Il lui demande d'abord. Elle ouvre : elle dit oui.", b5: "Maintenant la nouvelle peut descendre.", b6: "Le dessin est de nouveau complet.", filn: "C'est un petit film. Les personnes sont inventées. Si elle dit non, ses volets restent fermés et personne ne sait rien.",
   towh: "Une ville. La première nuit.", towp: "Chaque lumière est une personne qui a écrit à FARO. Les personnes sont inventées. Les réponses de FARO sont réelles.", towt: "Touchez une lumière pour lire son histoire.",
   worh: "Choisissez un mot de famille aujourd’hui", worp: "Votre téléphone peut s’éteindre après un seul e-mail. Alors vous ne pouvez plus dire oui. Mettez donc le mot de la famille dans cet e-mail. Qui le connaît reçoit la nouvelle tout de suite.",
   worl: "Essayez un mot", wors: "Chaque phare a sa propre lumière. Votre mot aussi. Même mot, même lumière. Il reste sur votre écran : personne d’autre ne le voit.",
@@ -148,3 +151,10 @@ function play() {
 }
 drawSky(); addEventListener("resize", drawSky);
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.35 }).observe(sky);
+
+// The film says what it shows, one line at a time. Nothing is downloaded until someone asks for it.
+const reel = document.getElementById("reel"), beats = [...document.querySelectorAll("#beats li")], film = document.getElementById("film");
+reel.controls = false;  // the big button is enough until it plays
+document.getElementById("watch").onclick = () => { film.classList.add("on"); reel.play().catch(() => {}); reel.focus({ preventScroll: true }); };
+reel.onplay = () => { film.classList.add("on"); reel.controls = true; };
+reel.ontimeupdate = () => { const now = beats.filter((b) => Number(b.dataset.at) <= reel.currentTime).length - 1; beats.forEach((b, i) => { b.className = i === now ? "now" : ""; }); };
