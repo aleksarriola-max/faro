@@ -30,7 +30,8 @@ def with_real_messages(folder: Path, S, yi, yr):
     own = dict(x.split() for x in (ROOT / "data/real_labels.txt").read_text().splitlines() if x and x[0] != "#")
     kind = {"H": "help", "M": "medical", "S": "search", "O": "offer", "X": "other"}
     a, b = ([], [], []), ([], [], [])  # vectors, answers and weights for the intent and for the danger
-    for r in csv.DictReader(open(folder / "disaster_response_training.csv", encoding="utf-8-sig")):
+    rows = [r for part in ("training", "validation") for r in csv.DictReader(open(folder / f"disaster_response_{part}.csv", encoding="utf-8-sig")) if part == "training" or r["id"] in own]
+    for r in rows:
         if r["genre"] != "direct" or not r["message"].strip():
             continue
         v, t, mine = encode(r["message"])[0], fold(r["message"]), own.get(r["id"])

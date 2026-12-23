@@ -132,9 +132,10 @@ def person(p: dict, lang: str) -> str:
 
 def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | None = None, word: str = "") -> str:
     lang = u["language"]
-    hurt = say(lang, "ask_hurt") if u.get("doubt") else ""
+    ask_hurt = "" if u.get("medical") or u.get("peril") or u["source"].startswith("list") else say(lang, "ask_hurt")
+    hurt, last = (ask_hurt, "") if u.get("doubt") else ("", ask_hurt)  # first if FARO doubts; at the end for everyone else, because FARO can miss someone
     if u["intent"] == "other":
-        return _wrap(lang, hurt, answer or say(lang, "unclear"))
+        return _wrap(lang, hurt, answer or say(lang, "unclear"), last)
     lines = [say(lang, "understood"), "- " + say(lang, "is_" + u["intent"])]
     if u["source"].startswith("list"):
         lines[1] = say(lang, "list", n=len(u["people"]), name=u["people"][0]["name"])
@@ -151,7 +152,7 @@ def receipt(u: dict, missing: list[str], note: str | None = None, answer: str | 
     if missing:
         items = [say(lang, m) for m in missing]
         ask = say(lang, "missing", joined=say(lang, "and").join(items) if len(items) < 3 else ", ".join(items))
-    return _wrap(lang, hurt, note or "", then, word, ask, "\n".join(lines))  # an inbox shows only the first line, so the news goes first
+    return _wrap(lang, hurt, note or "", then, word, ask, "\n".join(lines), last)  # an inbox shows only the first line, so the news goes first
 
 
 def my_data(lang: str, cases: list[dict], told: list[str]) -> str:

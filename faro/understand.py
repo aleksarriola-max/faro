@@ -64,7 +64,7 @@ MEDICAL = re.compile(
     r"deshidrat|dehydrat|embarazad|pregnant|"
     r"\b(?:is|are|am|i'?m|we'?re|getting|got|falling|fallen|feel(?:ing)?|become|very|quite|babies|children|kids) (?:\w+ )?(?:sick|ill)\b|\bsick (?:people|child|children|bab(?:y|ies)|kids?)|diarr|pneumon|\binfect(?:ion|ed)|blood pressure|"
     r"\b(?:medical|first aid|health ?care|\bmedec\w+|medicat\w+|clinics?)\b|need (?:a |an )?(?:doctors?|hospital|nurse)|(?:where|which|what|find|nearest|closest)[^.]{0,30}hospital|(?:donde|que)[^.]{0,25}hospital|health (?:services?|cent(?:er|re)s?|problems?)|"
-    r"\bdying\b(?! (?:of|from|with) (?:hunger|hunber|starv\w+|thirst|cold|boredom))|almost dead|traumati[sz]|\b(?:i|we|he|she|they|is|are|was|got|am|badly|seriously|been|child|son|daughter|baby) (?:\w+ )?hurt\b|atencion medica|primeros auxilios|neumon|\binfeccion|atendimento medico|primeiros socorros|soins medicaux|premiers secours|"
+    r"\bdying\b(?! (?:of|from|with) (?:hunger|hunber|starv\w+|thirst|cold|boredom))|almost dead|traumati[sz]|shivering|hypotherm|hipoterm|tiritando|psyc?h\w*log|psychiatr|psicolog|psiquiatr|(?:lost|losing) (?:his|her|my|their) (?:mind|reason)|perdi\w* la razon|mental(?:ly)? (?:health|ill\w*|confus\w+|problems?)|salud mental|saude mental|sante mentale|\b(?:i|we|he|she|they|is|are|was|got|am|badly|seriously|been|child|son|daughter|baby) (?:\w+ )?hurt\b|atencion medica|primeros auxilios|neumon|\binfeccion|atendimento medico|primeiros socorros|soins medicaux|premiers secours|"
     r"sangue|ferid[oa]|machucad|falta de ar|dor (?:no|de) peito|desidrat|gravida\b|queimad|desmai|remedio|"
     r"saign|bless[eu]|mal a la poitrine|evanoui|enceinte|brule|deshydrat|medicament|crise cardiaque|accouch"
 )

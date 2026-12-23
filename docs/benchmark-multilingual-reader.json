@@ -2,17 +2,17 @@
  "reader": "multilingual reader",
  "date": "2026-12-23",
  "messages": 200,
- "intent_accuracy": 0.87,
+ "intent_accuracy": 0.875,
  "intent_recall": {
   "safe": "39/42",
   "help": "31/34",
-  "medical": "28/33",
+  "medical": "29/33",
   "search": "34/42",
   "offer": "20/26",
   "other": "22/23"
  },
- "medical_recall": "36/38",
- "medical_false_alarms": 9,
+ "medical_recall": "37/38",
+ "medical_false_alarms": 7,
  "extraction_f1_exact": {
   "person name": 0.895,
   "age": 0.873,
@@ -21,19 +21,19 @@
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.007,
+ "seconds_per_message": 0.009,
  "confusions": {
   "medical read as help": 3,
   "search read as medical": 3,
-  "search read as help": 3,
   "offer read as help": 3,
   "safe read as other": 2,
   "help read as search": 2,
   "search read as other": 2,
+  "search read as help": 2,
   "offer read as other": 2,
   "safe read as help": 1,
   "help read as medical": 1,
-  "medical read as other": 1,
+  "search read as safe": 1,
   "offer read as safe": 1,
   "other read as offer": 1,
   "medical read as search": 1
@@ -82,12 +82,6 @@
    "got": "help"
   },
   {
-   "id": 88,
-   "text": "URGENTE persona inconsiente en el mercado viejo",
-   "expected": "medical",
-   "got": "other"
-  },
-  {
    "id": 98,
    "text": "my wife stopped answering she is under the wall please hurry",
    "expected": "medical",
@@ -98,6 +92,12 @@
    "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
    "expected": "medical",
    "got": "help"
+  },
+  {
+   "id": 105,
+   "text": "Soy Pablo Ruano. Mis hijos Santiago Ruano y Camila Ruano estaban en la guardería Arcoíris",
+   "expected": "search",
+   "got": "safe"
   },
   {
    "id": 110,
@@ -134,12 +134,6 @@
    "text": "my mom Gloria Petersen 66 has a pacemaker and we lost contact last night",
    "expected": "search",
    "got": "medical"
-  },
-  {
-   "id": 133,
-   "text": "lost my little girl at the mall, she is 3, pink shoes",
-   "expected": "search",
-   "got": "help"
   },
   {
    "id": 135,

@@ -9,11 +9,11 @@ READER = Understander()
 
 def room(lang="en"):
     r = Room(READER, lang=lang)
-    mine = ("we need", "an old man", "necesitamos", "I'm Dana", "Looking for my sister Dana")  # the room already has other people in it
+    mine = ("we need", "there are people here", "necesitamos", "I'm Dana", "Looking for my sister Dana")  # the room already has other people in it
     return r, lambda who: [m["text"] for m in r.state()["boxes"].get(who, []) if m["from"] == "faro"], lambda: [c for c in r.state()["cases"] if c["text"].startswith(mine) and "at the church" not in c["text"] and "iglesia" not in c["text"]]
 
 
-DOUBT = "an old man is shivering and confused, soaking wet at the bus shelter by the river"
+DOUBT = "there are people here who need care"
 
 
 def test_a_doubt_goes_before_the_rest_and_faro_asks():
@@ -21,8 +21,16 @@ def test_a_doubt_goes_before_the_rest_and_faro_asks():
     r.send("dana", "we need blankets at the school")
     r.send("joe", DOUBT)
     first = cases()[0]
-    assert first["text"].startswith("an old man") and first["facts"]["doubt"] and not first["facts"]["medical"]
-    assert "URGENT" in box("joe")[0] and "URGENT" not in box("dana")[0]
+    assert first["text"].startswith("there are people here") and first["facts"]["doubt"] and not first["facts"]["medical"]
+    assert box("joe")[0].startswith("Is someone hurt") and "Reply URGENT" in box("dana")[0] and not box("dana")[0].startswith("Is someone hurt")
+
+
+@pytest.mark.parametrize("text", ["I'm Dana Cole, 34, I'm safe at the north school", "we need blankets", "looking for my brother Tom Reyes, 40", "I can take two families", "hello, is anybody there"])
+def test_everyone_who_is_not_at_the_top_is_asked(text):
+    """FARO can miss someone. Nobody in danger may be left without a way to the top of the list."""
+    r, box, cases = room()
+    r.send("zoe", text)
+    assert "Reply URGENT" in box("zoe")[0]
 
 
 @pytest.mark.parametrize("reply", ["URGENT", "urgent!", "yes"])
@@ -62,7 +70,7 @@ def test_no_doubt_when_they_say_they_are_fine(text):
     assert not u.doubt and not u.medical
 
 
-@pytest.mark.parametrize("text", ["Which hospital is open?", "Where can I find a hospital in the north", "there is a bunch of people dying here", "blocks fell on some people I know, nobody has cared for them"])
+@pytest.mark.parametrize("text", ["Which hospital is open?", "Where can I find a hospital in the north", "there is a bunch of people dying here", "blocks fell on some people I know, nobody has cared for them", "I would like to talk to a psychologist", "my son lost his mind after the quake"])
 def test_a_question_about_a_hospital_is_not_lost(text):
     from faro.guide import peril
     u = read_offline(text)
