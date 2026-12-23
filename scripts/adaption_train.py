@@ -1,5 +1,6 @@
 """Train FARO's reader in Adaption AutoScientist.
 
+  python scripts/adaption_train.py check              is the key good? models and past runs; free
   python scripts/adaption_train.py models             base models your account can train
   python scripts/adaption_train.py start [--model ID] upload data/train.jsonl and launch the run (spends credits)
   python scripts/adaption_train.py status             progress of the last run
@@ -18,12 +19,19 @@ ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "data" / "adaption-run.json"
 
 ap = argparse.ArgumentParser()
-ap.add_argument("action", choices=["models", "start", "status", "download"])
+ap.add_argument("action", choices=["check", "models", "start", "status", "download"])
 ap.add_argument("--model")
 a = ap.parse_args()
 client = Adaption()
 
-if a.action == "models":
+if a.action == "check" or (a.action == "status" and not RUN.exists()):
+    found = client.autoscientist.list_models().models
+    print("the key works;", len(found), "models can be trained")
+    for m in found:
+        print(" ", m.id, m.api_model_size or "", ",".join(m.training_types))
+    for r in client.autoscientist.list(limit=5):
+        print("run", r.id, r.model, r.status, f"{r.iterations_completed:g} of {r.max_iterations:g}", "win rate", r.best_win_rate, r.error or "")
+elif a.action == "models":
     for m in client.autoscientist.list_models().models:
         print(m.to_dict())
 elif a.action == "start":

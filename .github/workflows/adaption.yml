@@ -1,0 +1,28 @@
+# Talks to Adaption with the key kept in this repository's secrets. Only by hand, never on a push or a pull request.
+name: adaption
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "check is free. start SPENDS CREDITS"
+        type: choice
+        options: [check, status, start]
+        default: check
+      model:
+        description: "base model id, only for start"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  adaption:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install adaption==0.21.0
+      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"}
+        env:
+          ADAPTION_API_KEY: ${{ secrets.ADOPTION }}
+          ACTION: ${{ inputs.action }}
+          MODEL: ${{ inputs.model }}

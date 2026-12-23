@@ -55,7 +55,7 @@ We made a pretend town of 9,000 people, with same names, mistakes and liars. We 
 | Families sent to a stranger | 894 | **38** |
 | Liars who learned where someone is, of 301 | 120 | **1** |
 
-**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 64. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
+**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 63. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
 
 The town is a computer test with made-up people, not a real disaster. All the numbers, and what still fails: [docs/results.md](docs/results.md).
 
@@ -109,7 +109,7 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 - Matching handles spelling variants, two surnames and common nicknames in Spanish and English. It will miss others.
 - A person who replies yes could be lying. FARO reduces that risk; it cannot remove it.
 - Anyone can reply MY DATA to see what FARO keeps, or DELETE to erase it. After 30 days without emails it is erased.
-- The reader misses some people in danger (6 of 70 in the real messages). A person must read every email.
+- The reader misses some people in danger (7 of 70 in the real messages). With jokes, sarcasm and double meanings it gets one in five wrong. A person must read every email.
 - All people in the demo and the datasets are fictional.
 
 ## Built with
