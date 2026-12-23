@@ -6,10 +6,13 @@ on:
       action:
         description: "check is free. start SPENDS CREDITS"
         type: choice
-        options: [check, status, start]
+        options: [check, status, start, cancel]
         default: check
       model:
         description: "base model id, only for start"
+        default: ""
+      run:
+        description: "run id, only for cancel"
         default: ""
 permissions:
   contents: read
@@ -29,8 +32,9 @@ jobs:
           python -m faro.get_model
           git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
           python scripts/adaption_data.py /tmp/real
-      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"}
+      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"} ${RUN:+--run "$RUN"}
         env:
           ADAPTION_API_KEY: ${{ secrets.ADOPTION }}
           ACTION: ${{ inputs.action }}
           MODEL: ${{ inputs.model }}
+          RUN: ${{ inputs.run }}
