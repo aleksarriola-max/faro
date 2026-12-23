@@ -15,12 +15,20 @@ permissions:
   contents: read
 jobs:
   adaption:
+    concurrency: adaption
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: pip install adaption==0.21.0
+      - name: Build the lessons
+        if: inputs.action == 'start'
+        run: |
+          pip install -r requirements-dev.txt
+          python -m faro.get_model
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+          python scripts/adaption_data.py /tmp/real
       - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"}
         env:
           ADAPTION_API_KEY: ${{ secrets.ADOPTION }}

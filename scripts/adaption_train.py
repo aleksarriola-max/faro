@@ -2,7 +2,7 @@
 
   python scripts/adaption_train.py check              is the key good? models and past runs; free
   python scripts/adaption_train.py models             base models your account can train
-  python scripts/adaption_train.py start [--model ID] upload data/train.jsonl and launch the run (spends credits)
+  python scripts/adaption_train.py start --model ID   upload data/adaption.jsonl (scripts/adaption_data.py) and launch ONE round (spends credits)
   python scripts/adaption_train.py status             progress of the last run
   python scripts/adaption_train.py download           save the trained weights to model/
 
@@ -35,16 +35,21 @@ elif a.action == "models":
     for m in client.autoscientist.list_models().models:
         print(m.to_dict())
 elif a.action == "start":
+    if not a.model:
+        raise SystemExit("Say which model: --model")
+    busy = [r.id for r in client.autoscientist.list(limit=20) if r.status in ("pending", "running")]
+    if busy:
+        raise SystemExit(f"A run is already going: {busy}")
     columns = {"prompt": "prompt", "completion": "completion"}
-    ds = client.datasets.upload_file(ROOT / "data" / "train.jsonl", name="faro-disaster-mail", processing_mode="raw", column_mapping=columns)
+    ds = client.datasets.upload_file(ROOT / "data" / "adaption.jsonl", name="faro-double-meaning", processing_mode="raw", column_mapping=columns)
     print("dataset", ds.dataset_id)
     while (s := client.datasets.get_status(ds.dataset_id).status) in ("pending", "running"):
         time.sleep(10)
     if s != "succeeded":
         raise SystemExit(f"dataset ended as {s}")
-    kw = {"model": a.model} if a.model else {}
+    print("recipe", client.autoscientist.recommend_hyperparams(dataset_id=ds.dataset_id, model=a.model).to_dict())
     run = client.autoscientist.create(dataset_id=ds.dataset_id, data_format="instruction", column_mapping=columns,
-                                      idempotency_key=f"faro-{ds.dataset_id}", **kw)
+                                      idempotency_key=f"faro-{ds.dataset_id}", model=a.model, max_iterations=1)
     RUN.write_text(json.dumps({"dataset_id": ds.dataset_id, "run_id": run.id, "base_model": run.model}, indent=1))
     print("run", run.id, "on", run.model)
 else:
