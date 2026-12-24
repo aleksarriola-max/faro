@@ -303,7 +303,8 @@ if OIDC:
     oauth = OAuth()
     oauth.register("ssojet", client_id=env("SSOJET_CLIENT_ID"), client_secret=env("SSOJET_CLIENT_SECRET"),
                    server_metadata_url=env("SSOJET_ISSUER").rstrip("/") + "/.well-known/openid-configuration",
-                   client_kwargs={"scope": "openid profile email", "code_challenge_method": "S256"})
+                   client_kwargs={"scope": "openid profile email", "code_challenge_method": "S256",
+                                  "token_endpoint_auth_method": "client_secret_post"})
 
 
 def member(request: Request, need: str = "viewer", fresh: bool = False) -> str:
@@ -342,6 +343,12 @@ async def callback(request: Request):
         log.warning("sign-in failed: %s", type(e).__name__)
         raise HTTPException(401, "Sign-in did not finish. Open /login to try again.")
     info = token.get("userinfo") or {}
+    if not info.get("email"):  # some providers leave the email out of the signed token
+        try:
+            more = dict(await oauth.ssojet.userinfo(token=token))
+            info = {**more, **info} if more.get("sub") == info.get("sub") else info
+        except Exception as e:
+            log.warning("no user details: %s", type(e).__name__)
     email = (info.get("email") or "").lower()
     methods = {str(x).lower() for x in info.get("amr") or []}
     mfa = bool(methods & {"mfa", "otp", "totp", "hwk", "swk", "webauthn", "passkey", "sms"}) or info.get("mfa_verified") is True
