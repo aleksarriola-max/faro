@@ -13,6 +13,7 @@ header{display:flex;align-items:center;gap:1rem;padding:.8rem clamp(1rem,3vw,2.2
 header p{margin:0;color:var(--soft)}
 .tools{margin-left:auto;display:flex;gap:.8rem;align-items:center}
 .tools button,.plain{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:.5rem}
+.tools a{color:inherit;text-underline-offset:3px;padding:.5rem}
 main{display:grid;grid-template-columns:minmax(20rem,27rem) minmax(0,1fr);gap:0;align-items:start;min-height:80vh}
 body.live main{grid-template-columns:minmax(0,1fr)}
 body.live #post{display:none}
