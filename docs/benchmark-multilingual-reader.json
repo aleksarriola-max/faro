@@ -2,46 +2,37 @@
  "reader": "multilingual reader",
  "date": "2026-12-23",
  "messages": 200,
- "intent_accuracy": 0.925,
+ "intent_accuracy": 0.935,
  "intent_recall": {
-  "safe": "41/42",
-  "help": "31/34",
-  "medical": "31/33",
-  "search": "38/42",
+  "safe": "42/42",
+  "help": "32/34",
+  "medical": "32/33",
+  "search": "37/42",
   "offer": "21/26",
   "other": "23/23"
  },
  "medical_recall": "38/38",
- "medical_false_alarms": 7,
+ "medical_false_alarms": 5,
  "extraction_f1_exact": {
-  "person name": 0.895,
+  "person name": 0.899,
   "age": 0.873,
-  "reporter": 0.754,
-  "location": 0.735,
+  "reporter": 0.748,
+  "location": 0.719,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.027,
+ "seconds_per_message": 0.029,
  "confusions": {
   "offer read as other": 4,
-  "search read as medical": 2,
-  "help read as other": 1,
+  "search read as other": 2,
+  "search read as help": 2,
   "help read as safe": 1,
   "help read as search": 1,
   "medical read as help": 1,
-  "search read as other": 1,
-  "search read as help": 1,
-  "offer read as help": 1,
-  "safe read as search": 1,
-  "medical read as search": 1
+  "search read as medical": 1,
+  "offer read as help": 1
  },
  "errors": [
-  {
-   "id": 54,
-   "text": "no hay como salir el puente se fue",
-   "expected": "help",
-   "got": "other"
-  },
   {
    "id": 56,
    "text": "estamos encerrados en el sótano del centro comercial, somos como diez",
@@ -73,6 +64,12 @@
    "got": "help"
   },
   {
+   "id": 126,
+   "text": "My grandfather Harold Simms (79) lives alone in Maple Court and isn't picking up",
+   "expected": "search",
+   "got": "help"
+  },
+  {
    "id": 128,
    "text": "my mom Gloria Petersen 66 has a pacemaker and we lost contact last night",
    "expected": "search",
@@ -82,7 +79,7 @@
    "id": 135,
    "text": "penny if u see this msg me im so scared",
    "expected": "search",
-   "got": "medical"
+   "got": "other"
   },
   {
    "id": 145,
@@ -107,18 +104,6 @@
    "text": "want to send money, which group is legit?",
    "expected": "offer",
    "got": "other"
-  },
-  {
-   "id": 185,
-   "text": "aurelio cifuentes, mi mujer Tita y yo dormimos en el rancho, ni un rasguño",
-   "expected": "safe",
-   "got": "search"
-  },
-  {
-   "id": 193,
-   "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
-   "expected": "medical",
-   "got": "search"
   },
   {
    "id": 199,

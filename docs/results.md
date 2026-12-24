@@ -46,60 +46,60 @@ Then we labelled 965 messages for what the person wants, and taught the reader a
 
 | 965 real messages | Morning | Afternoon | Night |
 | --- | --- | --- | --- |
-| Understood | 795 (82%) | 852 (88%) | **880 (91%; between 89 and 93)** |
+| Understood | 795 (82%) | 852 (88%) | **883 (92%; between 90 and 93)** |
 | Pleas for help lost, of 376: read as something else, and FARO did not doubt | 28 | **5** | 7 |
 
-What changed at night: until then only the last layer of the reader learned. Now the whole reader did ([scripts/finetune.py](../scripts/finetune.py)), three times, and the three vote. It cost nothing: GitHub's free machines trained it. We chose the limits on messages that the voters had not seen. Two more pleas are lost than in the afternoon; everything else in this table and the next is better.
+What changed at night: until then only the last layer of the reader learned. Now the whole reader did ([scripts/finetune.py](../scripts/finetune.py)), three times, and the three vote. It cost nothing: GitHub's free machines trained it. We chose the limits on messages that the voters had not seen. Two more pleas are lost than in the afternoon; the rest of this table and the next is equal or better.
 
-Most of the 85 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
+Most of the 82 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
 
 **Who is hurt, sick or trapped?** This is the mistake that costs most, so FARO now has three lanes: *in danger*, *maybe hurt* (FARO is not sure, says so, and a person reads it early) and the rest. We measured it on 1,030 real messages. In 70 of them someone was hurt, sick or trapped:
 
 | 1,030 real messages, 70 people in danger | Afternoon | Night |
 | --- | --- | --- |
-| Marked by FARO | 63 | **65 (93%; between 84 and 97)** |
-| - in danger | 50 | **55** |
-| - maybe hurt | 13 | 10 |
-| Not marked | 7 | **5** |
-| Messages the team reads first to find them | 227 (22%) | **119 (12%)** |
+| Marked by FARO | 63 | **63 (90%; between 81 and 95)** |
+| - in danger | 50 | **54** |
+| - maybe hurt | 13 | 9 |
+| Not marked | 7 | 7 |
+| Messages the team reads first to find them | 227 (22%) | **117 (11%)** |
 | Plain rules alone | 41 of 70 | |
 
 **In their own words.** Those messages were translated into English by volunteers. The collection also keeps what people really wrote, mostly in Haitian Creole and French. We had never run FARO on it. FARO does not answer in Creole yet; this only measures what it understands:
 
 | 969 real messages, never translated | Plain rules | Afternoon | Night |
 | --- | --- | --- | --- |
-| Understood, of 909 | 562 (62%) | 660 (73%) | **773 (85%; between 83 and 87)** |
-| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 55 |
-| Messages the team reads first | 8 | 316 | **147** |
-| Pleas for help lost, of 372 | 328 | 43 | **14** |
+| Understood, of 909 | 562 (62%) | 660 (73%) | **775 (85%; between 83 and 87)** |
+| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 56 |
+| Messages the team reads first | 8 | 316 | **146** |
+| Pleas for help lost, of 372 | 328 | 43 | **13** |
 | Speaks of a death: held for a person, of 7 | 6 | 0 | 6 |
 
 It still misses one in five people in danger there.
 
-In the first sample of 387 there were 27 people in danger: 12 marked in the morning, 25 at noon. **We do not have 27 of 27, and we will not write that we do.** FARO could mark them all only by sending 69% of the mail to the top, and a list with everyone on it helps nobody. So the last step does not depend on guessing: every answer from FARO asks "Is someone hurt, sick or trapped? Reply URGENT", and that reply goes straight to the top. The 5 it did not mark would get that question too. We do not know how many would answer.
+In the first sample of 387 there were 27 people in danger: 12 marked in the morning, 25 at noon. **We do not have 27 of 27, and we will not write that we do.** FARO could mark them all only by sending 69% of the mail to the top, and a list with everyone on it helps nobody. So the last step does not depend on guessing: every answer from FARO asks "Is someone hurt, sick or trapped? Reply URGENT", and that reply goes straight to the top. The 7 it did not mark would get that question too. We do not know how many would answer.
 
-How we kept it honest: FARO learns only from the training and validation parts of the collection (1,085 labels of our own, plus the volunteers'). There were three test samples (387, 400 and 243). Each was labelled before running the reader on it, and we have not read its misses. The first two had already measured earlier versions, so the cleanest number is the third, measured once: 17 of 19. That version marked 64 of the 70. The one of the afternoon marked 63 and the present one 65. A difference of two people can be chance; what is clear is that the team now reads half as many messages to find them. What this does not show: almost none of these messages is in Spanish; one of us gave the labels; nobody in the first sample looks for a person by name. The volunteers' own labels from 2010 count hunger as medical help; with those, the top lane has 43 of 76.
+How we kept it honest: FARO learns only from the training and validation parts of the collection (1,085 labels of our own, plus the volunteers'). There were three test samples (387, 400 and 243). Each was labelled before running the reader on it, and we have not read its misses. The first two had already measured earlier versions, so the cleanest number is the third, measured once: 17 of 19. That version marked 64 of the 70. The one of the afternoon marked 63. The one of the night marked 65, but its file was too big for our server; made smaller, it marks 63. A difference of two people can be chance. What is clear is that the team now reads half as many messages to find them. What this does not show: almost none of these messages is in Spanish; one of us gave the labels; nobody in the first sample looks for a person by name. The volunteers' own labels from 2010 count hunger as medical help; with those, the top lane has 43 of 76.
 
 **Double meanings.** "I'm dying to hear from you" is not an emergency. "I'm fine, just stuck on the roof" is. We wrote four sets of messages like these in four languages, each with its right answers before running anything ([data/tricky.txt](../data/tricky.txt)): jokes, sarcasm, danger said by halves, misleading names, deaths told without the word. Sets A, B and C were opened and used to teach. Set D stayed sealed:
 
 | | Set A, first time | Set D, afternoon | Set D, night |
 | --- | --- | --- | --- |
 | Messages | 80 | 70 | 70 |
-| With a mistake that could do harm | 30 (38%) | 15 (21%) | **11 (16%)** |
-| Hurt, sick or trapped: marked | 18 of 26 | **20 of 24** | 19 of 24 |
+| With a mistake that could do harm | 30 (38%) | 15 (21%) | **12 (17%)** |
+| Hurt, sick or trapped: marked | 18 of 26 | **20 of 24** | 18 of 24 |
 | Fine, and sent to the top by mistake | 14 of 54 | 5 of 46 | **3 of 46** |
 | Deaths held for a person | 0 of 6 | 3 of 8 | **5 of 8** |
-| Understood | | 56 | **62** |
+| Understood | | 56 | **64** |
 
-These are the hardest messages we could think of, and FARO still gets one in six wrong. Set D has now been run on three versions. We only saw totals, but it is no longer a first look.
+These are the hardest messages we could think of, and FARO still gets one in six wrong. Set D has now been run on several versions. We only saw totals, but it is no longer a first look.
 
-**Is a bigger model better?** We asked the same questions to Qwen3.5-4B, about 35 times larger, as it comes. It sees more deaths (7 of 8) and understands double meanings a little better (65 of 70), but it does more harm:
+**Is a bigger model better?** We asked the same questions to Qwen3.5-4B, about 35 times larger, as it comes. It sees more deaths (7 of 8) and understands double meanings about as well (65 of 70, FARO's reader 64), but it does more harm:
 
 | | Qwen3.5-4B, untrained | FARO's reader |
 | --- | --- | --- |
-| Set D: with a mistake that could do harm | 21 of 70 | **11 of 70** |
-| Real messages: hurt, sick or trapped, marked | 45 of 70 | **65 of 70** |
-| Real messages: understood | 773 of 965 | **880 of 965** |
+| Set D: with a mistake that could do harm | 21 of 70 | **12 of 70** |
+| Real messages: hurt, sick or trapped, marked | 45 of 70 | **63 of 70** |
+| Real messages: understood | 773 of 965 | **883 of 965** |
 
 It answered with one short question and no help from our rules. We trained that same model with Adaption, one round on 6,050 lessons. Adaption's own score for it is 50.7% wins against the untrained one, close to a tie. Its exam has not finished, so FARO does not use it.
 
@@ -109,9 +109,9 @@ Our own messages, 200 written one by one and kept out of training, and 60 harder
 
 | | Afternoon | Night |
 | --- | --- | --- |
-| 200 messages: intent | 88.5% | 92.5% |
-| 200 messages: health risks caught, false alarms | 37 of 38, 6 | 38 of 38, 7 |
-| 60 harder ones: intent | 73% | 85% |
+| 200 messages: intent | 88.5% | 93.5% |
+| 200 messages: health risks caught, false alarms | 37 of 38, 6 | 38 of 38, 5 |
+| 60 harder ones: intent | 73% | 83% |
 | 60 harder ones: health risks caught, false alarms | 11 of 11, 6 | 11 of 11, 5 |
 
 The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT), which knows that "se le pusieron morados los labios" and "his lips went purple" mean the same, taught by us with invented emails and real messages. It runs inside the container, so no message leaves it.
@@ -147,4 +147,4 @@ On a two-core machine, visitors who all play the whole scene in the same second:
 | 100 | 100 | 1 s |
 | 300 | 300 | 3.6 s |
 
-Measured before the reader grew. Reading one message took 8 ms then and takes 26 ms now, so with hundreds of visitors at once the wait will be longer.
+Measured before the reader grew. Reading one message took 8 ms then and takes 28 ms now, so with hundreds of visitors at once the wait will be longer.

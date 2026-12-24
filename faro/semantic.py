@@ -3,11 +3,12 @@
 The language model knows that "se le pusieron morados los labios" and "his lips went purple" mean the same. Three copies of it learned from
 our lessons (scripts/finetune.py); each says what the message wants, if someone may be hurt and if someone died, and FARO takes the middle
 of the three. The untouched copy marks names and places word by word. All of them share one word table in one file.
-Files: model_quantized.onnx and tokenizer.json in FARO_E5_DIR (python -m faro.get_model), and faro/heads.npz in this repository.
+Files: model_quantized.onnx and tokenizer.json.gz in FARO_E5_DIR (python -m faro.get_model), and faro/heads.npz in this repository.
 """
 from __future__ import annotations
 
 import functools
+import gzip
 import logging
 import os
 import re
@@ -44,7 +45,7 @@ def encoder():
                 try:
                     import onnxruntime as ort
                     from tokenizers import Tokenizer
-                    tok = Tokenizer.from_file(str(d / "tokenizer.json"))
+                    tok = Tokenizer.from_str(gzip.decompress((d / "tokenizer.json.gz").read_bytes()).decode())
                     tok.enable_truncation(256)
                     getattr(tok, "no_padding", lambda: None)()
                     o = ort.SessionOptions()

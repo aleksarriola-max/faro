@@ -59,7 +59,7 @@ We made a pretend town of 9,000 people, with same names, mistakes and liars. We 
 | Families sent to a stranger | 894 | **38** |
 | Liars who learned where someone is, of 301 | 120 | **1** |
 
-**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 65. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
+**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 63. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
 
 The town is a computer test with made-up people, not a real disaster. All the numbers, and what still fails: [docs/results.md](docs/results.md).
 
@@ -87,7 +87,7 @@ More: [how we decide](docs/how-we-decide.md), [security](docs/security.md), [pri
 ```
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m faro.get_model              # 202 MB, checked by hash; optional
+python -m faro.get_model              # downloads 202 MB, checked by hash; optional
 FARO_INSECURE_COOKIES=1 uvicorn faro.web:app --port 8080
 ```
 

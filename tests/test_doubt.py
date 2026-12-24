@@ -13,7 +13,8 @@ def room(lang="en"):
     return r, lambda who: [m["text"] for m in r.state()["boxes"].get(who, []) if m["from"] == "faro"], lambda: [c for c in r.state()["cases"] if c["text"].startswith(mine) and "at the church" not in c["text"] and "iglesia" not in c["text"]]
 
 
-DOUBT = "all good here! the door won't open lol"
+MILD = ["all good here! " + x for x in ("the door won't open lol", "we had no water since monday, a bit dizzy lol", "it still smells like gas lol", "we cannot get out of the garage lol", "just stuck on the roof lol")]
+DOUBT = next(x for x in MILD if read_offline(x).doubt)  # which of them FARO doubts changes with each reader; what it does with a doubt must not
 
 
 def test_a_doubt_goes_before_the_rest_and_faro_asks():
