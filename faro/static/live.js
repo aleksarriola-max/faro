@@ -15,20 +15,6 @@ const LIVE = {
     no: "{b} dijo que no. A {a} no se le dijo nada.", part: "{b} dijo: no digas dónde estoy. {a} sabe que {b} vive, y nada más.", ask: "{a} busca a {b}. FARO le pregunta primero a {b}.", help: "{n} está en peligro. El equipo lo ve primero.",
     begin: "No hay luz. Llegan los primeros correos.", end: "Ya salió el sol. Casi todas las luces están encendidas.", short: "Usa 4 letras o más.", light: "Un faro de noche. Su luz hace: {s}.", s: "corto", l: "largo", line: "Escribe aquí el correo de FARO",
   },
-  pt: {
-    play: "Ver", stop: "Pausar", again: "Repetir", next: "Ler uma história", close: "Fechar", time: "Hora da noite", wrote: "{n} escreveu", faro: "O FARO respondeu", other: "Ler o que {n} escreveu",
-    safe: "a salvo", search: "procuram alguém", danger: "precisam de ajuda", shut: "disseram não", found: "famílias com notícias",
-    word: "{a} sabia a palavra da família. Recebeu a notícia na hora.", yes: "{b} disse sim. Agora {a} já sabe.", child: "{b} é menor de idade. A equipe também disse sim. Agora {a} já sabe.",
-    no: "{b} disse não. Nada foi dito a {a}.", part: "{b} disse: não diga onde estou. {a} sabe que {b} vive, e nada mais.", ask: "{a} procura {b}. O FARO pergunta primeiro a {b}.", help: "{n} está em perigo. A equipe vê primeiro.",
-    begin: "Não há luz. Chegam os primeiros e-mails.", end: "O sol nasceu. Quase todas as luzes estão acesas.", short: "Use 4 letras ou mais.", light: "Um farol à noite. A luz faz: {s}.", s: "curto", l: "longo", line: "Escreva aqui o e-mail do FARO",
-  },
-  fr: {
-    play: "Voir", stop: "Pause", again: "Revoir", next: "Lire une histoire", close: "Fermer", time: "Heure de la nuit", wrote: "{n} a écrit", faro: "FARO a répondu", other: "Lire ce que {n} a écrit",
-    safe: "en sécurité", search: "cherchent quelqu’un", danger: "ont besoin d’aide", shut: "ont dit non", found: "familles avec des nouvelles",
-    word: "{a} connaissait le mot de la famille. La nouvelle est arrivée tout de suite.", yes: "{b} a dit oui. Maintenant {a} sait.", child: "{b} est mineur. L’équipe a dit oui aussi. Maintenant {a} sait.",
-    no: "{b} a dit non. On n’a rien dit à {a}.", part: "{b} a dit : ne dites pas où je suis. {a} n’a pas reçu le lieu.", ask: "{a} cherche {b}. FARO demande d’abord à {b}.", help: "{n} est en danger. L’équipe le voit en premier.",
-    begin: "Il n’y a plus de courant. Les premiers e-mails arrivent.", end: "Le soleil se lève. Presque toutes les lumières sont allumées.", short: "Il faut 4 lettres ou plus.", light: "Un phare la nuit. Sa lumière fait : {s}.", s: "court", l: "long", line: "Écrivez ici l’adresse de FARO",
-  },
 };
 {
   const $ = (id) => document.getElementById(id), fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ""), still = matchMedia("(prefers-reduced-motion: reduce)");

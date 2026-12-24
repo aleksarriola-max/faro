@@ -199,6 +199,11 @@ _LITTLE = {  # the smallest words decide when nothing else did: "it smells like 
     "es": re.compile(r"\b(?:el|los|las|un|una|del|al|y|que|se|le|lo|su|sus|mi|mis|es|esta|este|esto|son|fue|hay|por|para|pero|como|cuando|donde|aqui|alli|muy|mas|ya|todos?|todas?|huele|desde|hasta|nos|les|yo)\b")}
 
 
+_HELLO = {  # what people write to try it: one word is too little for the identifier
+    "en": re.compile(r"\b(?:hello|hi|hey|yes|yeah|okay|thanks|thank|test|testing|start|stop|lost|missing|trapped|stuck|hurt|injured|safe|alive|sorry|good|water|food|fire|flood|earthquake|friend|brother|sister|mother|father)\b"),
+    "es": re.compile(r"\b(?:hola|gracias|prueba|ayuda|bien|buen[oa]s?|agua|comida|fuego|perdid[oa]s?|atrapad[oa]s?|vivo|viva|amig[oa])\b")}
+
+
 @functools.lru_cache(maxsize=1)
 def _identifier():
     """py3langid (BSD): it knows a language by its pieces of words, not by a list. Without it the lists below decide."""
@@ -233,6 +238,11 @@ def detect_language(text: str) -> str:
     if not score["pt"] and not score["fr"]:
         for lang, own in _LITTLE.items():
             score[lang] += min(0.9, 0.3 * len(own.findall(t)))
+    if len(plain.split()) <= 3:
+        for lang, own in _HELLO.items():
+            score[lang] += len(own.findall(t))
+    if not any(v > 0 for v in score.values()) and len(plain.split()) >= 2 and all(w[:1].isupper() for w in plain.split()) and _identifier():
+        return max((x for x in _identifier()(plain) if x[0] in ("en", "es")), key=lambda x: x[1])[0]  # only a name
     if len(plain.split()) >= 2 and _identifier():
         return max(_identifier()(plain), key=lambda x: x[1] + LIST_WEIGHT * score[x[0]])[0]
     best = max(score.values())

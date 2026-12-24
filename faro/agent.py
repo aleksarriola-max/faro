@@ -309,8 +309,11 @@ class Agent:
         if len(text.split()) <= 6 and short.intent == "other" and len(people) == 1 and words:
             # "Torres, 14 años": an answer to the details we asked for
             name = people[0].get("name")
-            given = " ".join(words).title()
-            if not name:
+            given = u.reporter or " ".join(words).title()
+            asked = old["intent"] == "search" and not old.get("reporter") and not age
+            if asked and (u.reporter or (self.missing(case) == ["reporter"] and fold(given).split()[0] not in fold(name or "").split())):
+                old["reporter"] = given  # "I'm Ana Perez": who is looking, not who is missing
+            elif not name:
                 name = given
             elif len(name.split()) == 1:
                 name = given if fold(given).startswith(fold(name)) else f"{name} {given}"

@@ -31,38 +31,6 @@ const T = {
     first: "Cuando era tu hermano", second: "Cuando no lo era", said: "Dijiste", saw: "Bruno recibió", nothing: "Nada sobre ti.", to: "Para", his: "El teléfono de Bruno", yours: "Tu teléfono", quiet: "Sonido: sí", loud: "Sonido: no", street: { yes: "Una calle de noche. Un hombre con una lámpara mira una ventana abierta con alguien dentro.", no: "La misma calle y el mismo hombre. La ventana está cerrada y oscura.", part: "La misma calle. Las persianas están casi cerradas." }, room: "Tu cuarto de noche. Por la ventana, un faro y un pueblo sin luz.",
     more: "Ver lo que ve el equipo", restart: "Empezar de nuevo", oops: "No hay señal. Tus palabras siguen aquí. Presiona otra vez.", lost: "FARO no pudo unir ese correo con la búsqueda de Bruno. Prueba con tu nombre y tu edad: Irene Salas, 34 años.", faro: "FARO", you: "Tú",
   },
-  pt: {
-    me: "Marina", seeker: "Rafael", full: "Rafael Costa",
-    search: "Procuro minha irmã Marina Costa, 34 anos. Ela estava perto da ponte e não atende. Sou Rafael Costa",
-    write: "Sou Marina Costa, 34 anos, estou a salvo na escola Norte",
-    h1: "Ninguém sabe que você está viva. Escreva um e-mail.", p1: "A ponte caiu ontem à noite. Você é Marina. Está a salvo e tem 4% de bateria.", own: "Seu e-mail", send: "Enviar", sending: "Enviando",
-    h2: "Alguém procura você. Você abre?", p2: "Rafael escreveu há uma hora. O FARO não disse nada a ele. As janelas ficam fechadas até você escolher.", hint: "Escolha, ou arraste as janelas", reply: "Enviar minha resposta",
-    yes: "SIM", no: "NÃO", part: "Sim, mas não diga onde estou",
-    h3: { yes: "Rafael vê a sua luz.", no: "Rafael vê uma janela escura.", part: "Rafael ainda não vê nada." },
-    p3: { yes: "Este é o e-mail que chegou para ele.", no: "Nada é dito a ele. Nem que você escreveu.", part: "O FARO não adivinha o que você quis dizer. Uma pessoa da equipe lê primeiro." },
-    turn: "Rafael é seu irmão. Agora imagine que não é.", again: "Fazer de novo",
-    h4: "O mesmo e-mail. Outro Rafael.", p4: "Este Rafael é o homem que você deixou. Ele escreveu palavra por palavra. Você abre?",
-    h5: "Só você sabe qual Rafael está lá fora.", p5: "Um computador não sabe se quem escreve é um irmão ou um homem perigoso. Por isso o FARO pergunta a quem sabe.",
-    first: "Quando era seu irmão", second: "Quando não era", said: "Você disse", saw: "Rafael recebeu", nothing: "Nada sobre você.", to: "Para", his: "O telefone de Rafael", yours: "Seu telefone", quiet: "Som: sim", loud: "Som: não",
-    street: { yes: "Uma rua à noite. Um homem com uma lanterna olha para uma janela aberta com alguém dentro.", no: "A mesma rua e o mesmo homem. A janela está fechada e escura.", part: "A mesma rua. As janelas estão quase fechadas." }, room: "Seu quarto à noite. Pela janela, um farol e uma cidade sem luz.",
-    more: "Ver o que a equipe vê", restart: "Começar de novo", oops: "Sem sinal. Suas palavras continuam aqui. Aperte de novo.", lost: "O FARO não ligou esse e-mail à busca de Rafael. Tente com seu nome e idade: Marina Costa, 34 anos.", faro: "FARO", you: "Você",
-  },
-  fr: {
-    me: "Claire", seeker: "Paul", full: "Paul Moreau",
-    search: "Je cherche ma sœur Claire Moreau, 34 ans. Elle était près du pont et ne répond pas. Je suis Paul Moreau",
-    write: "Je suis Claire Moreau, 34 ans, je suis en sécurité à l'école Nord",
-    h1: "Vous êtes en vie. Dites-le par email.", p1: "Le pont est tombé hier. Vous êtes Claire. Personne ne sait que vous allez bien.", own: "Votre email", send: "Envoyer", sending: "Envoi",
-    h2: "Quelqu'un vous cherche. Vous ouvrez ?", p2: "Paul a écrit il y a une heure. FARO ne lui a rien dit. Les volets restent fermés jusqu'à votre choix.", hint: "Choisissez, ou tirez les volets", reply: "Envoyer ma réponse",
-    yes: "OUI", no: "NON", part: "Oui, mais pas où je suis",
-    h3: { yes: "Paul voit votre lumière.", no: "Paul voit une fenêtre noire.", part: "Paul ne voit encore rien." },
-    p3: { yes: "Voici l'email qu'il a reçu.", no: "On ne lui dit rien. Même pas que vous avez écrit.", part: "FARO ne devine pas ce que vous voulez dire. Une personne de l'équipe lit d'abord." },
-    turn: "Paul est votre frère. Imaginez maintenant que non.", again: "Recommencer",
-    h4: "Le même email. Un autre Paul.", p4: "Ce Paul est l'homme que vous avez quitté. Il a écrit mot pour mot la même chose. Vous ouvrez ?",
-    h5: "Vous seule savez quel Paul est dehors.", p5: "Un ordinateur ne sait pas si c'est un frère ou un homme dangereux qui écrit. Alors FARO demande à la personne qui le sait.",
-    first: "Quand c'était votre frère", second: "Quand ce n'était pas lui", said: "Vous avez dit", saw: "Paul a reçu", nothing: "Rien sur vous.", to: "À", his: "Le téléphone de Paul", yours: "Votre téléphone", quiet: "Son : oui", loud: "Son : non",
-    street: { yes: "Une rue la nuit. Un homme avec une lanterne regarde une fenêtre ouverte avec quelqu'un dedans.", no: "La même rue et le même homme. La fenêtre est fermée et noire.", part: "La même rue. Les volets sont presque fermés." }, room: "Votre chambre la nuit. Par la fenêtre, un phare et une ville sans lumière.",
-    more: "Voir ce que voit l'équipe", restart: "Recommencer au début", oops: "Pas de réseau. Vos mots sont encore là. Appuyez encore.", lost: "FARO n'a pas relié cet email à la recherche de Paul. Essayez avec votre nom et votre âge : Claire Moreau, 34 ans.", faro: "FARO", you: "Vous",
-  },
 };
 const keep = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let t = T.en, mine = "", past = [], choice = null, step = "", busy = false;
@@ -193,7 +161,7 @@ function screen(who, battery, ...nodes) {
   const body = el("div", "body"); body.append(...nodes.filter(Boolean)); phone.replaceChildren(bar, body); body.scrollTop = 0;
 }
 const mail = (who, text, small) => { const m = el("div", "mail"); m.append(el("small", "", who), ...text.split("\n\n").map((x) => el("p", "", x))); m.tabIndex = 0; if (small) m.append(el("small", "tail", small)); return m; };
-const lines = () => [{ en: "If YES", es: "Con SÍ", pt: "Com SIM", fr: "Avec OUI" }[Object.keys(T).find((k) => T[k] === t)]];
+const lines = () => [{ en: "If YES", es: "Con SÍ" }[Object.keys(T).find((k) => T[k] === t)]];
 const faroMail = (text, keepFirst = 3) => { const parts = text.split("\n\n"), tail = parts.length > keepFirst ? parts.splice(-2).join("\n") : ""; return mail(t.faro, parts.join("\n\n"), tail); };
 function action(text, go, cls = "send") {
   const b = el("button", cls, text); b.type = "button";

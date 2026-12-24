@@ -60,7 +60,7 @@ def test_english_reads_at_sixth_grade_or_less():
 
 
 def test_sentences_are_short_in_both_languages():
-    for name, texts in (("home en", page()), *((f"{n} {k}", f(k)) for k in ("es", "pt", "fr") for n, f in (("home", lambda x: js("home.js", x)), ("scene", lambda x: js("you.js", x)), ("live", lambda x: js("live.js", x)), ("emails", mail))), ("scene en", js("you.js", "en")), ("live en", js("live.js", "en")), ("emails en", mail("en"))):
+    for name, texts in (("home en", page()), *((f"{n} {k}", f(k)) for k in ("es",) for n, f in (("home", lambda x: js("home.js", x)), ("scene", lambda x: js("you.js", x)), ("live", lambda x: js("live.js", x)))), *((f"emails {k}", mail(k)) for k in ("es", "pt", "fr")), ("scene en", js("you.js", "en")), ("live en", js("live.js", "en")), ("emails en", mail("en"))):
         ss = [s for t in texts for s in sentences(t)]
         n = [len(s.split()) for s in ss]
         assert sum(n) / len(n) <= 10, (name, sum(n) / len(n))
@@ -69,14 +69,14 @@ def test_sentences_are_short_in_both_languages():
 
 def test_no_office_words():
     office = r"coordina|consent|verif|register|registry|regist|reunif|notif|confirm|submit|process|identif"
-    for texts in (page(), js("you.js", "en"), js("live.js", "en"), mail("en"), *(f(k) for k in ("es", "pt", "fr") for f in (lambda x: js("home.js", x), lambda x: js("you.js", x), lambda x: js("live.js", x), mail))):
+    for texts in (page(), js("you.js", "en"), js("live.js", "en"), mail("en"), js("home.js", "es"), js("you.js", "es"), js("live.js", "es"), *(mail(k) for k in ("es", "pt", "fr"))):
         assert not [t for t in texts if re.search(office, t, re.I)]
 
 
 def test_the_page_and_the_scene_say_the_same_things_in_every_language():
     keys = lambda name, a: set(re.findall(r"[{,\n]\s*(\w+): ", (s := (STATIC / name).read_text())[(i := s.index(a)):s.index("\n};" if name == "home.js" else "\n  },", i)]))  # noqa: E731
     on_page = set(re.findall(r'data-t="(\w+)"', (STATIC / "home.html").read_text()))
-    for k in ("ES", "PT", "FR"):
+    for k in ("ES",):
         assert on_page <= keys("home.js", f"const {k} = {{"), (k, on_page - keys("home.js", f"const {k} = {{"))
-    assert keys("live.js", "  en: {") == keys("live.js", "  es: {") == keys("live.js", "  pt: {") == keys("live.js", "  fr: {")
-    assert keys("you.js", "  en: {") == keys("you.js", "  es: {") == keys("you.js", "  pt: {") == keys("you.js", "  fr: {")
+    assert keys("live.js", "  en: {") == keys("live.js", "  es: {")
+    assert keys("you.js", "  en: {") == keys("you.js", "  es: {")

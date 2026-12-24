@@ -341,4 +341,4 @@ def test_one_minute_as_the_found_person():
             news = " ".join(inbox(s, seeker)[before:])
             assert (place in news) == told and (told or news == ""), (answer, news)
             n += 1
-    assert n == 12
+    assert n == 6

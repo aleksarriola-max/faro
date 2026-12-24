@@ -25,7 +25,10 @@ maritime env import faro ./prod.env --reload
 - The free Growth month needs a card and renews at the full price. Set the cancellation reminder the same day.
 
 ## 3. Agentboxd
-1. Claim the workspace and redeem the Builder code. Unclaimed workspaces have no webhooks.
+**To let people try it by email (Vercel, no disk, free plan):** create an API key, save it on the server as `AGENTBOXD_API_KEY`, and deploy again. Nothing else. The first visit creates the inbox and the webhook. Each person who writes gets a made-up family; the mailbox is the memory. Limits of the free plan: 20 people a day in the first three days, then 100.
+
+**For a real team (one server with a disk):**
+1. Claim the workspace (free). Unclaimed workspaces have no webhooks.
 2. `python scripts/connect_agentboxd.py https://<your app>` prints the inbox ID and address.
 3. A custom domain (the hackathon's free .xyz) gives an address people can remember.
 

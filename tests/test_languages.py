@@ -126,3 +126,9 @@ def test_nobody_died(text):
 def test_a_short_message_is_answered_in_its_language(text, lang):
     from faro.understand import detect_language
     assert detect_language(text) == lang
+
+
+def test_one_word_is_answered_in_its_language():
+    for lang, words in {"en": "hello|Hi|hello?|test|testing|Help|thanks|lost|trapped|YES|Hello FARO|Kate Miller 29", "es": "hola|Ayuda|prueba|gracias|bien|SÍ|atrapado|Hola FARO|agua|María López 30"}.items():
+        for w in words.split("|"):
+            assert detect_language(w) == lang, w

@@ -15,10 +15,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import demo
+from . import demo, letters
 from .agent import Agent
 from .export import pfif
 from .mail import EVENTS, AgentboxdMail, LocalMail, normalize
@@ -42,6 +43,7 @@ LIVE_ADDRESS = env("FARO_ADDRESS", "")
 ALERT_TO = [e.strip() for e in env("FARO_ALERT_EMAILS", "").split(",") if e.strip()]
 
 live: Agent | None = None
+test_mail = letters.from_env(understander)  # real email to try FARO, each person alone with a made-up family
 wake = threading.Event()
 stop = threading.Event()
 
@@ -125,9 +127,24 @@ async def agentboxd_hook(request: Request):
     return Response(status_code=204)
 
 
+@app.post("/hooks/letters")
+async def letters_hook(request: Request):
+    if not test_mail:
+        raise HTTPException(503, "mail is not configured")
+    body = await request.body()
+    if not test_mail.verify(request.headers, body):
+        raise HTTPException(401, "bad signature")
+    event = json.loads(body)
+    data = event.get("data") or {}
+    if event.get("type") in EVENTS and (data.get("message") or {}).get("id"):
+        # Answered before we say "received": if anything fails here, Agentboxd delivers the same email again, and the fixed key stops a second answer.
+        log.info("test letter: %s", await run_in_threadpool(test_mail.receive, {"thread_id": data.get("thread_id"), **data["message"]}, (data.get("inbox") or {}).get("id")))
+    return Response(status_code=204)
+
+
 @app.get("/health")
 def health():
-    out = {"ok": True, "mail": bool(live), "model": understander.name}
+    out = {"ok": True, "mail": bool(live), "test_mail": bool(test_mail), "model": understander.name}
     if live:  # anyone can note this value today and check tomorrow that the past was not rewritten
         out["audit_head"] = live.s.head()
         late = live.untaken()
@@ -412,7 +429,13 @@ def you_page():
 
 @app.get("/api/address")
 def address():
-    return {"address": LIVE_ADDRESS}
+    if live or not test_mail:
+        return {"address": LIVE_ADDRESS, "test": False}
+    try:
+        return {"address": test_mail.ready()["address"], "test": True}
+    except Exception as e:
+        log.warning("the test mailbox does not answer: %s", type(e).__name__)
+        return {"address": "", "test": True}
 
 
 @app.get("/art/{name}")

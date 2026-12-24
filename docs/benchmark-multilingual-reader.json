@@ -21,7 +21,7 @@
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.032,
+ "seconds_per_message": 0.024,
  "confusions": {
   "offer read as other": 4,
   "search read as other": 2,

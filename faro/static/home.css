@@ -24,6 +24,8 @@ main>section:not(#room){padding:clamp(4rem,9vw,7.500rem) clamp(1.200rem,5vw,4.50
 main>section:not(#room)>*{max-width:68rem}
 .lead{font-size:clamp(1.150rem,1.600vw,1.350rem);max-width:44rem!important}
 #ask{background:var(--dawn)}
+#letters{margin-top:2.5rem}
+#letter-to{display:inline-block;margin:.5rem .5rem 0;font-weight:700}
 #why h2,#ask h2,#proof h2,#read h2{max-width:22ch}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.200rem,3vw,2.500rem);margin:2.400rem 0 2rem}
 .ways img{display:block;width:100%;height:auto;border-radius:6px}

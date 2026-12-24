@@ -34,7 +34,7 @@ In our computer test, families who found the right person went from 64% to 75%. 
 
 ## What it does
 
-No app, no account, no form. Write the way you talk, in Spanish, English, Portuguese or French.
+No app, no account, no form. Write the way you talk, in English or Spanish.
 
 | What happens | What FARO does |
 | --- | --- |
@@ -72,7 +72,7 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 
 | Part | What it does | Today |
 | --- | --- | --- |
-| Agentboxd | FARO's email address, signed webhooks, text from photos | Code and tests ready, not connected yet |
+| Agentboxd | FARO's email address, signed webhooks, text from photos | The mailbox to try it is built and tested. It opens when its key is on the server |
 | Adaption | Trains a bigger reader. It must beat ours on the same tests | Trained once (Qwen3.5-4B). It did not beat our reader, so FARO does not use it. [The numbers](docs/results.md) |
 | Maritime | Runs the agent. It sleeps and wakes with each email | Code and tests ready, not running there yet |
 | SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server |
@@ -104,7 +104,9 @@ python scripts/simulate.py            # look for wrong reunions
 python scripts/adaption_train.py start
 ```
 
-To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/deploy.md).
+**Real email in one step.** Put `AGENTBOXD_API_KEY` on the server. FARO makes its own address, signs its own webhook, and shows the address on the page. Each visitor who writes gets a made-up family of their own, and nobody meets another visitor ([faro/letters.py](faro/letters.py)). The free plan is enough.
+
+To run the full service for a real team, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/deploy.md).
 
 ## Limits
 
@@ -113,7 +115,7 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 - Matching handles spelling variants, two surnames and common nicknames in Spanish and English. It will miss others.
 - A person who replies yes could be lying. FARO reduces that risk; it cannot remove it.
 - Anyone can reply MY DATA to see what FARO keeps, or DELETE to erase it. After 30 days without emails it is erased.
-- The reader misses some people in danger (7 of 70 in the real messages). With jokes, sarcasm and double meanings it gets one in five wrong. A person must read every email.
+- The reader misses some people in danger (6 of 70 in the real messages). With jokes, sarcasm and double meanings, 12 of 70 answers were wrong in a way that could hurt. A person must read every email.
 - All people in the demo and the datasets are fictional.
 
 ## Built with
