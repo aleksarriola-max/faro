@@ -17,7 +17,7 @@ import re
 import time
 from datetime import datetime
 
-from agentboxd import Agentboxd, verify_webhook
+from agentboxd import Agentboxd, AgentboxdError, AuthenticationError, PermissionDeniedError, RateLimitError, verify_webhook
 
 from . import replies
 from .agent import Agent
@@ -25,6 +25,7 @@ from .mail import EVENTS, LocalMail, normalize
 from .store import Store
 
 log = logging.getLogger("faro.letters")
+NAMES = ("faro", "hello-faro", "faro-family", "write-faro")
 A_DAY = 12  # emails answered to one person in a day
 SEEKER = {"es": "Bruno", "en": "Joe"}
 SEARCH = {"es": "Busco a {who}. No contesta desde anoche. Soy {me}", "en": "Looking for {who}. No answer since last night. I'm {me}"}
@@ -127,12 +128,23 @@ class Letters:
     def ready(self) -> dict:
         if self.inbox:
             return self.inbox
-        inbox = self.client.inboxes.create(client_id="faro-letters", display_name="FARO (test)")
+        inbox = self._inbox()
         url = f"{self.site}/hooks/letters"
-        if not any(h.get("url") == url for h in self.client.webhooks.list()["data"]):
+        if not any(h.get("url") == url and inbox["id"] in (h.get("inbox_ids") or []) for h in self.client.webhooks.list()["data"]):
             self.client.webhooks.create(url=url, events=EVENTS, inbox_ids=[inbox["id"]], secret=self.secret, payload="full")
         self.inbox = inbox
         return inbox
+
+    def _inbox(self) -> dict:
+        """An address people can remember. The same client_id always gives back the same inbox, whatever name it got the first time."""
+        for name in NAMES:
+            try:
+                return self.client.inboxes.create(client_id="faro-try", username=name, display_name="FARO (test)")
+            except (AuthenticationError, PermissionDeniedError, RateLimitError):
+                raise
+            except AgentboxdError as e:
+                log.info("the name %s is not free: %s", name, type(e).__name__)
+        return self.client.inboxes.create(client_id="faro-try", display_name="FARO (test)")
 
     def verify(self, headers, body: bytes) -> bool:
         return verify_webhook(headers.get("x-mailroom-signature"), headers.get("x-mailroom-timestamp"), body, self.secret)
