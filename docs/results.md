@@ -95,13 +95,13 @@ These are the hardest messages we could think of, and FARO still gets one in six
 
 **Is a bigger model better?** We asked the same questions to Qwen3.5-4B, about 35 times larger, as it comes. It sees more deaths (7 of 8) and understands double meanings about as well (65 of 70, FARO's reader 64), but it does more harm:
 
-| | Qwen3.5-4B, untrained | FARO's reader |
-| --- | --- | --- |
-| Set D: with a mistake that could do harm | 21 of 70 | **12 of 70** |
-| Real messages: hurt, sick or trapped, marked | 45 of 70 | **63 of 70** |
-| Real messages: understood | 773 of 965 | **883 of 965** |
+| | Qwen3.5-4B, untrained | The same, trained with Adaption | FARO's reader |
+| --- | --- | --- | --- |
+| Set D: with a mistake that could do harm | 21 of 70 | 22 of 70 | **12 of 70** |
+| Real messages: hurt, sick or trapped, marked | 45 of 70 | 44 of 70 | **63 of 70** |
+| Real messages: understood | 773 of 965 | 771 of 965 | **883 of 965** |
 
-It answered with one short question and no help from our rules. We trained that same model with Adaption, one round on 6,050 lessons. Adaption's own score for it is 50.7% wins against the untrained one, close to a tie. Its exam has not finished, so FARO does not use it.
+Qwen answered one short question, with no help from our rules. We trained it with Adaption, one round on 6,050 lessons (run 950b3dc7-68ba-42bc-a26d-c2073a0d2f38). The training changed almost nothing: Adaption's own score is 50.7% wins against the untrained one, and our exam says the same. One round, at the low learning rate of that run (0.00001), was probably too little. So FARO does not use it. The same lessons, given to our small reader for longer, did work.
 
 **An answer that only looks like a yes.** "Yes, I am afraid of him" was taken as a yes: FARO read "I am ..." as the person giving her name. That was the worst mistake of the day and it is fixed: a name counts only if it is the one FARO asked about. We wrote 120 answers with a double meaning ("sure, if you want me dead", "sí, cómo no"). In the 90 of sets B, C and D FARO told nobody without a clear yes. "No problem, tell her" was taken as a no; that is fixed for the usual forms, and 2 of 30 in set D still close the door by mistake.
 

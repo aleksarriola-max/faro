@@ -73,7 +73,7 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 | Part | What it does | Today |
 | --- | --- | --- |
 | Agentboxd | FARO's email address, signed webhooks, text from photos | Code and tests ready, not connected yet |
-| Adaption | Trains a bigger reader. It must beat ours on the same tests | Trained once (Qwen3.5-4B). Its exam is not finished, so FARO does not use it yet |
+| Adaption | Trains a bigger reader. It must beat ours on the same tests | Trained once (Qwen3.5-4B). It did not beat our reader, so FARO does not use it. [The numbers](docs/results.md) |
 | Maritime | Runs the agent. It sleeps and wakes with each email | Code and tests ready, not running there yet |
 | SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server |
 | Our reader | A small open model with our own training. It runs inside, so no message leaves | **Working** |
