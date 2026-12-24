@@ -59,7 +59,7 @@ We made a pretend town of 9,000 people, with same names, mistakes and liars. We 
 | Families sent to a stranger | 894 | **38** |
 | Liars who learned where someone is, of 301 | 120 | **1** |
 
-**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 63. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
+**With real messages.** We also tested the reader on 1,030 messages that people sent in real disasters (Haiti, Pakistan, New York). In 70 of them someone was hurt, sick or trapped. FARO marked 65. It can miss someone, so it asks everyone: "Is someone hurt, sick or trapped? Reply URGENT."
 
 The town is a computer test with made-up people, not a real disaster. All the numbers, and what still fails: [docs/results.md](docs/results.md).
 
@@ -73,7 +73,7 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 | Part | What it does | Today |
 | --- | --- | --- |
 | Agentboxd | FARO's email address, signed webhooks, text from photos | Code and tests ready, not connected yet |
-| Adaption | Will train a better reader. It must beat ours on the same tests | Dataset ready, not trained yet |
+| Adaption | Trains a bigger reader. It must beat ours on the same tests | Trained once (Qwen3.5-4B). Its exam is not finished, so FARO does not use it yet |
 | Maritime | Runs the agent. It sleeps and wakes with each email | Code and tests ready, not running there yet |
 | SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server |
 | Our reader | A small open model with our own training. It runs inside, so no message leaves | **Working** |
@@ -87,7 +87,7 @@ More: [how we decide](docs/how-we-decide.md), [security](docs/security.md), [pri
 ```
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m faro.get_model              # 135 MB, checked by hash; optional
+python -m faro.get_model              # 202 MB, checked by hash; optional
 FARO_INSECURE_COOKIES=1 uvicorn faro.web:app --port 8080
 ```
 
@@ -118,4 +118,4 @@ To go live, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/dep
 
 ## Built with
 
-multilingual-e5-small (intfloat, MIT; ONNX build by Xenova), Disaster Response Messages (Robert Munro, CC BY 4.0; used to train and test the reader, none of the messages are here), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The film is made from code too: [art/lights](art/lights). The town is three.js ([web/town.src.js](web/town.src.js)) and plays a recording made by [scripts/night.py](scripts/night.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.
+multilingual-e5-small (intfloat, MIT), Disaster Response Messages (Robert Munro, CC BY 4.0; used to train and test the reader, none of the messages are here), ONNX Runtime, FastAPI, Authlib, the Agentboxd and Adaption SDKs, and Atkinson Hyperlegible Next. The room, the street and the coast are modelled in Blender from code: [art/window.py](art/window.py) and [art/coast.py](art/coast.py). The film is made from code too: [art/lights](art/lights). The town is three.js ([web/town.src.js](web/town.src.js)) and plays a recording made by [scripts/night.py](scripts/night.py). The sounds are made in the browser. Code, tests and datasets were written with AI assistance (Claude) during the hackathon.

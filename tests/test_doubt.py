@@ -13,7 +13,7 @@ def room(lang="en"):
     return r, lambda who: [m["text"] for m in r.state()["boxes"].get(who, []) if m["from"] == "faro"], lambda: [c for c in r.state()["cases"] if c["text"].startswith(mine) and "at the church" not in c["text"] and "iglesia" not in c["text"]]
 
 
-DOUBT = "all good here! just stuck on the roof lol"
+DOUBT = "all good here! the door won't open lol"
 
 
 def test_a_doubt_goes_before_the_rest_and_faro_asks():

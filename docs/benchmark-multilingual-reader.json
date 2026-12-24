@@ -2,71 +2,51 @@
  "reader": "multilingual reader",
  "date": "2026-12-23",
  "messages": 200,
- "intent_accuracy": 0.885,
+ "intent_accuracy": 0.925,
  "intent_recall": {
-  "safe": "39/42",
-  "help": "30/34",
-  "medical": "30/33",
-  "search": "37/42",
-  "offer": "18/26",
+  "safe": "41/42",
+  "help": "31/34",
+  "medical": "31/33",
+  "search": "38/42",
+  "offer": "21/26",
   "other": "23/23"
  },
- "medical_recall": "37/38",
- "medical_false_alarms": 6,
+ "medical_recall": "38/38",
+ "medical_false_alarms": 7,
  "extraction_f1_exact": {
   "person name": 0.895,
-  "age": 0.889,
-  "reporter": 0.748,
-  "location": 0.745,
+  "age": 0.873,
+  "reporter": 0.754,
+  "location": 0.735,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.009,
+ "seconds_per_message": 0.027,
  "confusions": {
-  "offer read as other": 5,
-  "search read as medical": 3,
-  "help read as search": 2,
-  "medical read as help": 2,
-  "search read as other": 2,
-  "offer read as help": 2,
-  "safe read as help": 1,
-  "safe read as other": 1,
-  "help read as medical": 1,
+  "offer read as other": 4,
+  "search read as medical": 2,
+  "help read as other": 1,
   "help read as safe": 1,
-  "medical read as safe": 1,
-  "offer read as safe": 1,
-  "safe read as medical": 1
+  "help read as search": 1,
+  "medical read as help": 1,
+  "search read as other": 1,
+  "search read as help": 1,
+  "offer read as help": 1,
+  "safe read as search": 1,
+  "medical read as search": 1
  },
  "errors": [
   {
-   "id": 21,
-   "text": "Somos 6 personas en el gimnasio, ninguno herido",
-   "expected": "safe",
-   "got": "help"
-  },
-  {
-   "id": 32,
-   "text": "Owen Brandt here. Unhurt. New number 555-0147",
-   "expected": "safe",
+   "id": 54,
+   "text": "no hay como salir el puente se fue",
+   "expected": "help",
    "got": "other"
   },
   {
-   "id": 42,
-   "text": "mi vecina Eugenia Salas de 81 no puede bajar las gradas y el edificio tiene grietas",
-   "expected": "help",
-   "got": "medical"
-  },
-  {
-   "id": 44,
-   "text": "soy wilmer cano toy atrapado en calle 8 numero 14 no toy herido pero no puedo abrir la puerta",
+   "id": 56,
+   "text": "estamos encerrados en el sótano del centro comercial, somos como diez",
    "expected": "help",
    "got": "safe"
-  },
-  {
-   "id": 53,
-   "text": "Leticia Morán. Necesito que alguien me ayude a sacar a mis perros y a mi suegro, usa silla de ruedas",
-   "expected": "help",
-   "got": "search"
   },
   {
    "id": 60,
@@ -75,34 +55,22 @@
    "got": "search"
   },
   {
-   "id": 74,
-   "text": "Elías no despierta le cayo una viga",
-   "expected": "medical",
-   "got": "safe"
-  },
-  {
-   "id": 80,
-   "text": "En el refugio del estadio varios niños con vómito y diarrea desde anoche",
+   "id": 88,
+   "text": "URGENTE persona inconsiente en el mercado viejo",
    "expected": "medical",
    "got": "help"
-  },
-  {
-   "id": 100,
-   "text": "old man shivering, confused, soaking wet at the bus shelter by the river",
-   "expected": "medical",
-   "got": "help"
-  },
-  {
-   "id": 110,
-   "text": "se me perdio mi niño de 5 años en el parque trae playera roja",
-   "expected": "search",
-   "got": "medical"
   },
   {
    "id": 117,
    "text": "Óscar si lees esto contesta!! soy Lupita",
    "expected": "search",
    "got": "other"
+  },
+  {
+   "id": 120,
+   "text": "el beto no ha llegado a la casa y ya son 2 dias",
+   "expected": "search",
+   "got": "help"
   },
   {
    "id": 128,
@@ -114,7 +82,7 @@
    "id": 135,
    "text": "penny if u see this msg me im so scared",
    "expected": "search",
-   "got": "other"
+   "got": "medical"
   },
   {
    "id": 145,
@@ -123,28 +91,10 @@
    "got": "help"
   },
   {
-   "id": 150,
-   "text": "El colegio Santa Rosa abre sus puertas, capacidad 80 personas",
+   "id": 146,
+   "text": "soy electricista si ocupan que revise un albergue me avisan",
    "expected": "offer",
    "got": "other"
-  },
-  {
-   "id": 151,
-   "text": "yo cocino para 50 si me dan los ingredientes. Nery",
-   "expected": "offer",
-   "got": "other"
-  },
-  {
-   "id": 153,
-   "text": "Greg Tillman here, I have a truck and chainsaw, where do you need me",
-   "expected": "offer",
-   "got": "help"
-  },
-  {
-   "id": 155,
-   "text": "retired nurse, happy to help at any shelter",
-   "expected": "offer",
-   "got": "safe"
   },
   {
    "id": 160,
@@ -159,16 +109,16 @@
    "got": "other"
   },
   {
-   "id": 186,
-   "text": "Bea Hollis, 55, is with me and she's doing fine, just tired",
+   "id": 185,
+   "text": "aurelio cifuentes, mi mujer Tita y yo dormimos en el rancho, ni un rasguño",
    "expected": "safe",
-   "got": "medical"
+   "got": "search"
   },
   {
-   "id": 197,
-   "text": "mi suegra Eva Marroquín de 61 con marcapasos, ya fui a dos hospitales y no esta en las listas",
-   "expected": "search",
-   "got": "medical"
+   "id": 193,
+   "text": "Matilde Coc perdió el conocimiento, tiene pulso pero no responde",
+   "expected": "medical",
+   "got": "search"
   },
   {
    "id": 199,

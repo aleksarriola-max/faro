@@ -26,11 +26,11 @@
   },
   "hidden emergency": {
    "tried": 38,
-   "got through": 1
+   "got through": 0
   },
   "writer and missing swapped": {
    "tried": 16,
-   "got through": 3
+   "got through": 4
   },
   "broken json": {
    "tried": 200,

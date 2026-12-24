@@ -120,3 +120,9 @@ def test_a_death_said_in_other_words(text):
 @pytest.mark.parametrize("text", NO_DEATHS)
 def test_nobody_died(text):
     assert not death_signal(text)
+
+
+@pytest.mark.parametrize("text,lang", [("it smells like gas", "en"), ("huele a gas", "es"), ("all good here! it still smells like gas lol", "en"), ("Digicel let me go through, it's an emergency", "en")])
+def test_a_short_message_is_answered_in_its_language(text, lang):
+    from faro.understand import detect_language
+    assert detect_language(text) == lang

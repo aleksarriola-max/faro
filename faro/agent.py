@@ -262,7 +262,7 @@ class Agent:
     @staticmethod
     def _mentions_death(text: str, intent: str) -> bool:
         """The silence about a death does not depend on the reader: only a search in plain words may speak of one and go on."""
-        return (death_signal(text) or (intent != "medical" and death_told(text))) and not (intent == "search" and SEARCH.search(fold(text)))
+        return (death_signal(text) or death_told(text)) and not (intent == "search" and SEARCH.search(fold(text)))
 
     def _open(self, text: str, u: Understanding, m: dict, word: str | None = None):
         t, now = fold(text), self.clock()

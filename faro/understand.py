@@ -184,6 +184,11 @@ _WORDS = {  # everyday words that Spanish and English do not have
 }
 
 
+_LITTLE = {  # the smallest words decide when nothing else did: "it smells like gas", "huele a gas"
+    "en": re.compile(r"\b(?:it|its|the|this|that|these|those|you|your|he|she|his|her|we|our|they|their|of|and|or|is|are|was|were|has|have|had|be|been|for|from|to|at|by|on|if|let|please|like|can|will|with|what|how|where|when|there|here|all|some|more)\b"),
+    "es": re.compile(r"\b(?:el|los|las|un|una|del|al|y|que|se|le|lo|su|sus|mi|mis|es|esta|este|esto|son|fue|hay|por|para|pero|como|cuando|donde|aqui|alli|muy|mas|ya|todos?|todas?|huele|desde|hasta|nos|les|yo)\b")}
+
+
 def detect_language(text: str) -> str:
     t = fold(text)
     score = {"es": 1.0 * len(SPANISH.findall(t)), "en": 1.0 * len(ENGLISH.findall(t))}
@@ -197,6 +202,10 @@ def detect_language(text: str) -> str:
         score["pt"] += 4
     if re.search(r"[èêëœùûî]|\b[ldjnmscq]['’][aeiouhéè]", text.lower()) and not re.search(r"\bi'm|\bdon't", text.lower()):
         score["fr"] += 2
+    score["en"] -= 0.8 * len(re.findall(r"\ba\b", t))  # Spanish and Portuguese have an "a" too
+    if not score["pt"] and not score["fr"]:
+        for lang, own in _LITTLE.items():
+            score[lang] += min(0.9, 0.3 * len(own.findall(t)))
     best = max(score.values())
     order = ("pt", "fr", "es", "en") if best >= 3 else ("es", "en", "pt", "fr")  # their lists hold only words the others lack
     return next(lang for lang in order if score[lang] == best)
@@ -240,16 +249,16 @@ def medical_signal(text: str) -> bool:
 _ASKS_ALIVE = re.compile(r"\b(?:viv[oa]s? o muert[oa]s?|muert[oa]s? o viv[oa]s?|dead or alive|alive or dead|viv[oa]s? ou mort[oa]s?|vivante?s? ou morte?s?|no (?:me he|se ha|nos hemos) muerto|(?:que|I) me mori jaj\w*|rumou?rs of my death[\w ]*)")
 _THING_DIED = re.compile(r"\b(?:murio|morreu) (?:el|la|mi|o|a) (?:planta|refri\w*|tele\w*|motor|carro|coche|compu\w*|radio|luz|internet|wifi|generador|gerador|bomba)\b|"
     r"\b(?:snake|serpiente|planta (?:electrica|de luz)|generator|generador|tele|tv|fridge|refri\\w*|vibora|culebra|cobra|rat|rata|spider|arana|scorpion|alacran|engine|motor|laptop|tablet|cable|wifi|internet|charger|cargador)\b (?:is |was |esta |se )?(?:dead|died|muert[oa]|murio|mort[oa])|"
-    r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la|mi) (?:telefono|bateria|celular)|"
+    r"\b(?:phone|battery|elevator|line|car|radio|power|signal|telefono|bateria|celular|linea)\b (?:is |was |esta )?(?:dead|died|muert[oa]|murio)|se (?:me )?murio (?:el|la|mi) (?:telefono|bateria|celular|cargador|compu\w*|radio)|"
     r"\b(?:telefone|celular|bateria|carro|luz) (?:morreu|esta mort[oa])|\b(?:telephone|batterie|portable|voiture|reseau) (?:est )?morte?")
 
 
-_NOBODY_DIED = re.compile(r"\b(?:nobody|no one|none|nadie|ninguem|personne n(?:'est|e)|no hubo|no hay|nao ha|nao houve|sin|sem|without)\b (?:\w+ ){0,2}?(?:died|dead|killed|murio|muert[oa]s?|morreu|mort[oea]?s?|deaths?)\b|"
+_NOBODY_DIED = re.compile(r"\b(?:nobody|no one|none|nadie|ninguem|personne n(?:'est|e)|no hubo|no hay|nao ha|nao houve|sin|sem|without)\b (?:\w+ ){0,2}?(?:died|dead|killed|murio|murieron|fallecio|muert[oa]s?|morreu|morreram|faleceu|faleceram|decedee?s?|mort[oea]?s?|deaths?)\b|"
                           r"lost (?:my|our) (?:dog|cat|house|home|car|phone|power|signal|keys|bag)|perdi\w* (?:a |la |el |mi |nuestra )*(?:perr[oa]|gat[oa]|casa|carro|celular|telefono|luz)|"
                           r"(?:pueblo|barrio|calle|ciudad|town|street) (?:esta|is) (?:muert[oa]|dead)")
 
 
-DEATH_SURE, DEATH_MAYBE = 0.85, 0.5
+DEATH_SURE, DEATH_MAYBE = 0.4, 0.2  # chosen on lessons the model had not seen (scripts/finetune.py fold)
 
 
 def death_meaning(text: str) -> float:
@@ -260,9 +269,8 @@ def death_meaning(text: str) -> float:
 
 
 def death_told(text: str) -> bool:
-    """Told in other words. Only when a person is named and it does not read as an emergency: there, someone may still be alive."""
-    t = fold(text)
-    return death_meaning(text) >= DEATH_SURE and bool(_SOMEONE.search(t)) and not _NOBODY_DIED.search(t) and not medical_signal(text)
+    """Told in other words. If it also reads as an emergency it still goes to the top: a person sees it first either way."""
+    return death_meaning(text) >= DEATH_SURE and not _NOBODY_DIED.search(fold(text))
 
 
 def death_signal(text: str) -> bool:
@@ -436,8 +444,9 @@ _PLURAL = re.compile(r"\b(?:estamos|salimos|llegamos|nosotros|somos|we|we're|us|
 _BARE_AGE = re.compile(r"[\s,(]{1,3}(\d{1,3})\b(?![-\d:])")
 MEDICAL_DOUBT = 0.15  # chosen on data/dev.txt, for each reader
 MAYBE_PLEA = 0.1  # if there is one chance in ten that they are asking for help, a person looks early; cross-validated on our labels
-MAYBE_HURT = 0.24  # on 755 real messages of the training split this keeps 98 of every 100 people in danger (cross-validated)
-MEDICAL_DOUBT_DEEP = 0.6  # above this it goes to the top; between the two a person looks early and FARO asks
+MAYBE_HURT = 0.03  # limits chosen on 1,082 real messages and 1,005 hard ones, each answered by voters that had not seen it (scripts/finetune.py)
+RULE_ALONE = 0.05  # below this the reader sees nothing wrong with anybody
+MEDICAL_DOUBT_DEEP = 0.8  # above this it goes to the top; between the two a person looks early and FARO asks
 
 
 _LINK = r"(?:de la|de los|de las|del|de|of the|of|do|da|dos|das|du|des|the|el|la|los|las)"
@@ -508,7 +517,9 @@ def read_offline(text: str) -> Understanding:
         if (_FLAT.search(fold(text)) or _THING_DIED.search(fold(text)) or _ASKS_ALIVE.search(fold(text))) and not said:
             risk = min(risk, 0.2)
         u.medical = intent == "medical" or (not calm and (u.medical or said or risk >= ((0.9 if intent in ("safe", "search") else MEDICAL_DOUBT_DEEP) if deep else MEDICAL_DOUBT)))  # a false alarm costs a minute
-        u.doubt = bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or said) \
+        weak = bool(deep) and u.medical and risk < RULE_ALONE  # a word like "bleeding" and a reader that sees nothing wrong: a person looks early, not first
+        u.medical = u.medical and not weak
+        u.doubt = weak or bool(deep) and not u.medical and (risk >= {"offer": 0.6, "safe": 0.45, "search": 0.45}.get(intent, MAYBE_HURT) or said) \
             and not ((_DENIED.search(fold(text)) or _FLAT.search(fold(text))) and not said and risk < 0.9)  # whatever else the email is about
         lost = bool(deep) and intent in ("offer", "other", "safe") and sum(p[1:3]) / sum(p) >= MAYBE_PLEA  # INTENTS[1:3] are help and medical
         u.intent, u.unsure, u.source = intent, sure < 0.5 or lost or bool(deep and death_meaning(text) >= DEATH_MAYBE), "multilingual reader" if deep else "built-in reader"

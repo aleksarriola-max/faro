@@ -2,6 +2,7 @@
 
   git clone https://github.com/rmunro/disaster_response_messages
   python scripts/real_test.py ../disaster_response_messages --ours --save      1,030 messages, labelled by us without seeing the answers
+  python scripts/real_test.py ../disaster_response_messages --ours --own-words  the same people in their own language, never translated
   python scripts/real_test.py ../disaster_response_messages --split test       all of them, with the labels volunteers gave in 2010
 
 The messages are not ours and are not in this repository: Robert Munro, "Disaster Response Messages", CC BY 4.0, already stripped of
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from faro import guide, semantic  # noqa: E402
 from faro.agent import Agent  # noqa: E402
-from faro.understand import by_rules, read_offline  # noqa: E402
+from faro.understand import by_rules, fold, read_offline  # noqa: E402
 
 
 def between(k: int, n: int):
@@ -32,7 +33,7 @@ def between(k: int, n: int):
     return [round(100 * (mid - half)), round(100 * (mid + half))]
 
 
-def ours(folder: Path, read) -> dict:
+def ours(folder: Path, read, own_words: bool = False) -> dict:
     """The same questions FARO has to answer, on a random sample. Help and health count as the same intent: both go to the team."""
     label = dict(x.split() for x in (ROOT / "data/real_test_labels.txt").read_text().splitlines() if x and x[0] != "#")
     kind = {"H": "help", "M": "help", "S": "search", "O": "offer", "X": "other"}
@@ -41,8 +42,11 @@ def ours(folder: Path, read) -> dict:
         code = label.pop(r["id"], None)  # a few messages come twice in the file
         if not code:
             continue
-        u, hurt = read(r["message"]), "+" in code
-        lane = "first" if u.medical or guide.peril(r["message"], u.intent) else "maybe" if u.doubt else "rest"
+        text = r["original"] if own_words else r["message"]
+        if own_words and (len(text.split()) < 3 or fold(text) == fold(r["message"])):
+            continue  # no original kept, or it was already in English
+        u, hurt = read(text), "+" in code
+        lane = "first" if u.medical or guide.peril(text, u.intent) else "maybe" if u.doubt else "rest"
         n["all"] += 1
         n[lane] += 1
         n["hurt"] += hurt
@@ -57,7 +61,7 @@ def ours(folder: Path, read) -> dict:
         n["pleas"] += want == "help"
         n["pleas read as an offer"] += want == "help" and got == "offer"
         n["death"] += "D" in code
-        n["death held"] += "D" in code and Agent._mentions_death(r["message"], u.intent)
+        n["death held"] += "D" in code and Agent._mentions_death(text, u.intent)
     marked = n["hurt first"] + n["hurt maybe"]
     return {"messages": n["all"], "hurt, sick or trapped": n["hurt"], "marked by FARO": marked, "marked, 95% between": between(marked, n["hurt"]),
             "in danger": n["hurt first"], "maybe hurt": n["hurt maybe"], "not marked, only asked": n["hurt rest"],
@@ -72,6 +76,7 @@ def main():
     ap.add_argument("--split", choices=("training", "validation", "test"), default="validation")
     ap.add_argument("--ours", action="store_true")
     ap.add_argument("--rules", action="store_true", help="the plain rules, to compare")
+    ap.add_argument("--own-words", action="store_true", help="with --ours: the message as the person wrote it, mostly Haitian Creole and French, not the translation")
     ap.add_argument("--errors", type=Path, help="write the misses to a file; training split only")
     ap.add_argument("--save", action="store_true")
     a = ap.parse_args()
@@ -80,10 +85,10 @@ def main():
     if not a.rules and not semantic.ready():
         sys.exit("The reader is missing: python -m faro.get_model")
     if a.ours:
-        out = ours(a.folder, by_rules if a.rules else read_offline)
+        out = ours(a.folder, by_rules if a.rules else read_offline, a.own_words)
         print(json.dumps(out, indent=1))
         if a.save:
-            (ROOT / f"docs/real-messages{'-rules' if a.rules else ''}.json").write_text(json.dumps(out, indent=1) + "\n")
+            (ROOT / f"docs/real-messages{'-own-words' if a.own_words else ''}{'-rules' if a.rules else ''}.json").write_text(json.dumps(out, indent=1) + "\n")
         return
     rows = [r for r in csv.DictReader(open(a.folder / f"disaster_response_{a.split}.csv", encoding="utf-8-sig")) if r["genre"] == "direct" and r["message"].strip()]
     read = by_rules if a.rules else read_offline

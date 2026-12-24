@@ -1,7 +1,8 @@
-"""The multilingual reader: an open language model (multilingual-e5-small, MIT) with FARO's own small heads on top.
+"""The multilingual reader: an open language model (multilingual-e5-small, MIT) that FARO taught to read emails after a disaster.
 
-The language model knows that "se le pusieron morados los labios" and "his lips went purple" mean the same. Our heads, trained on our
-synthetic messages, decide intent and health risk from the whole message, and mark names and places word by word.
+The language model knows that "se le pusieron morados los labios" and "his lips went purple" mean the same. Three copies of it learned from
+our lessons (scripts/finetune.py); each says what the message wants, if someone may be hurt and if someone died, and FARO takes the middle
+of the three. The untouched copy marks names and places word by word. All of them share one word table in one file.
 Files: model_quantized.onnx and tokenizer.json in FARO_E5_DIR (python -m faro.get_model), and faro/heads.npz in this repository.
 """
 from __future__ import annotations
@@ -56,7 +57,7 @@ def encoder():
 
 @functools.lru_cache(maxsize=16)
 def encode(text: str):
-    """Sentence vector, and one vector per word with its place in the text. Both from a single pass."""
+    """One vector of the whole message per voter, and one vector per word with its place in the text. All from a single pass."""
     import numpy as np
     tok, net = encoder()
     prefix = "query: "
@@ -64,9 +65,8 @@ def encode(text: str):
     ids = np.array([e.ids], dtype=np.int64)
     feed = {"input_ids": ids, "attention_mask": np.ones_like(ids), "token_type_ids": np.zeros_like(ids)}
     names = {i.name for i in net.get_inputs()}
-    h = net.run(None, {k: v for k, v in feed.items() if k in names})[0][0].astype(np.float32)
-    sent = h.mean(0)
-    sent /= np.linalg.norm(sent) + 1e-9
+    h, votes = (net.run(["last_hidden_state", "votes"], {k: v for k, v in feed.items() if k in names}))
+    h, sent = h[0].astype(np.float32), votes[0].astype(np.float32)
     words = []
     spans = [(a - len(prefix), b - len(prefix), i) for i, (a, b) in enumerate(e.offsets) if b > len(prefix)]
     for m in WORD.finditer(text):
@@ -126,9 +126,9 @@ def read(text: str) -> dict:
     import numpy as np
     h = heads()
     sent, words = encode(text)
-    intent = _soft(sent @ h["intent_w"] + h["intent_b"])
-    risk = float(1 / (1 + np.exp(-(sent @ h["risk_w"] + h["risk_b"]))).item())
-    death = float(1 / (1 + np.exp(-(sent @ h["death_w"] + h["death_b"]))).item())
+    says = {k: np.einsum("vd,vdk->vk", sent, h[k + "_w"]) + h[k + "_b"] for k in ("intent", "risk", "death")}  # one row per voter
+    intent = _soft(np.log(_soft(says["intent"]) + 1e-4).mean(0))
+    risk, death = (float(1 / (1 + np.exp(-np.clip(says[k], -9.2, 9.2).mean()))) for k in ("risk", "death"))  # a voter alone can be sure, not absolute
     found = {"R": [], "P": [], "L": []}
     if words:
         logp = np.log(_soft(word_matrix(text, words) @ h["tag_w"] + h["tag_b"]) + 1e-9)
