@@ -1,0 +1,40 @@
+# Train the reader that FARO uses, on every lesson, and publish it as a release file. By hand, free.
+name: reader
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "release name, for example reader-2", required: true }
+      folds: { description: "finetune run id, to print its answers (numbers only) and choose limits", default: "" }
+permissions: { contents: read }
+jobs:
+  answers:
+    if: inputs.folds != ''
+    runs-on: ubuntu-latest
+    permissions: { actions: read }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true, run-id: "${{ inputs.folds }}", github-token: "${{ github.token }}" }
+      - run: |
+          python3 - <<'P'
+          import base64, glob, json, zlib
+          out = [{"name": x["name"], "k": x["k"], "n": len(x["rows"]), "new": [[round(v, 3) for v in r] for r in x["new"]]} for x in map(json.loads, map(lambda f: open(f).read(), sorted(glob.glob("p-*.json"))))]
+          s = base64.b64encode(zlib.compress(json.dumps(out).encode(), 9)).decode()
+          for i in range(0, len(s), 4000):
+              print("OOF", s[i:i + 4000])
+          P
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers onnx -r requirements-dev.txt
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+          python scripts/finetune.py /tmp/real final --base small --lr 8e-5 --epochs 6 --out /tmp/tuned
+      - env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+        run: |
+          gh release create "$TAG" /tmp/tuned/* --prerelease --title "FARO's reader, $TAG" --notes "multilingual-e5-small (MIT, intfloat) taught by FARO with invented emails and real disaster messages (Robert Munro, CC BY 4.0). Weights only: no message is inside. How it was trained and measured: scripts/finetune.py and docs/results.md."

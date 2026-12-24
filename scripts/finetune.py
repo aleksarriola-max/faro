@@ -10,6 +10,7 @@ Never a lesson: part D of data/tricky.txt, data/benchmark.txt, data/blind.txt an
 """
 import argparse
 import csv
+import hashlib
 import json
 import random
 import re
@@ -260,7 +261,18 @@ def final(a):
     tok.backend_tokenizer.save(str(out / "tokenizer.json"))
     h = {f"{n}_{k}": getattr(getattr(model, n), "weight" if k == "w" else "bias").detach().numpy().T * (SCALE if k == "w" else 1) for n in ("intent", "risk", "death") for k in "wb"}
     np.savez_compressed(out / "sentence_heads.npz", **{k: v.astype(np.float32) for k, v in h.items()})
-    print({f.name: f.stat().st_size for f in out.iterdir()})
+    import onnxruntime as ort
+    check, run = [r["text"] for r in lessons(a.folder) if r["source"] == "hard"][::4], ort.InferenceSession(str(out / "model_quantized.onnx"))
+    gap = []
+    for t in check:  # what the small file answers against what the full model answers
+        e = tok(["query: " + t], truncation=True, max_length=128, return_tensors="np")
+        v = run.run(None, {k: e[k].astype(np.int64) for k in ("input_ids", "attention_mask")})[0][0].mean(0)
+        v /= np.linalg.norm(v)
+        z = 1 / (1 + np.exp(-(v @ h["risk_w"] + h["risk_b"])))
+        gap.append(abs(float(z[0]) - answers(tok, model, [{"text": t, "tags": None}])[1][0, 6]))
+    print(f"danger, small file against full model: middle gap {np.median(gap):.3f}, 95% under {np.quantile(gap, 0.95):.3f}", flush=True)
+    for f in sorted(out.iterdir()):
+        print(f.name, f.stat().st_size, hashlib.sha256(f.read_bytes()).hexdigest(), flush=True)
 
 
 ap = argparse.ArgumentParser()
