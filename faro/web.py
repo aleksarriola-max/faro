@@ -1,6 +1,7 @@
 """HTTP surface: the Agentboxd webhook, the public sandbox and the coordination panel behind SSOJet."""
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -33,7 +34,9 @@ env = os.environ.get
 
 understander = Understander(env("FARO_MODEL_URL", ""), env("FARO_MODEL_NAME", ""), env("FARO_MODEL_KEY", ""), shadow=env("FARO_MODEL_SHADOW") == "1")
 threading.Thread(target=lambda: understander("hola"), daemon=True).start()  # the reader wakes up while the visitor reads the first words
-OIDC = all(env(k) for k in ("SSOJET_ISSUER", "SSOJET_CLIENT_ID", "SSOJET_CLIENT_SECRET", "SESSION_SECRET"))
+OIDC = all(env(k) for k in ("SSOJET_ISSUER", "SSOJET_CLIENT_ID", "SSOJET_CLIENT_SECRET"))
+# Every copy of this server must read the same cookies. Without a secret of its own, it makes one from the sign-in secret.
+SESSION = env("SESSION_SECRET") or (hashlib.sha256(b"faro session " + env("SSOJET_CLIENT_SECRET").encode()).hexdigest() if OIDC else secrets.token_hex(32))
 ROLES = ("viewer", "coordinator", "admin")  # each one can do everything the previous one can
 PEOPLE = {e.strip().lower(): role for role in ROLES for e in env(f"FARO_{role.upper()}S", "").split(",") if e.strip()}
 FRESH = int(env("FARO_FRESH_MINUTES", "30")) * 60  # decisions about people need a recent sign-in
@@ -89,7 +92,7 @@ async def lifespan(_):
 
 
 app = FastAPI(title="FARO", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(SessionMiddleware, secret_key=env("SESSION_SECRET") or secrets.token_hex(32), max_age=8 * 3600,
+app.add_middleware(SessionMiddleware, secret_key=SESSION, max_age=8 * 3600,
                    same_site="lax", https_only=env("FARO_INSECURE_COOKIES") != "1")
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
@@ -214,12 +217,12 @@ rooms_lock = threading.Lock()
 def room(request: Request, journal: dict | None = None, lang: str = "es") -> demo.Room:
     """Each visitor gets a private copy with fictional people. Nothing here touches real mail.
     If this server does not know the visitor, or knows an older visit, the journal rebuilds the room."""
-    rid = request.session.get("room")
+    rid, who = request.session.get("room"), request.session.get("user") or "coordinator"
     with rooms_lock:
         known = rooms.get(rid)
-        if known is None or (journal and journal != json.loads(json.dumps(known.journal))):
+        if known is None or known.who != who or (journal and journal != json.loads(json.dumps(known.journal))):
             try:
-                known = demo.Room.replay(understander, journal) if journal else demo.Room(understander, lang=lang)
+                known = demo.Room.replay(understander, journal, who) if journal else demo.Room(understander, lang=lang, who=who)
             except (KeyError, TypeError, ValueError):
                 raise HTTPException(400, "That visit cannot be read. Start it over.") from None
             rid = rid if rid in rooms else secrets.token_urlsafe(16)
@@ -231,9 +234,14 @@ def room(request: Request, journal: dict | None = None, lang: str = "es") -> dem
         return known
 
 
+def desk(request: Request, r: demo.Room) -> dict:
+    who = request.session.get("user")
+    return {**r.state(), "address": LIVE_ADDRESS, "user": who or "", "signin": bool(OIDC and not live and not who)}
+
+
 @app.get("/api/demo/state")
 def demo_state(request: Request, lang: str = "es"):
-    return {**room(request, lang=lang).state(), "address": LIVE_ADDRESS}
+    return desk(request, room(request, lang=lang))
 
 
 @app.post("/api/demo/mail")
@@ -241,20 +249,20 @@ def demo_mail(body: DemoMail, request: Request):
     r = room(request, body.journal)
     if not r.send(body.sender, body.text):
         raise HTTPException(429, "This demo room is full. Start it over to keep writing.")
-    return r.state()
+    return desk(request, r)
 
 
 @app.post("/api/demo/reset")
 def demo_reset(request: Request, lang: str = "es"):
     with rooms_lock:
         rooms.pop(request.session.get("room"), None)
-    return room(request, lang=lang).state()
+    return desk(request, room(request, lang=lang))
 
 
 @app.post("/api/demo/cases/{cid}")
 def demo_correct(cid: int, body: Correction, request: Request):
     r = room(request, body.journal)
-    return act(r.agent, r.correct(cid, body.model_dump(exclude={"journal"})), r.state)
+    return act(r.agent, r.correct(cid, body.model_dump(exclude={"journal"})), lambda: desk(request, r))
 
 
 @app.post("/api/demo/cases/{cid}/contact")
@@ -268,13 +276,13 @@ def demo_contact(cid: int, request: Request, body: Visit | None = None):
 @app.post("/api/demo/cases/{cid}/take")
 def demo_take(cid: int, request: Request, body: Visit | None = None):
     r = room(request, body and body.journal)
-    return act(r.agent, r.take(cid), r.state)
+    return act(r.agent, r.take(cid), lambda: desk(request, r))
 
 
 @app.post("/api/demo/matches/{mid}")
 def demo_decide(mid: int, body: Decision, request: Request):
     r = room(request, body.journal)
-    return act(r.agent, r.decide(mid, body.action), r.state)
+    return act(r.agent, r.decide(mid, body.action), lambda: desk(request, r))
 
 
 def act(agent: Agent, ok: bool, state):
@@ -320,7 +328,7 @@ def member(request: Request, need: str = "viewer", fresh: bool = False) -> str:
 async def login(request: Request, again: int = 0):
     if not oauth:
         return JSONResponse({"detail": "Coordinator sign-in is not configured on this server."}, 503)
-    return await oauth.ssojet.authorize_redirect(request, env("SSOJET_REDIRECT_URI") or str(request.url_for("callback")),
+    return await oauth.ssojet.authorize_redirect(request, env("SSOJET_REDIRECT_URI") or (letters.site_url() and letters.site_url() + "/callback") or str(request.url_for("callback")),
                                                 **({"prompt": "login", "max_age": 0} if again else {}))
 
 
@@ -337,7 +345,8 @@ async def callback(request: Request):
     email = (info.get("email") or "").lower()
     methods = {str(x).lower() for x in info.get("amr") or []}
     mfa = bool(methods & {"mfa", "otp", "totp", "hwk", "swk", "webauthn", "passkey", "sms"}) or info.get("mfa_verified") is True
-    allowed = email in PEOPLE and info.get("email_verified") is not False and (mfa or not REQUIRE_MFA)
+    # With real mail only people on the list come in. Without it this door leads to a practice desk: made-up people, one private room each.
+    allowed = bool(email) and (email in PEOPLE or not live) and info.get("email_verified") is not False and (mfa or not REQUIRE_MFA)
     if live:
         with live.s.lock, live.s.db:
             live._audit("signed in" if allowed else "sign-in refused", None, "with a second factor" if mfa else "second factor not reported", email or "unknown")
@@ -345,7 +354,7 @@ async def callback(request: Request):
         raise HTTPException(403, "This account cannot open the panel. Ask an administrator to add it, and use a second factor.")
     request.session.clear()
     request.session["user"], request.session["at"] = email, int(time.time())
-    return RedirectResponse("/coordination")
+    return RedirectResponse("/coordination" if live else "/practice")
 
 
 @app.post("/logout")
@@ -450,6 +459,11 @@ def font(name: str):
     if not re.fullmatch(r"atkinson-[468]00\.woff2|LICENSE\.txt", name):
         raise HTTPException(404)
     return FileResponse(STATIC / "fonts" / name, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@app.get("/practice")
+def practice(request: Request):
+    return FileResponse(STATIC / "demo.html") if request.session.get("user") else RedirectResponse("/login" if OIDC else "/demo")
 
 
 @app.get("/coordination")

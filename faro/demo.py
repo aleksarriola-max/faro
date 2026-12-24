@@ -57,7 +57,8 @@ class Room:
     """Everything a visitor did is in `journal`, and the page keeps a copy. A server that has never seen this visitor
     (it slept, or another machine answered) plays the journal again and arrives at the same room."""
 
-    def __init__(self, understander, start: float | None = None, lang: str = "es"):
+    def __init__(self, understander, start: float | None = None, lang: str = "es", who: str = "coordinator"):
+        self.who = who  # the name in the record: the person who signed in, or just "coordinator"
         self.lang = "en" if lang == "en" else "es"
         self.now, self.start, self.events = None, start or time.time(), []
         self.mail = LocalMail()
@@ -87,9 +88,9 @@ class Room:
         return {"start": self.start, "lang": self.lang, "events": self.events}
 
     @classmethod
-    def replay(cls, understander, journal: dict) -> "Room":
+    def replay(cls, understander, journal: dict, who: str = "coordinator") -> "Room":
         now = time.time()
-        r = cls(understander, min(now, max(now - 86400, float(journal["start"]))), str(journal.get("lang")))
+        r = cls(understander, min(now, max(now - 86400, float(journal["start"]))), str(journal.get("lang")), who)
         for at, op, *args in journal["events"][:LIMIT * 3]:
             r.now = min(now, max(r.start, float(at)))
             if op in OPS:
@@ -102,15 +103,15 @@ class Room:
 
     def correct(self, cid: int, changes: dict) -> bool:
         self.note("correct", cid, changes)
-        return self.agent.correct(int(cid), "coordinator", **{k: v for k, v in changes.items() if k in ("intent", "medical", "clear_review")})
+        return self.agent.correct(int(cid), self.who, **{k: v for k, v in changes.items() if k in ("intent", "medical", "clear_review")})
 
     def take(self, cid: int) -> bool:
         self.note("take", cid)
-        return self.agent.take(int(cid), "coordinator")
+        return self.agent.take(int(cid), self.who)
 
     def decide(self, mid: int, action: str) -> bool:
         self.note("decide", mid, action)
-        ok = self.agent.decide(int(mid), action, "coordinator")
+        ok = self.agent.decide(int(mid), action, self.who)
         self.agent.work()
         self.play()
         return ok

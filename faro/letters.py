@@ -193,10 +193,16 @@ def stamp(value, default: float) -> float:
         return default
 
 
+def site_url() -> str:
+    """The public address of this server: written by hand, or known by Vercel. A preview is not the public site."""
+    e = os.environ.get
+    return (e("FARO_URL") or (f"https://{e('VERCEL_PROJECT_PRODUCTION_URL')}" if e("VERCEL_ENV") == "production" and e("VERCEL_PROJECT_PRODUCTION_URL") else "")).rstrip("/")
+
+
 def from_env(understand) -> Letters | None:
     """On when the key is there and the full service (with its own inbox) is not."""
     e = os.environ.get
-    site = e("FARO_URL") or (f"https://{e('VERCEL_PROJECT_PRODUCTION_URL')}" if e("VERCEL_ENV") == "production" and e("VERCEL_PROJECT_PRODUCTION_URL") else "")
+    site = site_url()
     if not e("AGENTBOXD_API_KEY") or e("AGENTBOXD_INBOX_ID") or not site:
         return None
     return Letters(e("AGENTBOXD_API_KEY"), site, understand)

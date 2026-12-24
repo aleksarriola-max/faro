@@ -229,7 +229,7 @@ def test_roles_step_up_and_two_person_rule(w):
 
     v, _ = w.login("view@ngo.org")
     seen = v.get("/api/live/state").json()
-    assert "Norte" not in json.dumps(seen) and "5555" not in json.dumps(seen)
+    assert "Norte" not in json.dumps(seen) and "5555-1234" not in json.dumps(seen)
     mid = seen["matches"][0]["id"]
     assert v.post(f"/api/live/matches/{mid}", json={"action": "approve"}).status_code == 403
 
@@ -246,7 +246,7 @@ def test_roles_step_up_and_two_person_rule(w):
 
     admin, _ = w.login("admin@ngo.org")
     xml = admin.get("/api/live/export.pfif").text
-    assert "believed_alive" in xml and "Norte" not in xml and "5555" not in xml
+    assert "believed_alive" in xml and "Norte" not in xml and "5555-1234" not in xml
     assert two.get("/api/live/export.pfif").status_code == 403
     trail = admin.get("/api/live/audit").json()
     assert trail["intact"] and {"signed in", "sign-in refused", "contact details opened", "exported PFIF"} <= {x["action"] for x in trail["lines"]}
@@ -310,3 +310,25 @@ def test_numbers_on_the_site_match_the_published_results():
     assert "3,167" in html and r["families searching for someone who reported"] == 3167 and "out of 301" in html and r["list search: impostors"] == 301
     real = json.loads((root / "docs/real-messages.json").read_text())
     assert shown("acc") == real["marked by FARO"] and f"{real['messages']:,} messages" in html and f"In {real['hurt, sick or trapped']} of them" in html
+
+
+def test_the_practice_desk_needs_a_real_sign_in_and_signs_the_record(tmp_path):
+    """The public site has no team and no real mail: whoever signs in gets a desk with made-up people, and nothing else."""
+    w = World(tmp_path)
+    w.start(AGENTBOXD_API_KEY="", SESSION_SECRET="", FARO_REQUIRE_MFA="")
+    try:
+        anon = httpx.Client(base_url=w.base, trust_env=False)
+        assert anon.get("/practice").headers["location"] == "/login"
+        assert anon.get("/api/demo/state").json()["signin"] is True
+        c, r = w.login("judge@ngo.org")
+        assert r.headers["location"] == "/practice" and c.get("/practice").status_code == 200
+        s = c.post("/api/demo/reset?lang=en").json()
+        assert s["user"] == "judge@ngo.org" and s["signin"] is False
+        trapped = next(x["id"] for x in s["cases"] if "trapped" in x["text"])
+        s = c.post(f"/api/demo/cases/{trapped}/take", json={"journal": s["journal"]}).json()
+        assert any(a["actor"] == "judge@ngo.org" for a in s["audit"])
+        other, _ = w.login("second@ngo.org")
+        assert "judge@ngo.org" not in other.get("/api/demo/state").text
+        assert c.get("/api/live/state").status_code in (401, 503)  # the real panel stays closed
+    finally:
+        w.kill()

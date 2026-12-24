@@ -33,6 +33,9 @@ maritime env import faro ./prod.env --reload
 3. A custom domain (the hackathon's free .xyz) gives an address people can remember.
 
 ## 4. SSOJet
+**On the public site (no team yet):** create a regular web application with callback `https://<your app>/callback`, save `SSOJET_ISSUER`, `SSOJET_CLIENT_ID` and `SSOJET_CLIENT_SECRET` on the server, and deploy again. The page for the team shows "Sign in as the team". Whoever signs in gets a private practice desk with made-up people, and the record carries their name.
+
+**For a real team:**
 1. Create a regular web application with callback `https://<your app>/callback`.
 2. Set the `SSOJET_*` variables, a random `SESSION_SECRET`, and the allowed emails in `FARO_VIEWERS`, `FARO_COORDINATORS` (two at least, for cases with minors) and `FARO_ADMINS`.
 3. Turn MFA on in SSOJet, sign in, and look at the audit record. If it says "with a second factor", set `FARO_REQUIRE_MFA=1` (check).
