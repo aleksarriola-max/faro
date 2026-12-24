@@ -148,6 +148,8 @@ We had no real messages in Spanish. Now we have some: posts from six disasters i
 | Someone hurt or trapped now: marked, of 7 | 7 | 7 |
 | Someone who writes for a reason (safe, needs, looks for, offers): understood, of 20 | 12 | 12 |
 
+We also taught the whole reader again with the other half of these posts. It got better at leaving news and comments alone, and no better at the rest: harmful mistakes on our 1,005 hard lessons, each judged by a reader that had not seen it, went from 82 to 90. So we kept the reader we had.
+
 FARO knew "he died" and missed "39 dead". The last two rows are too small to say much. What is still missing: real people in Spanish who ask for help.
 
 ## Deaths and yeses
