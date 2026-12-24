@@ -124,6 +124,30 @@ The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingu
 
 On 34 messages in Portuguese and French, written before we touched any rule, the first reader understood 33 without a single lesson in those languages. The present one, which had lessons in both, understands 34 and finds all 6 people who were hurt or sick. The rules for yes, no, danger and death were then written for each language.
 
+FARO answers in the language of the message, so it has to know which one it is. On December 23 we found that it took almost half of the Portuguese for Spanish. An open identifier ([py3langid](https://github.com/adbar/py3langid), BSD) now votes with our lists. These messages were also used to choose how much each vote counts:
+
+| Language read right | Before | Now |
+| --- | --- | --- |
+| Our Portuguese lessons | 24 of 43 | 42 of 43 |
+| Our French lessons | 32 of 39 | 39 of 39 |
+| Real posts in Portuguese | 22 of 47 | 46 of 47 |
+| Real posts in French | 18 of 30 | 30 of 30 |
+| Real posts in Spanish | 172 of 172 | 170 of 172 |
+
+## Real people in Spanish, Portuguese and French
+
+We had no real messages in Spanish. Now we have some: posts from six disasters in 2012 and 2013 (CrisisLexT26, by Olteanu, Vieweg and Castillo, MIT). They are not letters to FARO. Most are news, opinions and scares, so they mostly show whether noise climbs to the top and whether a death goes past. We labelled 285 before running the reader and only look at totals ([scripts/tweets_test.py](../scripts/tweets_test.py)):
+
+| 285 real posts | First time | After fixing the death rule |
+| --- | --- | --- |
+| Say that people died: held for a person, of 52 | 15 | **38** |
+| Nobody hurt or dead, and sent to the top by mistake, of 139 | 2 | 2 |
+| Held as a death by mistake | 0 | 0 |
+| Someone hurt or trapped now: marked, of 7 | 7 | 7 |
+| Someone who writes for a reason (safe, needs, looks for, offers): understood, of 20 | 12 | 12 |
+
+FARO knew "he died" and missed "39 dead". The last two rows are too small to say much. What is still missing: real people in Spanish who ask for help.
+
 ## Deaths and yeses
 
 | Written before we changed the rule | Old rule | Now |

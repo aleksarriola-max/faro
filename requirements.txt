@@ -7,3 +7,4 @@ agentboxd>=0.1.2
 numpy>=2
 onnxruntime>=1.20
 tokenizers>=0.21,<1
+py3langid>=0.4,<0.5

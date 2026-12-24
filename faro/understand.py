@@ -6,6 +6,7 @@ the rules can raise a case but the model can never lower it.
 """
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import re
@@ -78,6 +79,10 @@ DEATH = re.compile(
     r"\b(?:he|she|they|is|was|are|were|found \w+) (?:is |are |was |were )?dead\b|"
     r"\b(?:morreu|morreram|faleceu|faleceram|falecid[oa]s?)\b(?! de (?:medo|fome|rir|cansaco|sono|sede|frio))|\b(?:o )?corpo (?:do|da|de)\b|esta(?:o)? mort[oa]s?\b(?! de)|"
     r"\bdecede[es]*\b|\b(?:il|elle|ils|elles|on|\w+) (?:est|sont) morte?s?\b(?! de (?:peur|faim|fatigue|soif|froid|rire))|\ble corps (?:de|du)\b|sans vie|"
+    # counted: "al menos 39 muertos", "ya van 50 muertos", "mais 3 mortes", "35 morts"
+    r"\b(?:\d[\d.,]*|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varios|varias|muchos|muchas|dois|duas|quatro|sete|oito|nove|dez|muitos|muitas|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|plusieurs) (?:\w+ )?(?:muert[oa]s|mort[oea]s|morts|fallecid[oa]s|fallecimientos)\b(?! de (?:miedo|hambre|sed|frio|risa|sueno|cansancio|medo|fome|rir|frio|sono|cansaco|peur|faim|froid|rire|fatigue))|"
+    r"(?<!dia de )(?<!noche de )\b(?:los muertos|os mortos|les morts)\b(?! de )|(?<!se )(?<!me )\b(?:muertos y heridos|mortos e feridos|morts et (?:des )?blesses|muere[n]?|fallece[n]?|acaba(?:n)? de (?:morir|fallecer)|acaba(?:m)? de (?:morrer|falecer)|vient de mourir)\b(?! de (?:miedo|hambre|sed|frio|risa|sueno|cansancio|medo|fome|rir|sono|cansaco))|"
+    r"\b(?:numero|cifra|saldo|total|calculo|nombre) (?:de|des) (?:los |las |personas |pessoas )?(?:muert[oa]s|mort[oea]s|morts|fallecid[oa]s|victimas (?:mortales|fatais))\b|\bmata a(?:o menos|l menos)? \d|"
     # found dead, did not survive, lost their life
     r"\bfound (?:\w+ ){1,6}?dead\b|\bfound (?:a|the|his|her|their) bod(?:y|ies)\b|\bdead (?:man|woman|person|people|child|boy|girl|body|bodies)\b|(?:did not|didn'?t|won'?t) (?:make it\b(?! (?:to|out|there|home|back|in))|survive)|lost (?:his|her|their) li(?:fe|ves)|"
     r"\b(?:encontr|hall)\w+ (?:\w+ ){1,6}?muert[oa]s?\b|\b(?:hay|un|una|unos|dos|tres|varios) muert[oa]s?\b(?! de)|no (?:sobrevivi|la libr)\w*|perdi(?:o|eron) la vida|\bel cuerpo (?:de|del)\b|"
@@ -120,10 +125,10 @@ HELP = re.compile(
     r"\baide[rz]?\b|au secours|besoin|coince|bloque|plus rien|pas d'eau|l'eau monte|sans (?:eau|electricite)"
 )
 SPANISH = re.compile(
-    r"\b(?:el|la|los|las|de|que|en|mi|mis|esta|estoy|estamos|soy|busco|con|por|una?|necesito|necesitamos|hijo|hija|mama|papa|bien|no|y|se|su)\b"
+    r"\b(?:el|la|los|las|de|que|en|mi|mis|esta|estoy|estamos|soy|busco|con|por|una?|necesito|necesitamos|hijo|hija|mama|papa|bien|no|y|se|su|huele|dile|diles|aviso)\b"
 )
 ENGLISH = re.compile(
-    r"\b(?:the|and|my|is|are|we|i|im|at|for|with|in|of|need|looking|son|daughter|mom|dad|safe|have|has|was|he|she|a|to)\b"
+    r"\b(?:the|and|my|is|are|we|i|im|at|for|with|in|of|need|looking|son|daughter|mom|dad|safe|have|has|was|he|she|a|to|help|please)\b"
 )
 _NAME = r"([A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+(?:\s+(?:de\s+la\s+|de\s+|del\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+){0,3})"
 _REPORTER = re.compile(r"(?:\b[Ss]oy|[Mm]e llamo|[Mm]i nombre es|\b[Aa]tte\.?|[Tt]his is|[Mm]y name is|\b[Ss]ou|[Mm]eu nome é|[Aa]qui é (?:o |a )?|\b[Jj]e suis|[Jj]e m['’]appelle|[Cc]['’]est|\bI'?m|\bI am)[\s,:]+" + _NAME)
@@ -184,15 +189,30 @@ _WORDS = {  # everyday words that Spanish and English do not have
 }
 
 
+LIST_WEIGHT = 3  # chosen on the lessons and on half of the tweets
 _LITTLE = {  # the smallest words decide when nothing else did: "it smells like gas", "huele a gas"
     "en": re.compile(r"\b(?:it|its|the|this|that|these|those|you|your|he|she|his|her|we|our|they|their|of|and|or|is|are|was|were|has|have|had|be|been|for|from|to|at|by|on|if|let|please|like|can|will|with|what|how|where|when|there|here|all|some|more)\b"),
     "es": re.compile(r"\b(?:el|los|las|un|una|del|al|y|que|se|le|lo|su|sus|mi|mis|es|esta|este|esto|son|fue|hay|por|para|pero|como|cuando|donde|aqui|alli|muy|mas|ya|todos?|todas?|huele|desde|hasta|nos|les|yo)\b")}
 
 
+@functools.lru_cache(maxsize=1)
+def _identifier():
+    """py3langid (BSD): it knows a language by its pieces of words, not by a list. Without it the lists below decide."""
+    try:
+        import py3langid
+        py3langid.set_languages(["es", "en", "pt", "fr"])
+        return py3langid.rank
+    except Exception:
+        return None
+
+
 def detect_language(text: str) -> str:
+    """The language FARO answers in. The identifier and our lists vote; a single word ("sí", "help") goes by the lists."""
     t = fold(text)
     score = {"es": 1.0 * len(SPANISH.findall(t)), "en": 1.0 * len(ENGLISH.findall(t))}
-    if re.search(r"[ñ¿¡áéíóú]", text.lower()):
+    if re.search(r"i'?m\b", t):
+        score["en"] += 1.5
+    if re.search(r"[ñ¿¡áéíóú]", re.sub(r"\b[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+", "", text).lower()):  # an accent in a name says nothing
         score["es"] += 1
     if re.search(r"[ñ¿¡]", text.lower()):
         score["es"] += 3
@@ -206,6 +226,9 @@ def detect_language(text: str) -> str:
     if not score["pt"] and not score["fr"]:
         for lang, own in _LITTLE.items():
             score[lang] += min(0.9, 0.3 * len(own.findall(t)))
+    plain = re.sub(r"\S+@\S+|https?:\S+|[@#]\w+|\d+", " ", text)
+    if len(plain.split()) >= 2 and _identifier():
+        return max(_identifier()(plain), key=lambda x: x[1] + LIST_WEIGHT * score[x[0]])[0]
     best = max(score.values())
     order = ("pt", "fr", "es", "en") if best >= 3 else ("es", "en", "pt", "fr")  # their lists hold only words the others lack
     return next(lang for lang in order if score[lang] == best)

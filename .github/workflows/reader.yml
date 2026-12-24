@@ -1,10 +1,10 @@
-# Train the reader that FARO uses and publish it as a release file. By hand, free. Three voters learn on every lesson; with folds, each lesson is
+# Train the reader that FARO uses and publish it as a release file. By hand, free. Each lesson is
 # also answered by voters that never saw it, to choose limits (numbers only in the log).
 name: reader
 on:
   workflow_dispatch:
     inputs:
-      tag: { description: "release name, for example reader-3", required: true }
+      tag: { description: "release name, for example reader-5. Empty: only measure, publish nothing", default: "" }
 permissions: { contents: read }
 jobs:
   fold:
@@ -23,8 +23,9 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q transformers onnx -r requirements-dev.txt
           git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+          git clone -q --depth 1 https://github.com/sajao/CrisisLex /tmp/posts
       - env: { HOW: "${{ matrix.how }}", K: "${{ matrix.k }}" }
-        run: python scripts/finetune.py /tmp/real fold $HOW --k "$K" --out "p-${{ strategy.job-index }}.json"
+        run: python scripts/finetune.py /tmp/real fold --posts /tmp/posts $HOW --k "$K" --out "p-${{ strategy.job-index }}.json"
       - uses: actions/upload-artifact@v4
         with: { name: "p-${{ strategy.job-index }}", path: "p-*.json" }
   answers:
@@ -46,6 +47,7 @@ jobs:
               print("OOF", s[i:i + 4000])
           P
   member:
+    if: inputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -56,7 +58,7 @@ jobs:
       - *python
       - *install
       - env: { HOW: "${{ matrix.how }}" }
-        run: python scripts/finetune.py /tmp/real member $HOW --out "m-${{ strategy.job-index }}.pt"
+        run: python scripts/finetune.py /tmp/real member --posts /tmp/posts $HOW --out "m-${{ strategy.job-index }}.pt"
       - uses: actions/upload-artifact@v4
         with: { name: "m-${{ strategy.job-index }}", path: "m-*.pt" }
   merge:

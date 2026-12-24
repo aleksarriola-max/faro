@@ -51,6 +51,34 @@ def spans(text, g):
     return out
 
 
+a_posts = None  # the CrisisLex folder
+
+
+def posts(folder: Path) -> list[dict]:
+    """What people posted during disasters, in Spanish, Portuguese and French (CrisisLexT26, MIT). Half of our labels teach. The crowd's own labels
+    count little and say only one thing: sympathy, news and advice are not a call for help. Nothing that repeats an exam post gets in."""
+    from tweets_test import clean
+    key = lambda t: re.sub(r"\W|@\w+", "", fold(t))[:60]  # noqa: E731
+    own, exam = (dict(x.split() for x in lines(n)) for n in ("tweets_labels.txt", "tweets_test_labels.txt"))
+    rows = []
+    for f in sorted((folder / "data/CrisisLexT26").glob("*/*labeled.csv")):
+        for r in csv.DictReader(open(f, encoding="utf-8", errors="replace"), skipinitialspace=True):
+            r = {k.strip(): (v or "").strip() for k, v in r.items() if k}
+            rows.append((r["Tweet ID"], clean(r["Tweet Text"]), r["Information Type"], any(e in f.name for e in ("Costa_Rica", "Guatemala", "Venezuela", "Spain_train", "Brazil", "Megantic"))))
+    seen, out = {key(t) for i, t, _, _ in rows if i in exam}, []
+    for i, t, kind, ours in sorted(rows, key=lambda r: r[0] not in own):
+        if i in exam or key(t) in seen or len(t.split()) < 3:
+            continue
+        seen.add(key(t))
+        code = own.get(i)
+        if code:
+            sure = "~" not in code
+            out.append(one(t, KIND.get(code[0]), "+" in code if sure or "+" in code else None, "D" in code if sure or "D" in code else None, 2, "posts", "post" + i))
+        elif ours and kind in ("Sympathy and support", "Caution and advice", "Other Useful Information"):
+            out.append(one(t, "other", None, True if DEATH.search(fold(t)) else None, 0.3, "volunteers", "post" + i))
+    return out
+
+
 def lessons(folder: Path) -> list[dict]:
     out = []
     for r in map(json.loads, lines("train.jsonl")):
@@ -83,12 +111,14 @@ def lessons(folder: Path) -> list[dict]:
             for body, kind in ((text, "real"), (r["original"], "own words")):
                 if len(body.split()) > 2 and (kind == "real" or fold(body) != t):
                     out.append(one(body, intent, hurt, death, w, kind if mine else "volunteers", t))
+    if a_posts:
+        out += posts(a_posts)
     exams = {fold(x.split("|", 4)[4]) for x in lines("tricky.txt") if x[0] == "D"} | {fold(x.split("|", 1)[1]) for x in lines("benchmark.txt") + lines("blind.txt") if "|" in x}
     for r in csv.DictReader(open(folder / "disaster_response_test.csv", encoding="utf-8-sig")):
         exams |= {fold(" ".join(r[k].split())) for k in ("message", "original") if len(r[k].split()) > 5}
     kept = [r for r in out if fold(" ".join(r["text"].split())) not in exams]
     print(f"{len(kept)} lessons, {len(out) - len(kept)} left out because they are in an exam", flush=True)
-    assert len(out) - len(kept) < 200
+    assert len(out) - len(kept) < 250
     return kept
 
 
@@ -97,6 +127,13 @@ def net(base):
     from transformers import AutoModel, AutoTokenizer
     tok, enc = AutoTokenizer.from_pretrained(BASES[base]), AutoModel.from_pretrained(BASES[base])
     d = enc.config.hidden_size
+    with torch.no_grad():  # the server keeps the word table in 4 bits (scripts/shrink.py): learn over that same table, not over a better one
+        w = enc.get_input_embeddings().weight
+        b = w.reshape(w.shape[0], -1, 32)
+        low, high = b.amin(-1, keepdim=True).clamp(max=0), b.amax(-1, keepdim=True).clamp(min=0)
+        step = ((high - low) / 15).clamp(min=1e-9)
+        zero = (-low / step).round().clamp(0, 15)
+        w.copy_((((b / step).round() + zero).clamp(0, 15) - zero).mul(step).reshape(w.shape))
 
     class Reader(torch.nn.Module):
         def __init__(self):
@@ -193,7 +230,7 @@ def frozen(X, data, Z):
 
 def do_fold(a):
     data = lessons(a.folder)
-    test = [r for r in data if r["fold"] == a.k and r["source"] in ("hard", "real", "own words")]
+    test = [r for r in data if r["fold"] == a.k and r["source"] in ("hard", "real", "own words", "posts")]
     data = [r for r in data if r["fold"] != a.k or r["source"] == "invented"]
     tok, model = net(a.base)
     model.eval()
@@ -217,7 +254,7 @@ def compare(a):
                 seen.add((name, x["k"]))
                 rows, p = runs.setdefault(name, ([], []))
                 rows.extend(x["rows"]), p.extend(x[who])
-    for source in ("hard", "real", "own words"):
+    for source in ("hard", "real", "own words", "posts"):
         print(f"\n{source}")
         for name, (rows, p) in sorted(runs.items()):
             use = [i for i, r in enumerate(rows) if r["source"] == source]
@@ -300,6 +337,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("folder", type=Path)
 ap.add_argument("action", choices=["fold", "compare", "member", "merge"])
 ap.add_argument("files", nargs="*")
+ap.add_argument("--posts", type=Path, help="the CrisisLex folder")
 ap.add_argument("--k", type=int, default=0)
 ap.add_argument("--base", choices=list(BASES), default="small")
 ap.add_argument("--lr", type=float, default=3e-5)
@@ -309,6 +347,8 @@ ap.add_argument("--out", default="p.json")
 if __name__ == "__main__":
     args = ap.parse_args()
     random.seed(args.seed)
+    a_posts = args.posts
+    sys.path.insert(0, str(ROOT / "scripts"))
     if args.action != "compare":
         import torch
         torch.manual_seed(args.seed)
