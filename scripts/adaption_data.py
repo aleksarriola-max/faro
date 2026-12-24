@@ -3,7 +3,7 @@
   python scripts/adaption_data.py ../disaster_response_messages
 
 One short question: what does the writer want, is someone hurt, did someone die? Names and places stay with our own reader.
-It mixes invented emails, sayings and double meanings (parts A, B and C) and real disaster messages with our labels (Robert Munro, CC BY 4.0).
+It mixes invented emails, sayings, pairs that differ by a word or two, double meanings (parts A, B and C) and real disaster messages with our labels (Robert Munro, CC BY 4.0).
 Part D of data/tricky.txt and every message of data/real_test_labels.txt are exams: the script stops if one of them gets in.
 """
 import csv
@@ -51,6 +51,9 @@ def rows(folder: Path):
         else:
             u = read_offline(x[2:])  # sounds like a death and is not; our reader says what it is, when it is sure
             yield x[2:], None if u.unsure else u.intent, u.medical or u.doubt, False, 3
+    for x in lines("pairs.txt"):
+        intent, hurt, death, text = x.split("|", 3)
+        yield text, None if intent == "-" else intent, hurt == "+", death == "1", 3
     for x in lines("tricky.txt"):
         part, danger, death, right, text = x.split("|", 4)
         if part in "ABC":

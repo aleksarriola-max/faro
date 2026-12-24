@@ -14,6 +14,12 @@ on:
       quote:
         description: "credits the Adaption app says it costs, only for start. It refuses above 15"
         default: ""
+      learning_rate:
+        description: "only for start, like 1e-4. The first run used 1e-5 and learned nothing"
+        default: ""
+      epochs:
+        description: "only for start, times it reads the lessons, 1 to 5"
+        default: ""
       run:
         description: "run id, only for cancel"
         default: ""
@@ -35,10 +41,12 @@ jobs:
           python -m faro.get_model
           git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
           python scripts/adaption_data.py /tmp/real
-      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"} ${RUN:+--run "$RUN"} ${QUOTE:+--quote "$QUOTE"}
+      - run: python scripts/adaption_train.py "$ACTION" ${MODEL:+--model "$MODEL"} ${RUN:+--run "$RUN"} ${QUOTE:+--quote "$QUOTE"} ${RATE:+--learning-rate "$RATE"} ${EPOCHS:+--epochs "$EPOCHS"}
         env:
           ADAPTION_API_KEY: ${{ secrets.ADOPTION }}
           ACTION: ${{ inputs.action }}
           MODEL: ${{ inputs.model }}
           RUN: ${{ inputs.run }}
           QUOTE: ${{ inputs.quote }}
+          RATE: ${{ inputs.learning_rate }}
+          EPOCHS: ${{ inputs.epochs }}
