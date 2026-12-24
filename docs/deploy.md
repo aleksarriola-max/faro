@@ -25,7 +25,7 @@ maritime env import faro ./prod.env --reload
 - The free Growth month needs a card and renews at the full price. Set the cancellation reminder the same day.
 
 ## 3. Agentboxd
-**To let people try it by email (Vercel, no disk, free plan):** create an API key, save it on the server as `AGENTBOXD_API_KEY`, and deploy again. Nothing else. The first visit creates the inbox and the webhook. Each person who writes gets a made-up family; the mailbox is the memory. Limits of the free plan: 20 people a day in the first three days, then 100.
+**To let people try it by email (Vercel, no disk, free plan):** create an API key, save it on the server as `AGENTBOXD_API_KEY`, and deploy again. Nothing else. The first visit creates the inbox and the webhook. Each person who writes gets a made-up family; the mailbox is the memory. Done on the public site on December 24, 2026: with the key alone, the server made its inbox and its webhook. Limits of the free plan: 20 people a day in the first three days, then 100.
 
 **For a real team (one server with a disk):**
 1. Claim the workspace (free). Unclaimed workspaces have no webhooks.
