@@ -3,7 +3,7 @@
   python scripts/adaption_train.py check              is the key good? models and past runs; free
   python scripts/adaption_train.py cancel --run ID    stop a run
   python scripts/adaption_train.py models             base models your account can train
-  python scripts/adaption_train.py start --model ID --quote N
+  python scripts/adaption_train.py start --model ID --quote N [--learning-rate 1e-4 --epochs 1]
                                                       upload data/adaption.jsonl (scripts/adaption_data.py) and launch ONE round (spends credits)
   python scripts/adaption_train.py status             progress of the last run
   python scripts/adaption_train.py download           save the trained weights to model/
@@ -29,7 +29,11 @@ ap.add_argument("action", choices=["cancel", "check", "models", "start", "status
 ap.add_argument("--model")
 ap.add_argument("--run", help="which run, to cancel or download")
 ap.add_argument("--quote", type=float, help="credits the Adaption app says this run costs, only for start")
+ap.add_argument("--learning-rate", type=float, help="only for start; without it Adaption chooses")
+ap.add_argument("--epochs", type=int, choices=range(1, 6), help="only for start; times it reads the lessons")
 a = ap.parse_args()
+if a.learning_rate is not None and not 1e-6 <= a.learning_rate <= 1e-3:
+    raise SystemExit("Not started. --learning-rate goes from 1e-6 to 1e-3")
 if a.action == "start" and not (a.quote is not None and 0 <= a.quote <= LIMIT):
     raise SystemExit(f"Not started. Read the price in the Adaption app and pass --quote; the limit is {LIMIT} credits")
 client = Adaption()
@@ -63,8 +67,12 @@ elif a.action == "start":
     if s != "succeeded":
         raise SystemExit(f"dataset ended as {s}")
     print("recipe", client.autoscientist.recommend_hyperparams(dataset_id=ds.dataset_id, model=a.model).to_dict())
+    ours = {k: v for k, v in (("learning_rate", a.learning_rate), ("n_epochs", a.epochs)) if v is not None}
+    if ours:
+        ours["train_on_inputs"] = False  # learn the answer, not our question, which is much longer
+    print("ours, over the recipe above", ours or "nothing")
     run = client.autoscientist.create(dataset_id=ds.dataset_id, data_format="instruction", column_mapping=columns,
-                                      idempotency_key=f"faro-{ds.dataset_id}", model=a.model, max_iterations=1)
+                                      idempotency_key=f"faro-{ds.dataset_id}", model=a.model, max_iterations=1, **({"hyperparams": ours} if ours else {}))
     RUN.write_text(json.dumps({"dataset_id": ds.dataset_id, "run_id": run.id, "base_model": run.model}, indent=1))
     print("run", run.id, "on", run.model, "rounds", run.max_iterations)
     if run.max_iterations != 1:
