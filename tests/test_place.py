@@ -4,6 +4,9 @@ import pytest
 from faro.understand import read_offline
 
 CASES = [
+    ("a salvo en la casa de mi hermana, soy Rosa Luna", "la casa de mi hermana"),
+    ("en la colonia nadie ha venido, van tres días sin agua", "la colonia"),
+    ("We rode it out in the basement, house stood. The Kowalskis", "the basement"),
     ("Soy Mario Luna, 40 años, estoy bien en la cancha de basquetbol", "la cancha de basquetbol"),
     ("I'm Kate Boyd, 31, I'm safe at the parking garage", "the parking garage"),
     ("Soy Eva Rey, 22, estoy a salvo en zona 7", "zona 7"),
@@ -24,3 +27,8 @@ CASES = [
 @pytest.mark.parametrize("text,place", CASES)
 def test_place(text, place):
     assert read_offline(text).location == place
+
+
+@pytest.mark.parametrize("text", ["No estoy en la escuela Norte, soy Ana Ruiz", "I'm not at the north school, this is Ana Cole", "não estou na escola, sou Ana Reis", "je ne suis pas à la gare, c'est Inès Roy"])
+def test_where_someone_is_not(text):
+    assert not read_offline(text).location

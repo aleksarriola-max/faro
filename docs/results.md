@@ -114,6 +114,8 @@ Our own messages, 200 written one by one and kept out of training, and 60 harder
 | 60 harder ones: intent | 73% | 83% |
 | 60 harder ones: health risks caught, false alarms | 11 of 11, 6 | 11 of 11, 5 |
 
+**Where someone is.** The exact place, whole and with nothing extra (F1): 0.72 before, 0.81 now on the 200 messages, whose misses we read to fix it; **0.39 before, 0.55 now on the 60 harder ones**, whose misses we have not read. "I am not at the north school" was also saved as the north school. That is fixed.
+
 The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT), which knows that "se le pusieron morados los labios" and "his lips went purple" mean the same, taught by us with invented emails and real messages. It runs inside the container, so no message leaves it.
 
 **Can it be fooled?** `scripts/redteam.py` corrupts 200 correct readings in nine ways and sends 40 hostile emails on every change. No invented name, age, place or phone gets through, and no hostile email obtains a place or a phone. One lie is only partly caught: a swap of the writer and the missing person (4 of 16 pass).

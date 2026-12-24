@@ -473,8 +473,9 @@ MEDICAL_DOUBT_DEEP = 0.8  # above this it goes to the top; between the two a per
 
 
 _LINK = r"(?:de la|de los|de las|del|de|of the|of|do|da|dos|das|du|des|the|el|la|los|las)"
-_PLACE_NOUN = r"(?:garage|school|church|station|cent(?:er|re)|hall|shelter|lot|depot|clinic|hospital|park|library|building|hotel|motel|stadium|gym|court|bridge|market|street|road|lane|avenue)"
+_PLACE_NOUN = r"(?:garage|school|church|station|cent(?:er|re)|hall|shelter|lot|depot|clinic|hospital|park|library|building|hotel|motel|stadium|gym|court|bridge|market|street|road|lane|avenue|field|tent)"
 _PLACE_ENDS = re.compile(r"\s+(?:falt\w+|hay|tengo|tenemos|trae|llev\w+|con|sin|y|e|et|and|with|without|needs?|que|q|no|is|isn'?t|has|have|wearing|pero|but|mas|mais|soy|sou|i'?m|we|estoy|estamos|varios|varias|muchos|muchas|"
+                         r"nadie|ya|todavia|todavía|aun|aún|todos?|todas?|ninguem|ninguém|nobody|already|everyone|everybody|se|me|nos|ainda|deja|déjà|personne|yo|he|she|they|"
                          r"desde|since|depuis|porque|because|please|por favor|necesit\w+|precis\w+|avec|com)\b.*$", re.I | re.S)
 
 
@@ -483,19 +484,58 @@ def whole_place(text: str, place: str | None) -> str | None:
     if not place:
         return place
     place = _PLACE_ENDS.sub("", place)
+    if inner := re.match(rf"(?:la |el |mi |my |the )?(?i:{_RELATION})\b.*\s(?:en|in|at|em|à|chez)\s+((?:la |el |the |a |o )?[A-ZÁÉÍÓÚÑ].*)$", place):
+        place = inner.group(1)  # "la tía Chayo en Santa Tecla" is in Santa Tecla
+    place = re.sub(r",\s+[a-záéíóúñ].*$", "", place, flags=re.S)  # "the basement, house stood"
     at = text.find(place)
     if at < 0:
         return place
     end = at + len(place)
+    end += re.match(r"\w*", text[end:]).end()  # never half a word
     if re.search(rf"\b{_LINK}$", place, re.I):
         more = re.match(r"\s+[^\W\d_][\w'’-]*", text[end:])
         end += more.end() if more else 0
     elif more := re.match(rf"\s+{_PLACE_NOUN}\b", text[end:], re.I):
         end += more.end()
+    if whose := re.search(r"\b(?:de |do |da |of )?(?:mi|mis|tu|su|sus|meu|minha|my|our|his|her|mon|ma)$", text[at:end], re.I):
+        more = re.match(r"\s+[^\W\d_][\w'’-]*", text[end:])  # "la casa de mi" needs its last word
+        end += more.end() if more and whose else 0
     if before := re.search(r"(?:\b(?:the|el|la|los|las)|\b\d+[A-Za-z]?)\s+$", text[:at], re.I):
         at = before.start()
+    if more := re.match(r"\s+(?:on|off|by|near|de la|del|por) (?:(?:the|la|el) )?(?:[A-ZÁÉÍÓÚÑ\d][\w'’-]*|route|river|carretera|rio|río)(?: (?:\d+|vieja|nueva|street|st|ave|avenue))?", text[end:]):
+        end += more.end()  # "the garage on 9th", "km 22 de la carretera vieja"
     found = re.sub(r"^(?:en|at|in|x|por|em|no|na|à|au|dans|del|near)\s+", "", text[at:end].strip(" ,.;:"), flags=re.I)
     return re.sub(rf"\s+{_LINK}$", "", found, flags=re.I) or None
+
+
+_NOT_A_PLACE = re.compile(r"^(?:la |el |las |los |the |o |a |os |as |le |l')?(?:manana|tarde|noche|madrugada|dia|semana|mes|ano|vida|medio|mismo|total|frio|calor|peligro|riesgo|camino|cuenta|caso|serio|cama|suelo|piso|mano|brazo|pierna|pie|pecho|cabeza|cuello|espalda|barriga|"
+                          r"panza|cara|ojos?|boca|corazon|sangre|agua|lodo|oscuridad|internet|noticias|fotos?|listas?|morning|night|evening|moment|end|same|other|others|phone|news|dark|cold|rain|water|mud|way|head|arm|leg|chest|back|neck|floor|bed|time|list|side|left|right|"
+                          r"middle|meantime|family|world|internet|tv|radio|carro mismo|least|all|home|once|last|first|risk|danger|shock|pain|labor|labour|touch|need|front|bits?|manha|cabeca|perna|braco|peito|chuva|frente|verdade|moment|nuit|matin|soir|tete|jambe|bras|froid|noir|pluie)\b")
+_AT = re.compile(r"\b(?:en|desde|at|from|na|no|em|à|au|aux|chez|dans|on)\s+((?:(?:la|el|las|los|the|my|mi|un|una|a|o|le|l')\s+)?(?:\d+[aª]?\s+)?[^\W\d_][\w'’-]*(?:\s+(?:(?:de la|de los|del|de|of the|of|da|do|du|des)\s+)?(?:[A-ZÁÉÍÓÚÑ][\w'’-]*|\d+))*(?:\s+(?:de la|de los|del|de|of the|of|da|do|du)\s+[^\W\d_][\w'’-]*)?)")
+
+
+def place_after_at(text: str, names: list[str]) -> str | None:
+    """The tagger saw no place: take what follows "en", "at", "desde"... if it has an article, a number or a capital, and is not a time or a part of the body."""
+    for m in _AT.finditer(text):
+        what = m.group(1)
+        held = m.group().split()[0].lower() in ("na", "no", "au")  # these carry their article inside
+        if held and detect_language(text) not in ("pt", "fr"):
+            continue  # in Spanish and English "no" is no
+        if _NOT_A_PLACE.match(fold(what)) or not (held or re.match(r"(?:la|el|las|los|the|le|l'|o|a)\s|\d", what) or what[0].isupper()) or re.match(r"(?i:monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|dios|god|deus|facebook|whatsapp)", what):
+            continue
+        if m.group().split()[0].lower() in ("from", "desde") and not what[0].isupper() or any(n in what for n in names):
+            continue
+        return re.sub(r"\s+(?:cant|can't|please|any|todo|estamos|estoy|si)$", "", what)
+    return None
+
+
+_NOT_THERE = re.compile(r"\b(?:ya no|no|nao|not|never|nunca|ne) (?:\w+ ){0,1}?(?:estoy|estamos|esta|estan|fui|fuimos|vamos|estou|estava|suis|sommes|est|at|in|going|go) (?:pas |plus )?(?:en |at |in |to |na |no |em |a |au |dans )?$")
+
+
+def not_there(text: str, place: str) -> bool:
+    """"No estoy en la escuela" must never tell the family that she is in the school."""
+    at = text.find(place)
+    return at > 0 and bool(_NOT_THERE.search(fold(text[:at])))
 
 
 def _nameless(text: str, spans: dict) -> str:
@@ -553,6 +593,10 @@ def read_offline(text: str) -> Understanding:
         from .guide import hidden_peril
         u.doubt = hidden_peril(text)
     u.location = whole_place(text, u.location)
+    if not u.location and u.intent in ("safe", "help", "medical", "search", "offer"):
+        u.location = whole_place(text, place_after_at(text, [n for n in (u.reporter, *(p["name"] for p in u.people)) if n]))
+    if u.location and not_there(text, u.location):
+        u.location = None
     return u
 
 

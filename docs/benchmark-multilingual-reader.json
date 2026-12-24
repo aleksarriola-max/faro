@@ -17,11 +17,11 @@
   "person name": 0.899,
   "age": 0.873,
   "reporter": 0.748,
-  "location": 0.719,
+  "location": 0.81,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.029,
+ "seconds_per_message": 0.033,
  "confusions": {
   "offer read as other": 4,
   "search read as other": 2,
