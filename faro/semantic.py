@@ -92,14 +92,22 @@ def shape(text: str, words, i: int) -> list[float]:
                                prev in _STOP, bool(_REL.match(prev)), prev in _PLACE, nxt in _STOP, nxt in _PLACE, len(w) <= 2)]
 
 
-def word_matrix(text: str, words):
+def tag_scores(h: dict, x):
+    """Three layers that look 1, 2 and 4 words to each side, and at the whole message (scripts/train_tags.py). One row of seven scores per word.
+    Several copies vote: their weights are stacked in the first axis."""
     import numpy as np
-    n, d = len(words), len(words[0][3])
-    zero = np.zeros(d, np.float32)
-    rows = []
-    for i in range(n):
-        rows.append(np.concatenate([words[i][3], words[i - 1][3] if i else zero, words[i + 1][3] if i + 1 < n else zero, np.array(shape(text, words, i), np.float32) * 0.5]))
-    return np.stack(rows)
+    v = np.maximum(x @ h["tags_first_w"] + h["tags_first_b"][:, None], 0)  # copy, word, number
+    for i, d in enumerate((1, 2, 4)):
+        empty = np.zeros((v.shape[0], min(d, v.shape[1]), v.shape[2]), np.float32)
+        left, right = np.concatenate([empty, v[:, :-d]], 1)[:, :v.shape[1]], np.concatenate([v[:, d:], empty], 1)[:, :v.shape[1]]
+        v = v + np.maximum(np.concatenate([v, left, right], 2) @ h[f"tags_look{i}_w"] + h[f"tags_look{i}_b"][:, None], 0)
+    out = np.concatenate([v, np.repeat(v.mean(1, keepdims=True), v.shape[1], 1)], 2) @ h["tags_last_w"] + h["tags_last_b"][:, None]
+    return np.log(_soft(out) + 1e-6).mean(0)
+
+
+def tag_input(text: str, words):
+    import numpy as np
+    return np.concatenate([np.stack([w[3] for w in words]) * 10, np.array([shape(text, words, i) for i in range(len(words))], np.float32) * 0.5], 1).astype(np.float32)
 
 
 def heads():
@@ -132,7 +140,7 @@ def read(text: str) -> dict:
     risk, death = (float(1 / (1 + np.exp(-np.clip(says[k], -9.2, 9.2).mean()))) for k in ("risk", "death"))  # a voter alone can be sure, not absolute
     found = {"R": [], "P": [], "L": []}
     if words:
-        logp = np.log(_soft(word_matrix(text, words) @ h["tag_w"] + h["tag_b"]) + 1e-9)
+        logp = np.log(_soft(tag_scores(h, tag_input(text, words))) + 1e-9)
         best, back = logp[0] + h["start"], []
         for row in logp[1:]:  # Viterbi: the best whole sentence of tags, not the best tag at each word
             step = best[:, None] + h["trans"]

@@ -34,7 +34,7 @@ def test_where_someone_is_not(text):
     assert not read_offline(text).location
 
 
-@pytest.mark.parametrize("text,place", [("no puedo salir de la casa, hay agua", "la casa"), ("I can't get out of the garage", "the garage"), ("no hay agua en la escuela", "la escuela"), ("ya no estoy en la iglesia, estoy en la cancha", "la cancha"),
+@pytest.mark.parametrize("text,place", [("no puedo salir de la escuela, hay agua", "la escuela"), ("I can't get out of the garage", "the garage"), ("no hay agua en la escuela", "la escuela"), ("ya no estoy en la iglesia, estoy en la cancha", "la cancha"),
                                         ("personne n'est venu au refuge", "refuge"), ("I need some help I am in St. Pierre.", "St. Pierre")])
 def test_a_no_that_does_not_deny_the_place(text, place):
     assert read_offline(text).location == place

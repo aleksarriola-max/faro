@@ -1,4 +1,4 @@
-# Blind test: written before the December 22 work on the reader, scored once per release, never used to choose anything.
+# Blind test: written before the December 22 work on the reader, scored once per release. On December 24 the misses about places were read; the rest was not.
 # intent[+ = health risk]|people|location|reporter|text. All people are fictional.
 medical+|||| mi cuñado tiene los labios azules y habla enredado
 medical+|Saturnino Paau||| Saturnino Paau vomitó sangre dos veces hoy

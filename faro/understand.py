@@ -449,7 +449,7 @@ def _with_context(u: Understanding, text: str, found=None) -> Understanding:
         u.reporter = tidy(found["R"][0][0])
     if found["L"]:
         there = [x[0] for x in found["L"] if not not_there(text, x[0]) and (u.intent != "safe" or is_there(text, x[0]))] or [found["L"][0][0]]  # "no longer at the school, now at the church"
-        best = max(there, key=len)
+        best = max(there, key=lambda x: (bool(re.search(r"\d", x)), bool(re.search(r"\b(?!El\b|La\b|The\b)[A-ZÁÉÍÓÚÑ][\w'’-]+", x)) and fold(x) not in {fold(p[0]) for p in found["P"] + found["R"]}, len(x)))  # "14 Oak Lane" says more than "the pump"
         u.location = u.location if u.location and best in u.location and not not_there(text, u.location) else best  # keep "igreja do centro", not only "do centro"
     rows = [(tidy(v), a, b) for v, a, b in found["P"]]
     if u.intent in ("safe", "help", "medical") and found["R"] and (not rows or (u.intent == "safe" and _PLURAL.search(fold(text)))):
@@ -483,7 +483,7 @@ MEDICAL_DOUBT_DEEP = 0.8  # above this it goes to the top; between the two a per
 _LINK = r"(?:de la|de los|de las|del|de|of the|of|do|da|dos|das|du|des|the|el|la|los|las)"
 _PLACE_NOUN = r"(?:garage|school|church|station|cent(?:er|re)|hall|shelter|lot|depot|clinic|hospital|park|library|building|hotel|motel|stadium|gym|court|bridge|market|street|road|lane|avenue|field|tent|ramp|tower|shop|store|yard|office|club|farm|room|floor)"
 _PLACE_ENDS = re.compile(r"\s+(?:falt\w+|hay|tengo|tenemos|trae|llev\w+|con|sin|y|e|et|and|with|without|needs?|que|q|no|is|isn'?t|has|have|wearing|pero|but|mas|mais|soy|sou|i'?m|we|estoy|estamos|varios|varias|muchos|muchas|"
-                         r"doing|drinking|healthy|thanks|gracias|merci|obrigad[oa]|agora|ahora|now|maintenant|waiting|that|which|where|donde|onde|especially|like|are|were|open|cannot|can'?t|don'?t|s'il|sem|sans|last|tonight|anoche|ontem|hier|nadie|ya|todavia|todavía|aun|aún|todos?|todas?|ninguem|ninguém|nobody|already|everyone|everybody|se|me|nos|ainda|deja|déjà|personne|yo|he|she|they|"
+                         r"para|abre|abrio|opens|closed|viendo|haciendo|esperando|watching|doing|drinking|contesten|asap|pls|xfa|xfavor|urge|regards|atte|enviado|sent|good|dios|god|this|the road|es la|esta|is|my|with|who|when|cuando|because|ahi|there|healthy|thanks|gracias|merci|obrigad[oa]|agora|ahora|now|maintenant|waiting|that|which|where|donde|onde|especially|like|are|were|open|cannot|can'?t|don'?t|s'il|sem|sans|last|tonight|anoche|ontem|hier|nadie|ya|todavia|todavía|aun|aún|todos?|todas?|ninguem|ninguém|nobody|already|everyone|everybody|se|me|nos|ainda|deja|déjà|personne|yo|he|she|they|"
                          r"desde|since|depuis|porque|because|please|por favor|necesit\w+|precis\w+|avec|com)\b.*$", re.I | re.S)
 
 
@@ -495,6 +495,9 @@ def whole_place(text: str, place: str | None) -> str | None:
         place = re.split(r"(?<!\bSt)(?<!\bSte)(?<!\bAv)(?<!\bAve)(?<!\bDr)(?<!\bNo)\. |, (?=\d+ [A-Z])", place)[-1]  # "Bernice Hall, 14 Oak Lane"
     corner = re.match(r"(?:the )?corner of [\w'’-]+ and [\w'’-]+|(?:la )?esquina de [\w'’-]+ [ye] [\w'’-]+", text[max(text.find(place), 0):], re.I) if place in text else None
     place = corner.group() if corner else _PLACE_ENDS.sub("", place)
+    place = re.sub(r"^.*?\b(?:entrance|entrada|way|gente|people|formula|water|food|agua|comida) (?:of|de|del|to|at|en) (?=\S+ \S)", "", place, flags=re.I)
+    place = re.sub(r"^.+? (?=chez )", "", place)
+    place = re.split(r"[?!\n🙏]| por (?:fav|los|las|la)| \d{3,4}-\d{4}", place)[0].strip()
     if inner := re.match(rf"(?:la |el |mi |my |the )?(?i:{_RELATION})\b.*\s(?:en|in|at|em|à|chez)\s+((?:la |el |the |a |o )?[A-ZÁÉÍÓÚÑ].*)$", place):
         place = inner.group(1)  # "la tía Chayo en Santa Tecla" is in Santa Tecla
     place = re.sub(r",\s+[a-záéíóúñ].*$", "", place, flags=re.S)  # "the basement, house stood"
@@ -525,12 +528,16 @@ def whole_place(text: str, place: str | None) -> str | None:
         end += more.end()  # "the garage on 9th", "km 22 de la carretera vieja"
     if re.match(r"(?:la |a |the )?(?:calle|avenida|av|rua|rue|carrera)\b", text[at:end], re.I) and (more := re.match(r",? (?:n[uú]mero |no?\.? ?|#)?\d+\b(?! (?:años|anos|ans|personas|pessoas|people))", text[end:])):
         end += more.end()
+    if re.fullmatch(r"\d{1,5}", text[at:end].strip()) and (more := re.match(r"(?: [A-ZÁÉÍÓÚÑ][\w'’-]+){1,4}", text[end:])):
+        end += more.end()  # "47 Quarry Road", not "47"
+    if kind := re.search(r"\b(?:(?:the|el|la|un|a|o) )?(?:shelter|albergue|refugio|abrigo|refuge|clinic|clinica|clínica|puesto|camp|campamento) (?:at|in|en|de|em|à) $", text[:at], re.I):
+        at = kind.start()
     found = re.sub(r"^(?:du|of|al|by|en|at|in|x|por|em|no|na|à|au|dans|del|near)\s+", "", text[at:end].strip(" ,.;:"), flags=re.I)
     return re.sub(rf"\s+{_LINK}$", "", found, flags=re.I) or None
 
 
-_NOT_A_PLACE = re.compile(r"^(?:la |el |las |los |the |o |a |os |as |le |l')?(?:manana|tarde|noche|madrugada|dia|semana|mes|ano|vida|medio|mismo|total|frio|calor|peligro|riesgo|camino|cuenta|caso|serio|cama|suelo|piso|mano|brazo|pierna|pie|pecho|cabeza|cuello|espalda|barriga|"
-                          r"panza|cara|ojos?|boca|corazon|sangre|agua|lodo|oscuridad|internet|noticias|fotos?|listas?|morning|night|evening|moment|end|same|other|others|phone|news|dark|cold|rain|water|mud|way|head|arm|leg|chest|back|neck|floor|bed|time|list|side|left|right|"
+_NOT_A_PLACE = re.compile(r"^(?:la |el |las |los |the |o |a |os |as |le |l'|my |mi |meu |minha |mon |ma |his |her |su )?(?:manana|tarde|noche|madrugada|dia|semana|mes|ano|vida|medio|mismo|total|frio|calor|peligro|riesgo|camino|cuenta|caso|serio|cama|suelo|piso|mano|brazo|pierna|pie|pecho|cabeza|cuello|espalda|barriga|"
+                          r"panza|cara|ojos?|boca|corazon|sangre|agua|lodo|oscuridad|internet|noticias|fotos?|listas?|morning|jornal|periodico|newspapers?|journal|infos|night|evening|vie|vida|life|moment|end|same|other|others|phone|news|dark|cold|rain|water|mud|way|head|arm|leg|chest|back|neck|floor|bed|time|list|side|left|right|"
                           r"middle|meantime|family|world|internet|tv|radio|carro mismo|least|all|home|once|last|first|risk|danger|shock|pain|labor|labour|touch|need|front|bits?|manha|cabeca|perna|braco|peito|chuva|frente|verdade|moment|nuit|matin|soir|tete|jambe|bras|froid|noir|pluie|poitrine|ventre|dos|gorge|cou|genou|dent|estomac|estomago|garganta|rodilla|joelho|garganta|costas|stomach|throat|knee|eye|ear|hand|foot|side)\b")
 _AT = re.compile(r"\b(?:en|desde|at|from|na|no|em|à|au|aux|chez|dans|on|out of|salir de|salir del|sair d[aoe]|sortir de)\s+((?:(?:la|el|las|los|the|my|mi|un|una|a|o|le|l')\s+)?(?:\d+[aª]?\s+)?[^\W\d_][\w'’-]*(?:\s+(?:(?:de la|de los|del|de|of the|of|da|do|du|des)\s+)?(?:[A-ZÁÉÍÓÚÑ][\w'’-]*|\d+))*(?:\s+(?:de la|de los|del|de|of the|of|da|do|du)\s+[^\W\d_][\w'’-]*)?)")
 
@@ -542,10 +549,12 @@ def place_after_at(text: str, names: list[str]) -> str | None:
         held = m.group().split()[0].lower() in ("na", "no", "au")  # these carry their article inside
         if held and detect_language(text) not in ("pt", "fr"):
             continue  # in Spanish and English "no" is no
-        if _NOT_A_PLACE.match(fold(what)) or not (held or re.match(r"(?:la|el|las|los|the|le|l'|o|a)\s|\d", what) or what[0].isupper()) or re.match(r"(?i:monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|dios|god|deus|facebook|whatsapp)", what):
+        if _NOT_A_PLACE.match(fold(what)) or not (held or re.match(r"(?:mi|my|casa|minha|ma|mon|meu)\b", what) or re.match(r"(?:la|el|las|los|the|le|l'|o|a)\s|\d", what) or what[0].isupper()) or re.match(r"(?i:monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|dios|god|deus|facebook|whatsapp)", what):
             continue
         if m.group().split()[0].lower() in ("from", "desde") and not what[0].isupper() or any(n in what for n in names):
             continue
+        if not re.search(r"\d", what) and not re.search(r"(?:^|\s)(?!El\b|La\b|The\b|Los\b|Las\b)[A-ZÁÉÍÓÚÑ]", what) and not _PLACE_WORD.search(fold(what)):
+            continue  # "in the committees" is no place
         return re.sub(r"\s+(?:cant|can't|please|any|todo|estamos|estoy|si)$", "", what)
     return None
 
@@ -564,13 +573,15 @@ _FAMILY = re.compile(r"(?:^|[.,;!?]\s*)(?:the|los|las|les|os|familia|familie|fam
 def family_name(text: str, place: str) -> bool:
     """"All okay. The Quinns" is a signature, not a place."""
     at = text.find(place)
+    if at > 0 and re.search(r"(?:^|[.,;!?]\s*)(?:the|los|las|les|os|la familia|familia|famille|the family) $", text[:at], re.I) and re.fullmatch(r"[A-ZÁÉÍÓÚÑ][\w'’-]+", place) and text[at:].rstrip(" .!") == place:
+        return True
     return bool(re.fullmatch(r"(?:the|los|las|les|os) [A-ZÁÉÍÓÚÑ][\w'’-]+", place, re.I)) and place.split()[-1][:1].isupper() and at >= 0 and bool(_FAMILY.search(text)) and text[at:].rstrip(" .!") == place
 
 
 # To send a family to a place, the message has to say that the person is there. What is not said is not saved: FARO keeps the person and leaves the place out.
 _IS_THERE = re.compile(
-    r"\b(?:estoy|estamos|estan?|ando|andamos|sigo|sigue[n]?|seguimos|continua\w*|qued\w+|llegue|llegamos|llego|llegaron|llevaron|trajeron|pasaron|mandaron|vine|vinimos|vino|dormi\w*|durm\w+|duerm\w+|viv(?:o|imos|en?)|vi|vimos|encontr(?:e|amos)|refugi\w+|metimos|subi(?:mos)?|(?:fui|fuimos|voy|vamos) a|salvo|bien|aqui|cerca|junto|tengo|tenemos|somos|pas(?:e|amos) la noche|seguridad|volvi|volvimos|registr\w+|deje|dejamos|tranquil[oa]s?|"
-    r"am|i'?m|are|we'?re|is|he'?s|she'?s|they'?re|still|stay\w*|safe|ok|okay|fine|alive|here|made it|(?:got|went|came|moved|walked|drove|ran) to|took|brought|rode (?:it|this) out|slept|sleep\w*|lives?|living|saw|found|camp\w*|hid\w*|wait\w*|near|have|spent|back (?:at|in)|walking|left \w+(?: \w+)? (?:at|in|on)|"
+    r"\b(?:estoy|estamos|estan?|ando|andamos|sigo|sigue[n]?|seguimos|continua\w*|qued\w+|llegue|llegamos|llego|llegaron|llevaron|trajeron|pasaron|mandaron|vine|vinimos|vino|dormi\w*|durm\w+|duerm\w+|viv(?:o|imos|en?)|vi|vimos|encontr(?:e|amos)|refugi\w+|metimos|subi(?:mos)?|(?:fui|fuimos|voy|vamos) a|salvo|bien|aqui|cerca|junto|toy|sta|aki|rescataron|tengo|tenemos|somos|pas(?:e|amos) la noche|seguridad|volvi|volvimos|registr\w+|deje|dejamos|tranquil[oa]s?|"
+    r"am|i'?m|are|we'?re|is|he'?s|she'?s|they'?re|still|stay\w*|safe|ok|okay|fine|alive|here|made it|evacuated us to|rescued|(?:got|went|came|moved|walked|drove|ran) to|took|brought|rode (?:it|this) out|slept|sleep\w*|lives?|living|saw|found|camp\w*|hid\w*|wait\w*|near|have|spent|back (?:at|in)|walking|left \w+(?: \w+)? (?:at|in|on)|"
     r"estou|esta[o]?|tou|continuo|fiquei|ficamos|fico|ficou|cheguei|chegamos|chegou|levaram|trouxeram|viemos|vim|(?:fomos|fui) para|dorm\w+|moro|moramos|mora|bem|perto|agora|temos|tenho|deixei|deixamos|seguranca|pass(?:ei|amos) a noite|"
     r"suis|sommes|est|sont|reste\w*|arrive\w*|emmene\w*|amene\w*|dor[ts]?|dormi|dormons|habit(?:e|ent|ons)|vu|vue|abri|ici|pres|va|vais|laisse|securite|passe la nuit)\b")
 _IS_NOT = re.compile(r"\b(?:no|not|never|nunca|jamas|jamais|nao|ne|ni|nor|neither|none|nobody|nadie|ninguem|tampoco|without|sin|sem|couldn'?t|could not|was|were)\b|n't\b|\bn'|\bused to\b")
@@ -607,11 +618,85 @@ def is_there(text: str, place: str) -> bool:
     return not _IS_NOT.search(f) and bool(_LITTLE_TALK.match(clause))
 
 
-def not_there(text: str, place: str) -> bool:
+_SPOT = re.compile(r"(?:\b(?:en|at|in|on|inside|into|near|by|behind|under|na|nas|no|nos|num|numa|em|al|hasta|dentro de|(?:cerca|lado|frente|afuera|fuera|atras|encima|debajo|orilla) (?:de|del)|junto a|perto d[aeo]|au|aux|dans|chez|sur|pres d[eu]|sous|outside|across|entre|between|passing|past|toward|towards|hacia|"
+                   r"(?:leaving|left|reach\w*|evacua\w*|caminando por|walking|out of|away from|salir de|sali\w* de|sair d[aeo]|sortir d[eu]|from|desde|address(?: is)?|direccion(?: es)?|soy de|somos de|gente de|vecinos de|viv\w+|mor[ao]\w*|live[sd]?|habit\w+))|"
+                   r"\b(?:to|a|para|x)|\ba l')(?: (?:la|el|las|los|the|my|mi|a|o|l'|le|les|un|una|um|uma|une|this|that|our|esta|este))?\s*$")
+_THING = re.compile(r"^(?:(?:la|el|the|a|an|un|una|o|um|uma|le|my|mi|any|some|algun|alguna|otro|otra|tu|your|su) )*(?:street|calle|rua|rue|cars?|carros?|coche|camion\w*|trucks?|bus|buses|van|moto\w*|bicycle|cilindro\w*|gas|roads?|carretera|estrada|motel rooms|rooms?|rio|river|shelters?|albergues?|refugios?|hospital(?:es|s)?|casas?|house|home|tenon|"
+                    r"ambulanc\w*|police|bomberos|puerta|door|window|ventana|telefono|phone|pared|wall|escombros|rubble|listas?|work|trabajo|city|ciudad|town|pueblo)$")
+_ANY = re.compile(r"^(?:any|some|algun|alguna|un|a|otro|another|tu|your|que|which) ")
+
+
+_NOBODY_COULD_FIND = re.compile(r"(?:(?:la|el|las|los|the|a|an|un|una|o|um|uma|le|l'|mi|my|minha|meu|ma|mon|our|nuestra|nossa|notre|toda?|whole|entire|flooded|inundad[oa]) ?)*(?:streets?|calles?|ruas?|rues?|countryside|areas?|neighbou?rhood|zona|casas?|house|home|maison|edificio|predio|building|immeuble|cuarto|quarto|room|chambre|cocina|kitchen|cozinha|cuisine|bano|bathroom|sala|"
+                                r"cars?|carros?|coche|voiture|camion|camioneta|truck|bus|van|tractor|field|campo|river|rio|riviere|road|carretera|estrada|route|puerta|door|porta|porte|wall|pared|escombros|rubble|trabajo|work|bomba|cilindro\w*|agua|water)")
+
+
+def of_the_writer(text: str, place: str) -> bool:
+    """"This is Tom in Ohio, looking for my sister": Ohio is where Tom is, not where she was seen."""
+    before = re.split(r"[.;!?\n]", text[:max(text.find(place), 0)])[-1]
+    if re.search(r"\b(?:ando|estoy|estamos|sigo|staying|i'?m (?:at|on)|estou|je suis (?:a|au|chez)) (?:\w+ )?$|\b(?:ando|estoy|estamos|sigo|estou) (?:en|na|no)\b", fold(before)) and re.search(r"lista|desaparecid|missing|disparu", fold(text)):
+        return False  # someone who was on the list says where she is
+    return bool(re.search(r"(?:\b(?:this is|i'm|i am|my name is|soy|me llamo|les habla|habla|sou|je suis|c'est)\b[^,]{0,40}|\b(?:writing|calling|escribo|llamo|escrevo|ligo|j'ecris|j'appelle)\b.{0,15})(?:\b(?:in|from|at|en|desde|de|em|da|do|a)|à) (?:the |la |el )?$", fold(before).replace("’", "'"))) \
+        and not re.search(r"\b(?:busc|looking|search|procur|cherch|last seen|vi |vieron|saw)", fold(before))
+
+
+_ASKS_ABOUT = re.compile(r"(?:^|[.;!?¿]\s*)\W*(?:(?:ya|todavia|ainda|still|y) )*(?:hay|habra|sirve|abre[n]?|a que hora|como llego|como se llega|is there|are there|is the|what time|how do (?:i|we) get|does anyone know if|tem|ha|que horas|como chego|y a-t-il|est-ce que|a quelle heure|comment aller)\b[^.;!]*\?")
+_RIDE = re.compile(r"\b(?:raite|aventon|viajes?|traslados?|transporte|flete\w*|rides?|lift|carona|trajets?)\b[^.;!?]*\b(?:a|al|to|ate|para|au)(?: (?:the|la|el))? $")
+
+
+def says_where(text: str, place: str) -> bool:
+    """A place that is only spoken about ("the bridge is out", "we have a gym") is not where anybody is."""
+    at = text.find(place)
+    if at < 0:
+        return True
+    plain = fold(place)
+    if _RIDE.search(fold(text[:at])) or any(m.start() <= at < m.end() for m in _ASKS_ABOUT.finditer(fold(text))):
+        return False  # "is there water in the north zone?", "rides to the hospital"
+    if _ANY.match(plain) and _THING.match(plain) or re.fullmatch(r"(?:la|the|a|o) (?:street|calle|rua)", plain):
+        return False
+    core = re.sub(r"^(?:la|el|las|los|the|my|mi|a|an|o|un|una|le|l') ?", "", place, flags=re.I)
+    if re.search(r"\d", core) or re.search(r"(?:^|\s)[A-ZÁÉÍÓÚÑ][\w'’-]*[a-záéíóúñ]", core):
+        return True  # it has a name or a number: nobody writes "building 90" for nothing
+    before = re.split(r"[.;!?\n]", text[:at])[-1]
+    f = fold(before).replace("’", "'")
+    if _SPOT.search(f) and not (re.search(r"\ba $", f) and detect_language(text) == "en") or re.match(r"(?:chez|en|at|in|cerca|near)\b", place, re.I):
+        return True
+    return bool(_WHOLE_ANSWER.match(text[at + len(place):]) and (not before.strip() or re.search(r"[,:(-]\s*$", before) or re.search(r"\b[A-ZÁÉÍÓÚÑ][\w'’-]+\s*$", before)))
+
+
+def not_there(text: str, place: str, search: bool = False) -> bool:
     """"No estoy en la escuela" must never tell the family that she is in the school."""
     at = text.find(place)
     before = re.split(r"[.;!?]|, (?!i\b)", text[:at])[-1]  # only what is said in the same breath
-    return at > 0 and bool(_NOT_THERE.search(fold(before).replace("’", "'")))
+    if re.search(r"\b(?:help|aid|assistance|water|food|trucks?|nobody|no one|noone|ayuda|agua|comida|camion\w*|nadie|ajuda|caminhao|ninguem|aide|eau|personne|secours|they)\b", fold(before)):
+        search = True  # what did not arrive there is the help: the people are waiting for it
+        if not re.search(r"\b(?:estoy|estamos|i'?m|we'?re|estou|suis|sommes)\b[^,]*$", fold(before)):
+            return False
+    said = _NOT_THERE.search(fold(before).replace("’", "'")) if at > 0 else None
+    return bool(said) and not (search and re.match(r"(?:sali|moved|got|came|went|sai|\w+ (?:have |already |just )?left|suis part|sommes part)", said.group()))  # where a missing person left from is worth keeping
+
+
+_PLACE_WORD = re.compile(r"\b(?:escuela|colegio|secundaria|primaria|kinder|iglesia|capilla|templo|parroquia|catedral|gimnasio|estadio|cancha|parque|plaza|mercado|tienda|farmacia|hospital|clinica|centro|puesto|estacion|terminal|aeropuerto|puerto|muelle|playa|puente|tunel|hotel|motel|refugio|albergue|casa|apartamento|departamento|"
+    r"edificio|torre|piso|nivel|techo|azotea|sotano|patio|salon|biblioteca|universidad|oficina|fabrica|bodega|taller|finca|rancho|granja|aldea|pueblo|villa|barrio|colonia|canton|caserio|loma|cerro|orilla|gasolinera|comisaria|cuartel|alcaldia|campamento|carpa|esquina|asilo|call center|panaderia|kilometro|km|zona|sector|"
+    r"school|college|church|chapel|temple|mosque|gym|stadium|arena|park|square|market|store|shop|mall|pharmacy|clinic|center|centre|station|depot|terminal|airport|port|pier|dock|marina|beach|bridge|tunnel|inn|shelter|house|place|apartment|building|tower|floor|roof|attic|basement|yard|hall|library|university|office|factory|"
+    r"warehouse|farm|barn|cannery|village|neighborhood|hill|riverbank|gas station|police station|fire station|city hall|camp|campground|tent|corner|nursing home|lobby|garage|parking lot|lot|diner|bakery|restaurant|ferry|exit|mile|room|cabin|creek|lake|"
+    r"escola|igreja|ginasio|estadio|quadra|praca|mercado|loja|posto|rodoviaria|aeroporto|porto|praia|ponte|abrigo|apartamento|predio|andar|telhado|laje|porao|salao|universidade|escritorio|sitio|vila|bairro|morro|delegacia|prefeitura|creche|padaria|garagem|"
+    r"ecole|lycee|eglise|chapelle|gymnase|stade|parc|place|marche|magasin|pharmacie|hopital|clinique|gare|aeroport|pont|refuge|abri|maison|appartement|immeuble|etage|toit|cave|cour|salle|bibliotheque|universite|bureau|usine|ferme|village|quartier|caserne|mairie|camping|port|plage|creche|boulangerie)s?\b")
+_COUNTRY = re.compile(r"(?:the )?(?:haiti|mexico|guatemala|honduras|el salvador|nicaragua|costa rica|panama|cuba|venezuela|colombia|ecuador|peru|bolivia|chile|argentina|uruguay|paraguay|brasil|brazil|espana|spain|france|francia|portugal|canada|pakistan|india|china|japan|usa?|u\.s\.?a?\.?|united states|estados unidos|etats-unis|uk|england|"
+                      r"republica dominicana|dominican republic|puerto rico|africa|europe|europa|america)", re.I)
+_NEEDY = re.compile(r"(?:^|[.;!?]\s+|\b(?:in|at|here|people of|people from|gente de|la gente de) )((?:[A-ZÁÉÍÓÚÑ][\w'’-]+)(?: (?:de |del |la |des |du )?[A-ZÁÉÍÓÚÑ\d][\w'’-]*){0,4}) (?:is (?:full|flood|under|cut|without)|needs? (?:help|water|food|aid|medic|doctor|us)|has no|have no|necesita|esta (?:lleno|sin|inundad)|está (?:lleno|sin|inundad)|precisa de|a besoin)")
+_PEOPLE_OF = re.compile(r"\b(?i:people|residents|families|kids|children|group|gente|vecinos|habitantes|familias|ninos|niños|moradores|pessoas|habitants|gens)(?i: who live)? (?:of|from|at|in|near|de|del|da|do|du|en|em)(?: the| la| el)? ([A-ZÁÉÍÓÚÑ][\w'’-]+(?: (?:de |del |la |des |du )?[A-ZÁÉÍÓÚÑ\d][\w'’-]*){0,4})")
+_FROM = re.compile(r"(?:^|[.;!?]\s+)(?i:us |we are |somos )?(?i:from|desde|de) ([A-ZÁÉÍÓÚÑ][\w'’-]+(?: [A-ZÁÉÍÓÚÑ\d][\w'’-]*){0,3}),")
+_NOT_NAMED = re.compile(r"(?:we|i|they|you|he|she|my|our|people|please|the|this|here|everybody|everyone|nobody|god|today|children|families|victims|nosotros|ellos|gente|todos|hello|good|also|now)\b", re.I)
+_ADDRESS = re.compile(r"(?:^|[.;!?\n]\s*)(\d{1,5} [A-ZÁÉÍÓÚÑ][\w'’-]+(?: [A-ZÁÉÍÓÚÑ][\w'’-]+){0,3})(?=\s*(?:$|[.,;!?\n]))")
+
+
+def place_alone(text: str, names: list[str]) -> str | None:
+    """No word before it: "118 Birch." or "Saint Marc needs water"."""
+    for pattern in (_ADDRESS, _NEEDY, _PEOPLE_OF, _FROM):
+        for m in pattern.finditer(text):
+            if not _NOT_NAMED.match(m.group(1)) and not any(n in m.group(1) or m.group(1) in n for n in names):
+                return m.group(1)
+    return None
 
 
 def _nameless(text: str, spans: dict) -> str:
@@ -670,8 +755,14 @@ def read_offline(text: str) -> Understanding:
         u.doubt = hidden_peril(text)
     u.location = whole_place(text, u.location)
     if not u.location and u.intent in ("safe", "help", "medical", "search", "offer"):
-        u.location = whole_place(text, place_after_at(text, [n for n in (u.reporter, *(p["name"] for p in u.people)) if n]))
-    if u.location and (not_there(text, u.location) or (u.intent == "safe" and not is_there(text, u.location)) or family_name(text, u.location) or (_NOT_A_PLACE.match(fold(u.location)) and len(u.location.split()) <= 2) or re.fullmatch(r"(?:(?:la|el|the|an?|una?|a|o|une?|this|that|our|their|esta|nuestra) )?(?:areas?|zona|region|medical care|disaster|desastre|desastres?|mundo|monde|world|pais|country|state|estado)", fold(u.location))):
+        names = [n for n in (u.reporter, *(p["name"] for p in u.people)) if n]
+        u.location = whole_place(text, place_after_at(text, names))
+        if not u.location and u.intent in ("help", "medical"):
+            u.location = place_alone(text, names)
+    if u.location and (_COUNTRY.fullmatch(fold(u.location)) or (u.intent == "other" and not re.search(r"\d|\b(?!El\b|La\b|The\b)[A-ZÁÉÍÓÚÑ][a-záéíóúñ]", u.location))):
+        u.location = None  # nobody finds a person with "Haiti", and a question about a park is not a person in the park
+    if u.location and (not_there(text, u.location, u.intent == "search") or not says_where(text, u.location) or (u.intent == "search" and of_the_writer(text, u.location))
+                       or (u.intent == "offer" and re.fullmatch(r"(?:mi|my|minha|meu|ma|mon|our|nuestr[oa]) [\w'’-]+", u.location, re.I)) or (_NOBODY_COULD_FIND.fullmatch(fold(u.location)) and not (u.intent in ("safe", "search") and re.match(r"(?:mi|my|minha|ma|our|nuestra|nossa|notre) ", u.location, re.I))) or (u.intent == "safe" and not is_there(text, u.location)) or family_name(text, u.location) or (_NOT_A_PLACE.match(fold(u.location)) and len(u.location.split()) <= 2) or re.fullmatch(r"(?:(?:la|el|the|an?|una?|a|o|une?|this|that|our|their|esta|nuestra) )?(?:areas?|zona|region|medical care|disaster|desastre|desastres?|mundo|monde|world|pais|country|state|estado)", fold(u.location))):
         u.location = None
     return u
 

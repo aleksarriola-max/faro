@@ -46,12 +46,12 @@ Then we labelled 965 messages for what the person wants, and taught the reader a
 
 | 965 real messages | Morning | Afternoon | Night |
 | --- | --- | --- | --- |
-| Understood | 795 (82%) | 852 (88%) | **882 (91%; between 89 and 93)** |
+| Understood | 795 (82%) | 852 (88%) | **883 (92%; between 90 and 93)** |
 | Pleas for help lost, of 376: read as something else, and FARO did not doubt | 28 | **5** | 7 |
 
 What changed at night: until then only the last layer of the reader learned. Now the whole reader did ([scripts/finetune.py](../scripts/finetune.py)), three times, and the three vote. It cost nothing: GitHub's free machines trained it. We chose the limits on messages that the voters had not seen. Two more pleas are lost than in the afternoon; the rest of this table and the next is equal or better.
 
-Most of the 83 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
+Most of the 82 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
 
 **Who is hurt, sick or trapped?** This is the mistake that costs most, so FARO now has three lanes: *in danger*, *maybe hurt* (FARO is not sure, says so, and a person reads it early) and the rest. We measured it on 1,030 real messages. In 70 of them someone was hurt, sick or trapped:
 
@@ -69,8 +69,8 @@ Most of the 83 it reads wrong do no harm: it takes a question for a request. Whe
 | 969 real messages, never translated | Plain rules | Afternoon | Night |
 | --- | --- | --- | --- |
 | Understood, of 909 | 562 (62%) | 660 (73%) | **775 (85%; between 83 and 87)** |
-| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 54 |
-| Messages the team reads first | 8 | 316 | **146** |
+| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 56 |
+| Messages the team reads first | 8 | 316 | **151** |
 | Pleas for help lost, of 372 | 328 | 43 | **13** |
 | Speaks of a death: held for a person, of 7 | 6 | 0 | 6 |
 
@@ -99,7 +99,7 @@ These are the hardest messages we could think of, and FARO still gets one in six
 | --- | --- | --- | --- |
 | Set D: with a mistake that could do harm | 21 of 70 | 22 of 70 | **12 of 70** |
 | Real messages: hurt, sick or trapped, marked | 45 of 70 | 44 of 70 | **64 of 70** |
-| Real messages: understood | 773 of 965 | 771 of 965 | **882 of 965** |
+| Real messages: understood | 773 of 965 | 771 of 965 | **883 of 965** |
 
 Qwen answered one short question, with no help from our rules. We trained it with Adaption, one round on 6,050 lessons (run 950b3dc7-68ba-42bc-a26d-c2073a0d2f38). The training changed almost nothing: Adaption's own score is 50.7% wins against the untrained one, and our exam says the same. One round, at the low learning rate of that run (0.00001), was probably too little. So FARO does not use it. The same lessons, given to our small reader for longer, did work.
 
@@ -118,14 +118,18 @@ Our own messages, 200 written one by one and kept out of training, and 60 harder
 
 | | At 11 pm | Now |
 | --- | --- | --- |
-| Exact place, 53 messages that have one | 33 | 47 (run several times, its misses were read at the end) |
-| Exact place, the 60 harder messages, never opened (F1) | 0.55 | **0.67** |
+| **Real messages** from Haiti and Pakistan: 41 with a place and 75 without, marked before running the reader, misses never read (F1) | 0.545 | **0.795** |
+| - a place saved where there was none, of 75 | 10 | **1** |
+| Exact place, 53 messages that have one | 33 | 48 (run several times, its misses were read) |
+| Exact place, the 60 harder messages (F1) | 0.55 | 0.82 (after reading its misses; 0.57 just before) |
 | Someone safe says where they are NOT: a place saved by mistake, 26 messages, never opened | 14 | **0** |
 | The same with stranger sentences, 30 messages | 7 | 0 (after reading its misses) |
 
 The 14 taught us the most. We had a list of ways to say "I am not there" and it covered only the ways we could think of. Now it is the other way round: FARO saves the place of a safe person only if the message puts that person there. If not, it keeps the person and leaves the place out. The price: it also leaves out some true places.
 
-What helped with the rest: 6,000 invented lessons about places in Spanish, English, Portuguese and French ([scripts/place_lessons.py](../scripts/place_lessons.py)). Until then the part that marks places had seen none in the last two.
+The 60 harder messages were a bad thermometer: only 13 of them have a place, so one message moves the score by four points. While the score went up in every other test, it went down there. We opened it: some misses were ours, and in others FARO's answer was useful and our key said there was no place. We corrected the general mistakes, not the key. The number to trust is the one with real messages.
+
+What helped: a small network that looks at the whole message, not only at the next word ([scripts/train_tags.py](../scripts/train_tags.py)); 4,000 real messages of the training part, marked by FARO itself; the rule that a place that is only spoken about ("the bridge is out") is not where anybody is; and 12,000 invented lessons about places in Spanish, English, Portuguese and French ([scripts/place_lessons.py](../scripts/place_lessons.py)). Until then the part that marks places had seen none in the last two.
 
 The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT), which knows that "se le pusieron morados los labios" and "his lips went purple" mean the same, taught by us with invented emails and real messages. It runs inside the container, so no message leaves it.
 

@@ -1,6 +1,6 @@
 {
  "reader": "multilingual reader",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "messages": 200,
  "intent_accuracy": 0.935,
  "intent_recall": {
@@ -14,14 +14,14 @@
  "medical_recall": "38/38",
  "medical_false_alarms": 5,
  "extraction_f1_exact": {
-  "person name": 0.899,
+  "person name": 0.901,
   "age": 0.901,
-  "reporter": 0.806,
-  "location": 0.829,
+  "reporter": 0.8,
+  "location": 0.876,
   "contact": 1.0
  },
  "invalid_outputs": 0,
- "seconds_per_message": 0.029,
+ "seconds_per_message": 0.032,
  "confusions": {
   "offer read as other": 4,
   "search read as other": 2,

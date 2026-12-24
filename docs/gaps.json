@@ -3,13 +3,13 @@
   "messages": 88,
   "language right": 88,
   "with a place": 53,
-  "exact": 47,
-  "another place": 1,
+  "exact": 48,
+  "another place": 0,
   "none found": 5,
   "with no place to save": 35,
   "a place saved by mistake": 0,
   "of them, where a family could be sent": 0,
-  "F1": 0.931
+  "F1": 0.95
  },
  "not there": {
   "messages": 32,
@@ -18,10 +18,10 @@
   "a place saved by mistake": 0,
   "of them, where a family could be sent": 0,
   "with a place": 6,
-  "exact": 5,
+  "exact": 6,
   "another place": 0,
-  "none found": 1,
-  "F1": 0.909
+  "none found": 0,
+  "F1": 1.0
  },
  "not there, second": {
   "messages": 40,
@@ -30,10 +30,10 @@
   "a place saved by mistake": 0,
   "of them, where a family could be sent": 0,
   "with a place": 10,
-  "exact": 9,
+  "exact": 10,
   "another place": 0,
-  "none found": 1,
-  "F1": 0.947
+  "none found": 0,
+  "F1": 1.0
  },
  "deaths": {
   "do not": 70,
