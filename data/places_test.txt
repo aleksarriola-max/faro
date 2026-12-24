@@ -1,0 +1,90 @@
+# An exam about places and languages, written on December 23 before changing any rule for it. All invented. It was run five times and then opened: the last 12 misses were read and fixed. The exam that stays closed is data/not_there_test.txt.
+# language | place, or empty if none may be saved | message
+es|la secundaria técnica|ya estamos en la secundaria técnica, somos cuatro, Brenda Oliva
+es|el mercado de flores|soy don Chema, me agarró en el mercado de flores y aquí sigo, bien
+es|casa de mi comadre|dormimos en casa de mi comadre, todos completos. Irma Sáenz
+es|la salida a Toluca|estamos varados en la salida a Toluca, dos carros y un bebé
+es|el kilómetro 8|nos quedamos en el kilómetro 8 sin gasolina, mi papá es hipertenso
+es|la clínica del Seguro|a mi hermano lo llevaron a la clínica del Seguro, no sé más. Busco a Raúl Mena, 27
+es|San Juan Alotenango|vivimos en San Juan Alotenango y no hay paso, falta comida
+es|el tercer piso del edificio Aurora|sigo en el tercer piso del edificio Aurora, no sirven las escaleras
+es|la terminal de autobuses|lo vi por última vez en la terminal de autobuses, se llama Óscar Pinto, 33
+es|la capilla|pueden venir por cobijas a la capilla, tenemos de sobra
+es|calle Olmo 45|mi mamá vive en calle Olmo 45 y no contesta, Teresa Gil, 70
+es|el rancho Los Pinos|rancho Los Pinos, 12 personas, necesitamos agua
+es||no estamos en el albergue, nos fuimos anoche. Los Barrera
+es||ya no estoy en la secundaria, me salí. Brenda Oliva, bien
+es||mi hijo nunca llegó a la escuela Benito Juárez, se llama Dario Luna, 9
+es||no fuimos al estadio, estamos bien. Familia Rosas
+es||ya salimos del hospital, todo bien. Nora Cruz
+es||estoy bien, gracias por preguntar. Hugo Lara
+es||llevo desde el lunes sin saber de Elena Mora, 41
+es||tengo fiebre y dolor en el pecho, ayuda
+es||en la noche les aviso, estamos bien. Pepe Islas
+es||necesito que alguien me conteste, por favor
+es|la cancha techada|no estoy en mi casa, estoy en la cancha techada. Lucha Prado
+es|el centro comunitario|ya no estamos en la iglesia, nos pasaron al centro comunitario. Los Vega
+es|el puente viejo|hay gente atrapada junto al puente viejo
+en|the old fire station|we made it to the old fire station, all three of us. The Dorseys
+en|Pine Street|there's a tree across Pine Street and a man under it
+en|my neighbor's garage|I'm in my neighbor's garage, dry and fine. Walt Emery
+en|the community college|Beth Rowan here, I'm okay, staying at the community college
+en|the third floor of the Marlow building|two of us on the third floor of the Marlow building, stairs are gone
+en|the boat ramp|last saw him by the boat ramp, Dale Hurst, 52, grey beard
+en|Cedar Falls|my aunt lives in Cedar Falls and nobody can reach her, Joan Pike, 66
+en|exit 9|stuck at exit 9, engine died, two kids in the car
+en|the Methodist church|the Methodist church has hot food tonight, come by
+en|room 204|he can't get up, we are in room 204, please hurry
+en|22 Alder Lane|22 Alder Lane, water is at the door, my mother can't walk
+en|the high school gym|safe in the high school gym, tell my dad. Cody Barnes, 16
+en||we are not at the shelter anymore, we left this morning. Rita Boyle
+en||I never got to the church, turned around. I'm fine. Sam Otis
+en||she isn't at the hospital, I checked. Looking for Wendy Marsh, 48
+en||we didn't go to the stadium. All okay. The Quinns
+en||I left the school an hour ago, I'm okay. Tara Bloom
+en||thanks for asking, I'm fine. Ken Rudd
+en||I'm in shock, I can't find my wife Lena Ortiz, 39
+en||nothing since Tuesday from my brother Eli Stone, 24
+en||at least we are all alive, the Harpers
+en||can someone please answer me
+en|the library|not at home, I'm at the library. Joy Finn
+en|the motel on Route 4|we moved from the gym to the motel on Route 4, all good. The Lunds
+en|the water tower|someone is shouting near the water tower
+pt|a escola municipal|estamos na escola municipal, cinco pessoas, tudo bem. Família Rocha
+pt|o ginásio do bairro|cheguei no ginásio do bairro, estou bem. Davi Prado
+pt|a casa da minha tia|estou na casa da minha tia, avisem meu pai. Lara Nunes, 19
+pt|a rua das Acácias|tem uma árvore caída na rua das Acácias e um homem embaixo
+pt|o segundo andar|estamos presos no segundo andar, a água não para
+pt|Nova Friburgo|minha avó mora em Nova Friburgo e não atende, Zélia Pires, 81
+pt|o posto de saúde|levaram ela para o posto de saúde, procuro Rita Alves, 30
+pt|a praça da matriz|temos comida quente na praça da matriz, podem vir
+pt|o quilômetro 12|o carro parou no quilômetro 12, tem um bebê comigo
+pt|a igreja São José|vi o Mateus na igreja São José, ele está bem
+pt||não estamos no abrigo, saímos ontem. Os Moreira
+pt||já saí do hospital, estou bem. Igor Teles
+pt||ele não chegou na escola, procuro Caio Reis, 8 anos
+pt||já não estou na igreja, fui embora. Vera Pinto
+pt||estou bem, obrigado por perguntar. Nilo Costa
+pt||sem notícias da minha irmã desde segunda, Paula Dias, 35
+pt||estou com febre e dor no peito, me ajudem
+pt||por favor alguém me responde
+pt|o clube|não estou em casa, estou no clube. Sônia Freitas
+pt|a biblioteca|estou a salvo na biblioteca, Júlia Mota
+fr|le lycée|nous sommes au lycée, tout le monde va bien. Famille Morel
+fr|la salle des fêtes|je suis à la salle des fêtes, je vais bien. Hugo Lambert
+fr|chez ma voisine|je dors chez ma voisine, tout va bien. Clara Petit
+fr|la rue des Lilas|un mur est tombé dans la rue des Lilas, il y a quelqu'un dessous
+fr|le deuxième étage|nous sommes bloqués au deuxième étage, l'eau monte
+fr|Saint-Malo|ma mère habite à Saint-Malo et ne répond pas, Odile Faure, 77
+fr|l'hôpital Nord|on l'a emmené à l'hôpital Nord, je cherche Paul Mercier, 58
+fr|l'église|il y a de la soupe chaude à l'église, venez
+fr|la gare routière|je l'ai vu à la gare routière, il s'appelle Karim Benali, 22
+fr||nous ne sommes plus au gymnase, nous sommes partis. Les Fabre
+fr||je ne suis pas à l'école, ne vous inquiétez pas. Zoé Blanc
+fr||il n'est jamais arrivé à la gare, je cherche Marc Vidal, 45
+fr||je vais bien, merci. Louis Roche
+fr||sans nouvelles de ma fille depuis lundi, Emma Giraud, 14
+fr||j'ai de la fièvre et mal à la poitrine
+fr||répondez-moi s'il vous plaît
+fr|la mairie|je ne suis pas chez moi, je suis à la mairie. Denis Colas
+fr|le stade|toute la famille est au stade, ça va. Les Renard

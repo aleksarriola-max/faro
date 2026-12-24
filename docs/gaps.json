@@ -1,0 +1,62 @@
+{
+ "places": {
+  "messages": 88,
+  "language right": 88,
+  "with a place": 53,
+  "exact": 47,
+  "another place": 1,
+  "none found": 5,
+  "with no place to save": 35,
+  "a place saved by mistake": 0,
+  "of them, where a family could be sent": 0,
+  "F1": 0.931
+ },
+ "not there": {
+  "messages": 32,
+  "language right": 32,
+  "with no place to save": 26,
+  "a place saved by mistake": 0,
+  "of them, where a family could be sent": 0,
+  "with a place": 6,
+  "exact": 5,
+  "another place": 0,
+  "none found": 1,
+  "F1": 0.909
+ },
+ "not there, second": {
+  "messages": 40,
+  "language right": 40,
+  "with no place to save": 30,
+  "a place saved by mistake": 0,
+  "of them, where a family could be sent": 0,
+  "with a place": 10,
+  "exact": 9,
+  "another place": 0,
+  "none found": 1,
+  "F1": 0.947
+ },
+ "deaths": {
+  "do not": 70,
+  "held by mistake": 1,
+  "say that someone died": 63,
+  "held": 61
+ },
+ "language": {
+  "en": {
+   "sentences": 500,
+   "right": 476
+  },
+  "es": {
+   "sentences": 465,
+   "right": 463
+  },
+  "pt": {
+   "sentences": 500,
+   "right": 489
+  },
+  "fr": {
+   "sentences": 500,
+   "right": 497
+  }
+ }
+}

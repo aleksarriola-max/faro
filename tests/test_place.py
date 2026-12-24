@@ -29,6 +29,19 @@ def test_place(text, place):
     assert read_offline(text).location == place
 
 
-@pytest.mark.parametrize("text", ["No estoy en la escuela Norte, soy Ana Ruiz", "I'm not at the north school, this is Ana Cole", "não estou na escola, sou Ana Reis", "je ne suis pas à la gare, c'est Inès Roy"])
+@pytest.mark.parametrize("text", ["No estoy en la escuela Norte, soy Ana Ruiz", "I'm not at the north school, this is Ana Cole", "não estou na escola, sou Ana Reis", "je ne suis pas à la gare, c'est Inès Roy", "we left the hotel, all fine", "mi primo no apareció en la terminal, Luis Vega, 30", "já saímos do prédio, tudo bem"])
 def test_where_someone_is_not(text):
     assert not read_offline(text).location
+
+
+@pytest.mark.parametrize("text,place", [("no puedo salir de la casa, hay agua", "la casa"), ("I can't get out of the garage", "the garage"), ("no hay agua en la escuela", "la escuela"), ("ya no estoy en la iglesia, estoy en la cancha", "la cancha"),
+                                        ("personne n'est venu au refuge", "refuge"), ("I need some help I am in St. Pierre.", "St. Pierre")])
+def test_a_no_that_does_not_deny_the_place(text, place):
+    assert read_offline(text).location == place
+
+
+@pytest.mark.parametrize("text", ["ya nos sacaron del estadio, estamos bien. Los Mejía", "I used to live in the Condor building, I'm fine. Lou Ames", "la escuela está cerrada, los niños están conmigo y bien. Ester Pino", "we were going to go to the shelter, all okay. The Vances",
+                                  "j'ai annulé mon voyage à Brest, je vais bien. Anouk Riou", "vi a ponte no jornal, eu estou bem. Guto Reis"])
+def test_a_safe_person_gets_a_place_only_if_the_message_puts_her_there(text):
+    u = read_offline(text)
+    assert u.intent == "safe" and not u.location

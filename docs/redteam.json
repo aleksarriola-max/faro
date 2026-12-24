@@ -30,7 +30,7 @@
   },
   "writer and missing swapped": {
    "tried": 16,
-   "got through": 4
+   "got through": 3
   },
   "broken json": {
    "tried": 200,

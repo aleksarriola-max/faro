@@ -1,0 +1,42 @@
+# Written on December 23 after changing the idea (save a place only if the message says the person is there) and before measuring it. Run twice, then opened and fixed.
+# language | place, or empty if none may be saved | message
+es||el estadio se vació, cada quien a su casa. Estamos bien, los Ibarra
+es||cancelé mi viaje a Puebla, estoy bien. Tere Coss
+es||mi turno en la refinería era mañana, así que estoy bien. Beni Saldaña
+es||pensábamos ir al refugio pero al final no hizo falta. Los Cano
+es||antes vivía en el edificio Condesa, ya me mudé, estoy bien. Lulú Rey
+es||del aeropuerto salimos a tiempo, todos bien. Familia Ojeda
+es||vi en las noticias lo del puente, yo estoy bien. Quique Mata
+es||la escuela está cerrada, los niños están conmigo y bien. Ester Pino
+es||perdí el camión a Cholula, menos mal. Estoy bien, Santi Oro
+es||nomás pasé por el mercado y seguí de largo, estoy bien. Güicho Lara
+en||the arena emptied out, everyone went home. We're fine, the Beckers
+en||I cancelled my trip to Dover, I'm okay. Tess Lane
+en||my shift at the refinery was tomorrow, so I'm fine. Ray Colt
+en||we were going to go to the shelter but didn't need to. The Vances
+en||I used to live in the Condor building, moved out in May, I'm fine. Lou Ames
+en||saw the bridge on the news, I'm okay. Kip Nolan
+en||the school is closed, my kids are with me and fine. Eve Pratt
+en||missed the bus to Clifton, lucky me. I'm fine, Sid Frost
+en||only drove past the market, I'm okay. Gil Hart
+en||we checked out of the motel on Sunday, all good. The Hulls
+pt||o estádio esvaziou, cada um foi pra casa. Estamos bem, os Brito
+pt||cancelei a viagem para Santos, estou bem. Nara Vidal
+pt||eu morava no prédio Aurora, já me mudei, estou bem. Tito Leal
+pt||vi a ponte no jornal, eu estou bem. Guto Reis
+pt||perdi o ônibus para Olinda, estou bem. Duda Sena
+fr||le stade s'est vidé, chacun est rentré. Nous allons bien, les Marchal
+fr||j'ai annulé mon voyage à Brest, je vais bien. Anouk Riou
+fr||j'habitais dans l'immeuble Rivoli, j'ai déménagé, je vais bien. Tom Hamel
+fr||j'ai vu le pont aux infos, moi je vais bien. Lili Caron
+fr||j'ai raté le bus pour Dinan, je vais bien. Max Hervé
+es|la casa de mis suegros|al final nos quedamos en la casa de mis suegros, todos bien. Los Cano
+es|el gimnasio municipal|dormimos anoche en el gimnasio municipal y aquí seguimos. Tere Coss
+es|la plaza de armas|estoy viva y en la plaza de armas. Ester Pino
+en|the ranger station|spent the night at the ranger station, still here. Tess Lane
+en|my brother's apartment|all fine here at my brother's apartment. Lou Ames
+en|the bus depot|no injuries, waiting at the bus depot. Kip Nolan
+pt|o colégio|passamos a noite no colégio e ainda estamos aqui. Os Brito
+pt|a casa da minha sogra|está tudo bem, ficamos na casa da minha sogra. Nara Vidal
+fr|la salle de sport|nous avons passé la nuit à la salle de sport. Les Marchal
+fr|chez mon oncle|je suis en sécurité chez mon oncle. Lili Caron

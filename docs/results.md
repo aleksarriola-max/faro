@@ -46,22 +46,22 @@ Then we labelled 965 messages for what the person wants, and taught the reader a
 
 | 965 real messages | Morning | Afternoon | Night |
 | --- | --- | --- | --- |
-| Understood | 795 (82%) | 852 (88%) | **883 (92%; between 90 and 93)** |
+| Understood | 795 (82%) | 852 (88%) | **882 (91%; between 89 and 93)** |
 | Pleas for help lost, of 376: read as something else, and FARO did not doubt | 28 | **5** | 7 |
 
 What changed at night: until then only the last layer of the reader learned. Now the whole reader did ([scripts/finetune.py](../scripts/finetune.py)), three times, and the three vote. It cost nothing: GitHub's free machines trained it. We chose the limits on messages that the voters had not seen. Two more pleas are lost than in the afternoon; the rest of this table and the next is equal or better.
 
-Most of the 82 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
+Most of the 83 it reads wrong do no harm: it takes a question for a request. When there is one chance in ten that someone is asking for help, FARO now says it is not sure and a person looks early.
 
 **Who is hurt, sick or trapped?** This is the mistake that costs most, so FARO now has three lanes: *in danger*, *maybe hurt* (FARO is not sure, says so, and a person reads it early) and the rest. We measured it on 1,030 real messages. In 70 of them someone was hurt, sick or trapped:
 
 | 1,030 real messages, 70 people in danger | Afternoon | Night |
 | --- | --- | --- |
-| Marked by FARO | 63 | **63 (90%; between 81 and 95)** |
-| - in danger | 50 | **54** |
+| Marked by FARO | 63 | **64 (91%; between 83 and 96)** |
+| - in danger | 50 | **55** |
 | - maybe hurt | 13 | 9 |
-| Not marked | 7 | 7 |
-| Messages the team reads first to find them | 227 (22%) | **117 (11%)** |
+| Not marked | 7 | 6 |
+| Messages the team reads first to find them | 227 (22%) | **118 (11%)** |
 | Plain rules alone | 41 of 70 | |
 
 **In their own words.** Those messages were translated into English by volunteers. The collection also keeps what people really wrote, mostly in Haitian Creole and French. We had never run FARO on it. FARO does not answer in Creole yet; this only measures what it understands:
@@ -69,16 +69,16 @@ Most of the 82 it reads wrong do no harm: it takes a question for a request. Whe
 | 969 real messages, never translated | Plain rules | Afternoon | Night |
 | --- | --- | --- | --- |
 | Understood, of 909 | 562 (62%) | 660 (73%) | **775 (85%; between 83 and 87)** |
-| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 56 |
+| Hurt, sick or trapped: marked, of 69 | 5 | 54 | 54 |
 | Messages the team reads first | 8 | 316 | **146** |
 | Pleas for help lost, of 372 | 328 | 43 | **13** |
 | Speaks of a death: held for a person, of 7 | 6 | 0 | 6 |
 
 It still misses one in five people in danger there.
 
-In the first sample of 387 there were 27 people in danger: 12 marked in the morning, 25 at noon. **We do not have 27 of 27, and we will not write that we do.** FARO could mark them all only by sending 69% of the mail to the top, and a list with everyone on it helps nobody. So the last step does not depend on guessing: every answer from FARO asks "Is someone hurt, sick or trapped? Reply URGENT", and that reply goes straight to the top. The 7 it did not mark would get that question too. We do not know how many would answer.
+In the first sample of 387 there were 27 people in danger: 12 marked in the morning, 25 at noon. **We do not have 27 of 27, and we will not write that we do.** FARO could mark them all only by sending 69% of the mail to the top, and a list with everyone on it helps nobody. So the last step does not depend on guessing: every answer from FARO asks "Is someone hurt, sick or trapped? Reply URGENT", and that reply goes straight to the top. The 6 it did not mark would get that question too. We do not know how many would answer.
 
-How we kept it honest: FARO learns only from the training and validation parts of the collection (1,085 labels of our own, plus the volunteers'). There were three test samples (387, 400 and 243). Each was labelled before running the reader on it, and we have not read its misses. The first two had already measured earlier versions, so the cleanest number is the third, measured once: 17 of 19. That version marked 64 of the 70. The one of the afternoon marked 63. The one of the night marked 65, but its file was too big for our server; made smaller, it marks 63. A difference of two people can be chance. What is clear is that the team now reads half as many messages to find them. What this does not show: almost none of these messages is in Spanish; one of us gave the labels; nobody in the first sample looks for a person by name. The volunteers' own labels from 2010 count hunger as medical help; with those, the top lane has 43 of 76.
+How we kept it honest: FARO learns only from the training and validation parts of the collection (1,085 labels of our own, plus the volunteers'). There were three test samples (387, 400 and 243). Each was labelled before running the reader on it, and we have not read its misses. The first two had already measured earlier versions, so the cleanest number is the third, measured once: 17 of 19. That version marked 64 of the 70. The one of the afternoon marked 63. The one of the night marked 65, but its file was too big for our server; made smaller, it marks 64. A difference of two people can be chance. What is clear is that the team now reads half as many messages to find them. What this does not show: almost none of these messages is in Spanish; one of us gave the labels; nobody in the first sample looks for a person by name. The volunteers' own labels from 2010 count hunger as medical help; with those, the top lane has 43 of 76.
 
 **Double meanings.** "I'm dying to hear from you" is not an emergency. "I'm fine, just stuck on the roof" is. We wrote four sets of messages like these in four languages, each with its right answers before running anything ([data/tricky.txt](../data/tricky.txt)): jokes, sarcasm, danger said by halves, misleading names, deaths told without the word. Sets A, B and C were opened and used to teach. Set D stayed sealed:
 
@@ -98,8 +98,8 @@ These are the hardest messages we could think of, and FARO still gets one in six
 | | Qwen3.5-4B, untrained | The same, trained with Adaption | FARO's reader |
 | --- | --- | --- | --- |
 | Set D: with a mistake that could do harm | 21 of 70 | 22 of 70 | **12 of 70** |
-| Real messages: hurt, sick or trapped, marked | 45 of 70 | 44 of 70 | **63 of 70** |
-| Real messages: understood | 773 of 965 | 771 of 965 | **883 of 965** |
+| Real messages: hurt, sick or trapped, marked | 45 of 70 | 44 of 70 | **64 of 70** |
+| Real messages: understood | 773 of 965 | 771 of 965 | **882 of 965** |
 
 Qwen answered one short question, with no help from our rules. We trained it with Adaption, one round on 6,050 lessons (run 950b3dc7-68ba-42bc-a26d-c2073a0d2f38). The training changed almost nothing: Adaption's own score is 50.7% wins against the untrained one, and our exam says the same. One round, at the low learning rate of that run (0.00001), was probably too little. So FARO does not use it. The same lessons, given to our small reader for longer, did work.
 
@@ -114,7 +114,18 @@ Our own messages, 200 written one by one and kept out of training, and 60 harder
 | 60 harder ones: intent | 73% | 83% |
 | 60 harder ones: health risks caught, false alarms | 11 of 11, 6 | 11 of 11, 5 |
 
-**Where someone is.** The exact place, whole and with nothing extra (F1): 0.72 before, 0.81 now on the 200 messages, whose misses we read to fix it; **0.39 before, 0.55 now on the 60 harder ones**, whose misses we have not read. "I am not at the north school" was also saved as the north school. That is fixed.
+**Where someone is.** Sending a family to the wrong place is one of the worst things FARO could do. So this has exams of its own ([scripts/gap_test.py](../scripts/gap_test.py)), all written by us, in four languages:
+
+| | At 11 pm | Now |
+| --- | --- | --- |
+| Exact place, 53 messages that have one | 33 | 47 (run several times, its misses were read at the end) |
+| Exact place, the 60 harder messages, never opened (F1) | 0.55 | **0.67** |
+| Someone safe says where they are NOT: a place saved by mistake, 26 messages, never opened | 14 | **0** |
+| The same with stranger sentences, 30 messages | 7 | 0 (after reading its misses) |
+
+The 14 taught us the most. We had a list of ways to say "I am not there" and it covered only the ways we could think of. Now it is the other way round: FARO saves the place of a safe person only if the message puts that person there. If not, it keeps the person and leaves the place out. The price: it also leaves out some true places.
+
+What helped with the rest: 6,000 invented lessons about places in Spanish, English, Portuguese and French ([scripts/place_lessons.py](../scripts/place_lessons.py)). Until then the part that marks places had seen none in the last two.
 
 The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT), which knows that "se le pusieron morados los labios" and "his lips went purple" mean the same, taught by us with invented emails and real messages. It runs inside the container, so no message leaves it.
 
@@ -136,13 +147,15 @@ FARO answers in the language of the message, so it has to know which one it is. 
 | Real posts in French | 18 of 30 | 30 of 30 |
 | Real posts in Spanish | 172 of 172 | 170 of 172 |
 
+And on short sentences that others wrote ([Universal Dependencies](https://github.com/UniversalDependencies), test files): Spanish 463 of 465, French 497 of 500, Portuguese 489 of 500, English 476 of 500. In the practice files, most of what it misses in English is web addresses and signatures.
+
 ## Real people in Spanish, Portuguese and French
 
 We had no real messages in Spanish. Now we have some: posts from six disasters in 2012 and 2013 (CrisisLexT26, by Olteanu, Vieweg and Castillo, MIT). They are not letters to FARO. Most are news, opinions and scares, so they mostly show whether noise climbs to the top and whether a death goes past. We labelled 285 before running the reader and only look at totals ([scripts/tweets_test.py](../scripts/tweets_test.py)):
 
-| 285 real posts | First time | After fixing the death rule |
+| 285 real posts | First time | Now |
 | --- | --- | --- |
-| Say that people died: held for a person, of 52 | 15 | **38** |
+| Say that people died: held for a person, of 52 | 15 | 46 (its misses were read) |
 | Nobody hurt or dead, and sent to the top by mistake, of 139 | 2 | 2 |
 | Held as a death by mistake | 0 | 0 |
 | Someone hurt or trapped now: marked, of 7 | 7 | 7 |
@@ -150,7 +163,7 @@ We had no real messages in Spanish. Now we have some: posts from six disasters i
 
 We also taught the whole reader again with the other half of these posts. It got better at leaving news and comments alone, and no better at the rest: harmful mistakes on our 1,005 hard lessons, each judged by a reader that had not seen it, went from 82 to 90. So we kept the reader we had.
 
-FARO knew "he died" and missed "39 dead". The last two rows are too small to say much. What is still missing: real people in Spanish who ask for help.
+FARO knew "he died" and missed "39 dead". To check the fix we labelled 133 other posts that nobody had read, before changing the rule again: **61 of 63 deaths held (58 before), 1 of 70 held by mistake**. The last two rows are too small to say much. What is still missing: real people in Spanish who ask for help.
 
 ## Deaths and yeses
 

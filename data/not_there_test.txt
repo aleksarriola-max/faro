@@ -1,0 +1,34 @@
+# A last exam: people who say where they are NOT, or no place at all, and some who do say one. Written on December 23 before opening the misses of data/places_test.txt.
+# language | place, or empty if none may be saved | message
+es||ya nos sacaron del estadio, estamos bien. Los Mejía
+es||me fui de la escuela temprano, estoy bien. Karla Solís
+es||no alcanzamos a llegar al refugio, pero estamos bien. Memo Cruz
+es||no estaba en la fábrica cuando pasó, estoy bien. Lalo Ríos
+es||estuve en el hospital pero ya me dieron de alta, todo bien. Fina Luna
+es||ya no vivo en la colonia Roma, estoy bien. Paco Neri
+es||ni mi esposo ni yo estábamos en la iglesia, estamos bien. Los Prado
+es||ya regresamos del albergue, todo tranquilo. Familia Mora
+en||they moved us out of the arena, we're fine. The Lyles
+en||I walked out of the school before it fell, I'm okay. Zack Dean
+en||we couldn't reach the shelter but we're fine. Nora Penn
+en||I wasn't in the factory when it happened, I'm okay. Bill Sharp
+en||I was in the hospital but they let me go, all good. Fay Lowe
+en||I don't live in Oakdale anymore, I'm fine. Cal Moss
+en||neither of us was in the church, we're fine. The Tates
+en||back from the shelter, everything is calm. The Orrs
+pt||já tiraram a gente do estádio, estamos bem. Os Farias
+pt||fui embora da escola cedo, estou bem. Lia Matos
+pt||não conseguimos chegar no abrigo, mas estamos bem. Beto Luz
+pt||eu não estava na fábrica na hora, estou bem. Zeca Melo
+pt||não moro mais no bairro Floresta, estou bem. Ivo Sales
+fr||on nous a sortis du stade, nous allons bien. Les Picard
+fr||j'ai quitté l'école plus tôt, je vais bien. Noé Marin
+fr||nous n'avons pas pu atteindre le refuge, mais ça va. Lola Denis
+fr||je n'étais pas à l'usine, je vais bien. Guy Leroux
+fr||je n'habite plus à Montfort, je vais bien. Rémi Huet
+es|la bodega|nos sacaron del estadio y nos llevaron a la bodega, estamos bien. Los Mejía
+es|el albergue|no pasó nada, sigo en el albergue. Fina Luna
+en|the arena|not hurt, still in the arena. Zack Dean
+en|my cousin's house|we left the arena and went to my cousin's house, all fine. The Lyles
+pt|o salão paroquial|tiraram a gente do estádio, agora estamos no salão paroquial, tudo bem
+fr|la caserne|nous avons quitté le stade, nous sommes à la caserne, tout va bien
