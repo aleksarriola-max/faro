@@ -5,6 +5,9 @@
 The folder holds real messages from real disasters (Robert Munro, CC BY 4.0, personal data already removed by the author; see scripts/real_test.py).
 We learn from its training split and keep none of the messages: only the weights are in this repository. Without the folder, only our synthetic
 messages are used. Settings for names and places are chosen on data/dev.txt; how much the real messages count, on our labels in data/real_labels.txt.
+
+  FARO_E5_DIR=model/tuned python scripts/train_heads.py --tuned model/tuned     after scripts/finetune.py final: that file already brings its own
+                                                                               answers for intent, danger and death; only names and places are learned here
 """
 import csv
 import json
@@ -118,11 +121,12 @@ for n, r in enumerate(rows):
     W.append(word_matrix(text, words).astype(np.float16)), yt.extend(TAGS.index(t) for t in tags), seqs.append([TAGS.index(t) for t in tags])
 print(f"encoded {len(rows)} messages in {time.time() - t0:.0f} s", flush=True)
 S, W, yt = np.stack(S), np.concatenate(W).astype(np.float32), np.array(yt)
+tuned = Path(sys.argv[2]) if sys.argv[1:2] == ["--tuned"] else None
 dev = [x.split("|", 1) for x in (ROOT / "data/dev.txt").read_text().splitlines() if x and x[0] != "#"]
 D = np.stack([encode(t)[0] for _, t in dev])
 yd = np.array([INTENTS.index(i) for i, _ in dev])
 best = None
-for C in (1, 3, 10, 30, 100, 300):
+for C in (1,) if tuned else (1, 3, 10, 30, 100, 300):
     m = LogisticRegression(C=C, max_iter=4000, class_weight="balanced").fit(S, yi)
     s = (m.predict(D) == yd).mean()
     print(f"intent C={C}: development {s:.3f}", flush=True)
@@ -130,9 +134,9 @@ for C in (1, 3, 10, 30, 100, 300):
         best = s, m
 m = best[1]
 risk = LogisticRegression(C=10, max_iter=4000, class_weight="balanced").fit(S, yr)
-if len(sys.argv) > 1:
+if len(sys.argv) > 1 and not tuned:
     m, risk = with_real_messages(Path(sys.argv[1]), S, np.array(yi), np.array(yr))
-death = death_head(Path(sys.argv[1]) if len(sys.argv) > 1 else None, S)
+death = None if tuned else death_head(Path(sys.argv[1]) if len(sys.argv) > 1 else None, S)
 tag = LogisticRegression(C=1, max_iter=300).fit(W, yt)
 trans, start = np.ones((7, 7)), np.ones(7)
 for q in seqs:
@@ -145,7 +149,8 @@ for b, t in enumerate(TAGS):
         start_ok = [a for a, u in enumerate(TAGS) if u[2:] == t[2:]]
         trans[[a for a in range(7) if a not in start_ok], b] = -99
 prior = np.log(np.bincount(yt, minlength=7) / len(yt))
-np.savez_compressed(HEADS, intent_w=m.coef_.T.astype(np.float16), intent_b=m.intercept_.astype(np.float32), death_w=death.coef_.T.astype(np.float16), death_b=death.intercept_.astype(np.float32), risk_w=risk.coef_.T.astype(np.float16), risk_b=risk.intercept_.astype(np.float32),
+sentence = dict(np.load(tuned / "sentence_heads.npz")) if tuned else {f"{n}_{k}": v for n, x in (("intent", m), ("risk", risk), ("death", death)) for k, v in (("w", x.coef_.T), ("b", x.intercept_))}
+np.savez_compressed(HEADS, **{k: v.astype(np.float16 if k[-1] == "w" else np.float32) for k, v in sentence.items()},
                     tag_w=tag.coef_.T.astype(np.float16), tag_b=(tag.intercept_ - 0.5 * prior).astype(np.float32), trans=(0.5 * trans).astype(np.float32),
                     start=np.where([t[0] == "I" for t in TAGS], -99, 0.5 * np.log(start / start.sum())).astype(np.float32))
 print(f"wrote {HEADS.name}, {HEADS.stat().st_size // 1024} KB, {time.time() - t0:.0f} s")

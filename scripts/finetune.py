@@ -2,7 +2,8 @@
 
   python scripts/finetune.py REAL_FOLDER fold --k 0 --base small --lr 3e-5 --epochs 4 --out p.json    learn on 4 parts of 5, answer the fifth
   python scripts/finetune.py REAL_FOLDER compare p*.json                                             totals only, next to the frozen reader
-  python scripts/finetune.py REAL_FOLDER final --lr 3e-5 --epochs 4 --out model/tuned                learn on everything and write the ONNX
+  python scripts/finetune.py REAL_FOLDER member --lr 3e-5 --epochs 4 --seed 1 --out m1.pt             one voter, taught with everything
+  python scripts/finetune.py REAL_FOLDER merge m1.pt m2.pt m3.pt --out model/tuned                   all voters in one ONNX file
 
 Lessons: our invented emails, sayings, deaths and pairs, the opened parts of data/tricky.txt, and real disaster messages (Robert Munro, CC BY 4.0)
 in English and in the writer's own words, mostly Haitian Creole and French. The messages stay out of this repository.
@@ -237,39 +238,59 @@ def compare(a):
             print("  " + " | ".join(out))
 
 
-def final(a):
+def member(a):
+    """One voter: learn on everything and keep what changed. The word table never changes, so it is not saved."""
     import torch
-    from onnxruntime.quantization import QuantType, quantize_dynamic
     tok, model = net(a.base)
     learn(tok, model, lessons(a.folder), a)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
+    hard = [r["text"] for r in lessons(a.folder) if r["source"] == "hard"][::4]
+    _, p = answers(tok, model, [{"text": t, "tags": None} for t in hard])
+    torch.save({"state": {k: v.half() if v.is_floating_point() else v for k, v in model.state_dict().items() if "enc.embeddings" not in k}, "check": p}, a.out)
 
-    class Body(torch.nn.Module):
+
+def merge(a):
+    """All the voters and the untouched reader (it marks names and places) in one file. They share the word table, so each voter adds only 21 MB."""
+    import copy
+
+    import onnxruntime as ort
+    import torch
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+    tok, first = net(a.base)
+    first.eval()
+    voters, checks = [], []
+    for f in sorted(a.files):
+        x, m = torch.load(f, weights_only=False), copy.deepcopy(first)
+        lost = m.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in x["state"].items()}, strict=False)
+        assert all("enc.embeddings" in k for k in lost.missing_keys) and not lost.unexpected_keys
+        m.enc.embeddings = first.enc.embeddings
+        voters.append(m.eval()), checks.append(x["check"])
+
+    class All(torch.nn.Module):
         def __init__(self):
             super().__init__()
-            self.enc = model.enc
+            self.first, self.voters = first.enc, torch.nn.ModuleList(m.enc for m in voters)
 
         def forward(self, input_ids, attention_mask):
-            return self.enc(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+            seen = [m(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state for m in self.voters]
+            mask = attention_mask[..., None].float()
+            v = torch.stack([(h * mask).sum(1) / mask.sum(1) for h in seen], 1)
+            return self.first(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state, v / v.norm(dim=-1, keepdim=True)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
     e = tok(["query: hola", "query: the water is rising"], padding=True, return_tensors="pt")
     ax = {0: "batch", 1: "words"}
-    torch.onnx.export(Body().eval(), (e["input_ids"], e["attention_mask"]), str(out / "full.onnx"), input_names=["input_ids", "attention_mask"], output_names=["last_hidden_state"],
-                      dynamic_axes={"input_ids": ax, "attention_mask": ax, "last_hidden_state": ax}, opset_version=17, dynamo=False)
+    torch.onnx.export(All().eval(), (e["input_ids"], e["attention_mask"]), str(out / "full.onnx"), input_names=["input_ids", "attention_mask"], output_names=["last_hidden_state", "votes"],
+                      dynamic_axes={"input_ids": ax, "attention_mask": ax, "last_hidden_state": ax, "votes": {0: "batch"}}, opset_version=17, dynamo=False)
     quantize_dynamic(str(out / "full.onnx"), str(out / "model_quantized.onnx"), weight_type=QuantType.QInt8, per_channel=True, reduce_range=True)
     (out / "full.onnx").unlink()
     tok.backend_tokenizer.save(str(out / "tokenizer.json"))
-    h = {f"{n}_{k}": getattr(getattr(model, n), "weight" if k == "w" else "bias").detach().numpy().T * (SCALE if k == "w" else 1) for n in ("intent", "risk", "death") for k in "wb"}
+    h = {f"{n}_{k}": np.stack([getattr(getattr(m, n), "weight" if k == "w" else "bias").detach().numpy().T * (SCALE if k == "w" else 1) for m in voters]) for n in ("intent", "risk", "death") for k in "wb"}
     np.savez_compressed(out / "sentence_heads.npz", **{k: v.astype(np.float32) for k, v in h.items()})
-    import onnxruntime as ort
-    check, run = [r["text"] for r in lessons(a.folder) if r["source"] == "hard"][::4], ort.InferenceSession(str(out / "model_quantized.onnx"))
-    gap = []
-    for t in check:  # what the small file answers against what the full model answers
+    run, gap = ort.InferenceSession(str(out / "model_quantized.onnx")), []
+    for i, t in enumerate(r["text"] for r in [r for r in lessons(a.folder) if r["source"] == "hard"][::4]):  # small file against full model
         e = tok(["query: " + t], truncation=True, max_length=128, return_tensors="np")
-        v = run.run(None, {k: e[k].astype(np.int64) for k in ("input_ids", "attention_mask")})[0][0].mean(0)
-        v /= np.linalg.norm(v)
-        z = 1 / (1 + np.exp(-(v @ h["risk_w"] + h["risk_b"])))
-        gap.append(abs(float(z[0]) - answers(tok, model, [{"text": t, "tags": None}])[1][0, 6]))
+        v = run.run(["votes"], {k: e[k].astype(np.int64) for k in ("input_ids", "attention_mask")})[0][0]
+        gap += [abs(1 / (1 + np.exp(-float((v[k] @ h["risk_w"][k] + h["risk_b"][k]).item()))) - checks[k][i, 6]) for k in range(len(voters))]
     print(f"danger, small file against full model: middle gap {np.median(gap):.3f}, 95% under {np.quantile(gap, 0.95):.3f}", flush=True)
     for f in sorted(out.iterdir()):
         print(f.name, f.stat().st_size, hashlib.sha256(f.read_bytes()).hexdigest(), flush=True)
@@ -277,18 +298,19 @@ def final(a):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("folder", type=Path)
-ap.add_argument("action", choices=["fold", "compare", "final"])
+ap.add_argument("action", choices=["fold", "compare", "member", "merge"])
 ap.add_argument("files", nargs="*")
 ap.add_argument("--k", type=int, default=0)
 ap.add_argument("--base", choices=list(BASES), default="small")
 ap.add_argument("--lr", type=float, default=3e-5)
 ap.add_argument("--epochs", type=int, default=4)
+ap.add_argument("--seed", type=int, default=7)
 ap.add_argument("--out", default="p.json")
 if __name__ == "__main__":
     args = ap.parse_args()
-    random.seed(7)
+    random.seed(args.seed)
     if args.action != "compare":
         import torch
-        torch.manual_seed(7)
+        torch.manual_seed(args.seed)
         torch.set_num_threads(4)
-    {"fold": do_fold, "compare": compare, "final": final}[args.action](args)
+    {"fold": do_fold, "compare": compare, "member": member, "merge": merge}[args.action](args)

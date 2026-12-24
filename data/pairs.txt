@@ -276,3 +276,140 @@ other|-|0|c'est vrai qu'il y aura une réplique demain ?
 medical|+|0|le cœur de mon père s'emballe, il est tout gris
 safe|-|0|mon cœur s'emballe quand je pense à vous, je vais bien
 safe|-|0|j'habite rue du Cimetière, au 3, je vais bien
+other|-|1|we buried him under the mango tree this morning
+safe|-|0|we buried the food box under the mango tree so nobody takes it
+other|-|1|I had to identify him by his watch
+safe|-|0|I found him by his red hat, he is with me now
+other|-|1|there is an empty chair at our table now
+other|-|1|they stopped the massage after forty minutes
+other|-|1|she went in the night, holding my hand, very quiet
+safe|-|0|she went to sleep holding my hand, very quiet, all good
+other|-|1|the priest came for my husband, it is over
+safe|-|0|the priest came with bread for everybody, we are fine
+other|-|1|I need to know where to send my mother's body
+search|-|0|I need to know where they sent my mother, June Abbott, 80
+other|-|1|my boy won't be coming home
+safe|-|0|my boy won't be coming home tonight, he sleeps at the shelter
+other|-|1|dad is with the Lord now
+safe|-|0|dad is with the pastor now, helping with the blankets
+other|-|1|how do we get a coffin here with the road closed?
+help|-|0|how do we get water here with the road closed?
+other|-|1|only the dog came out of that house
+safe|-|0|only the dog got wet, we came out dry
+other|-|1|we said goodbye to her on Saturday, thank you for the flowers
+other|-|1|the little one did not wake up from the cold
+safe|-|0|the little one did not wake up with the noise, sleeps like a log
+other|-|1|enterramos a mi compadre en el patio porque no hay paso
+safe|-|0|enterramos los papeles en el patio para que no se mojen
+other|-|1|lo reconocí por los zapatos
+safe|-|0|lo reconocí por la voz, ya está conmigo
+other|-|1|ya no hay prisa por mi mamá, gracias de todos modos
+safe|-|0|ya no hay prisa, mi mamá ya comió, gracias
+other|-|1|mi nieto no pasó de anoche
+safe|-|0|mi nieto no durmió anoche por los truenos, está bien
+other|-|1|vino el padre a darle los óleos y ahí quedó
+other|-|1|Diosito me lo recogió
+safe|-|0|mi cuñado me lo recogió de la escuela, ya está en casa
+other|-|1|¿a quién le aviso para que se lleven el cuerpo de mi vecino?
+help|-|0|¿a quién le aviso para que se lleven la basura? ya huele
+other|-|1|me falta uno de mis hijos y ya sé que no va a volver
+search|-|0|me falta uno de mis hijos, ayúdenme a encontrarlo, Saúl Rey, 8
+other|-|1|hoy cumpliría cincuenta, el agua no lo dejó
+other|-|1|ya le prendimos su veladora a mi hermana
+safe|-|0|prendimos veladoras porque no hay luz, estamos bien
+other|-|1|le pararon las maniobras, no reaccionó
+other|-|1|a mi señora la velamos en la cancha
+safe|-|0|a mi señora la vacunaron en la cancha, todo bien
+other|-|1|não deu tempo de salvar meu pai
+safe|-|0|não deu tempo de salvar o sofá, mas estamos bem
+other|-|1|o enterro do meu sobrinho é amanhã às dez
+other|-|1|ela descansou, já não sofre mais
+safe|-|0|ela descansou bastante e já está de pé
+other|-|1|encontraram meu primo sem vida
+safe|-|0|encontraram meu primo dormindo no ônibus
+other|-|1|on l'a enterrée hier avec sa robe bleue
+safe|-|0|on l'a retrouvée hier avec sa robe bleue, elle va bien
+other|-|1|son cœur a lâché dans l'ambulance
+safe|-|0|le frein a lâché dans la côte, plus de peur que de mal
+other|-|1|il ne reviendra plus, prévenez sa femme
+safe|-|0|il ne reviendra pas ce soir, prévenez sa femme, il dort chez nous
+medical|+|0|she keeps saying she is cold but her skin is like fire
+medical|+|0|he has not peed all day and he sleeps too much
+safe|-|0|he slept all day, he worked the night shift
+help|+|0|the generator is in the kitchen with us because of the rain
+safe|-|0|the generator is outside, far from the window, like they told us
+medical|+|0|her fingers went white and hard from the snow
+safe|-|0|her fingers are white from the flour, we are baking
+help|+|0|the candle fell on the curtain, we got out but grandpa went back in
+safe|-|0|grandpa went back in for his hat when it was all over, no harm
+medical|+|0|the cut on his foot smells and there is a red line going up
+safe|-|0|the cut on his foot closed well, he walks fine
+help|+|0|a man here follows my daughter to the toilets every night
+safe|-|0|a volunteer walks my daughter to the toilets every night, so kind
+medical|+|0|since the bump he asks me the same thing again and again
+medical|+|0|I haven't had my dialysis since Thursday
+safe|-|0|I had my dialysis today, the bus came on time
+help|+|0|we can hear them tapping but the slab is too heavy
+help|+|0|the tree is on the car and she is still in the seat
+safe|-|0|the tree is on the car, but it was parked, nobody inside
+other|+|0|nobody would notice if I walked into the river tonight
+safe|-|0|we walked along the river tonight, it is calm again
+medical|+|0|she ate the seafood and now her throat is closing
+medical|+|0|tiene moretones que no le vi ayer y le duele la panza
+safe|-|0|tiene panza llena y sueño, todo bien
+medical|+|0|ya van tres veces que vomita verde
+medical|+|0|le pusieron torniquete con un cinturón y sigue saliendo
+safe|-|0|le puse el cinturón y ya vamos saliendo, bien todos
+help|+|0|metimos el anafre al cuarto por el frío y mis hijas están muy dormidas
+safe|-|0|sacamos el anafre al patio y cenamos rico
+help|+|0|la cuarteadura crece y mi suegro no se quiere salir
+safe|-|0|la cuarteadura es vieja, ya la revisó protección civil
+medical|+|0|se le hundió la mollera a la bebé
+medical|+|0|la mordió el perro en la cara y nadie nos abre
+safe|-|0|el perro no muerde, vino con nosotros, todos bien
+help|+|0|mi papá se quedó arriba del árbol, ya no contesta el grito
+safe|-|0|mi papá se quedó arriba cuidando la casa, contesta el radio
+help|+|0|hay un señor que se mete a las tiendas de campaña de las niñas
+medical|+|0|mi esposo ve doble desde el golpe
+medical|+|0|sin mi diálisis desde el martes, ya me hinché
+help|+|0|ando pensando en ya no despertar mañana
+safe|-|0|ando pensando en no despertarme temprano mañana, qué descanso
+medical|+|0|le salió espuma por la boca y tembló todo
+safe|-|0|salió espuma del jabón por todos lados, los niños felices
+medical|+|0|tá com o pé preto e não sente nada
+medical|+|0|ela não para de tremer e já não fala coisa com coisa
+safe|-|0|a casa parou de tremer, já estamos falando com todos
+help|+|0|o carro caiu no córrego com a família dentro
+safe|-|0|o carro caiu no buraco, mas todo mundo desceu bem
+medical|+|0|la petite a avalé de l'eau et elle respire vite
+help|+|0|on a allumé le barbecue dans la chambre, ma femme vomit
+safe|-|0|on a allumé le barbecue dehors, on mange bien
+medical|+|0|sa jambe a gonflé et devient noire
+help|+|0|il n'ouvre plus sa porte depuis trois jours, on sent le gaz
+help|-|0|four of us, one mat
+help|-|0|the baby wears a towel because there is nothing else
+help|-|0|we boil the river and drink that
+help|-|0|every truck goes past our street
+help|-|0|is there a place for eleven tonight? the tent flew away
+safe|-|0|there is a place for all eleven of us tonight, thank you
+help|-|0|my chair does not go over the mud, I am on the third day here
+help|-|0|the last candle is burning
+help|-|0|the kids ask me what is for dinner and I change the subject
+help|-|0|somos nueve en un cuarto y llueve adentro
+help|-|0|le estoy dando agua con azúcar a la niña porque no hay otra cosa
+help|-|0|todos los camiones pasan de largo por aquí
+help|-|0|ya nos comimos lo de la semana
+safe|-|0|ya nos comimos lo que trajeron, muy rico, gracias
+help|-|0|dormimos en el camión, la casa ya no es casa
+help|-|0|mis hijos andan descalzos desde el lunes
+help|-|0|si pasan por aquí, acuérdense de los de la loma
+help|-|0|estamos bebendo água da chuva
+help|-|0|ninguém passou aqui no fim da rua ainda
+help|-|0|on dort dehors depuis lundi avec ma mère
+help|-|0|personne n'est encore venu dans notre quartier
+offer|-|0|my garage is dry and has a heater, it is yours
+offer|-|0|I drive a bus for a living and I am off this week
+offer|-|0|en mi casa caben seis, traigan nomás su ropa
+offer|-|0|soy electricista y ando libre, digan dónde
+offer|-|0|minha cozinha está aberta, cabem vinte
+offer|-|0|j'ai un tracteur et du temps

@@ -1,40 +1,75 @@
-# Train the reader that FARO uses, on every lesson, and publish it as a release file. By hand, free.
+# Train the reader that FARO uses and publish it as a release file. By hand, free. Three voters learn on every lesson; with folds, each lesson is
+# also answered by voters that never saw it, to choose limits (numbers only in the log).
 name: reader
 on:
   workflow_dispatch:
     inputs:
-      tag: { description: "release name, for example reader-2", required: true }
-      folds: { description: "finetune run id, to print its answers (numbers only) and choose limits", default: "" }
+      tag: { description: "release name, for example reader-3", required: true }
 permissions: { contents: read }
 jobs:
-  answers:
-    if: inputs.folds != ''
+  fold:
     runs-on: ubuntu-latest
-    permissions: { actions: read }
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4]
+        how: ["--lr 3e-5 --epochs 4 --seed 1", "--lr 8e-5 --epochs 6 --seed 2", "--lr 5e-5 --epochs 5 --seed 3"]
     steps:
+      - &code { uses: actions/checkout@v4 }
+      - &python { uses: actions/setup-python@v5, with: { python-version: "3.13" } }
+      - &install
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers onnx -r requirements-dev.txt
+          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
+      - env: { HOW: "${{ matrix.how }}", K: "${{ matrix.k }}" }
+        run: python scripts/finetune.py /tmp/real fold $HOW --k "$K" --out "p-${{ strategy.job-index }}.json"
+      - uses: actions/upload-artifact@v4
+        with: { name: "p-${{ strategy.job-index }}", path: "p-*.json" }
+  answers:
+    needs: fold
+    runs-on: ubuntu-latest
+    steps:
+      - *code
       - uses: actions/download-artifact@v4
-        with: { merge-multiple: true, run-id: "${{ inputs.folds }}", github-token: "${{ github.token }}" }
+        with: { merge-multiple: true, pattern: "p-*" }
       - run: |
+          pip install -q -r requirements-dev.txt
+          python scripts/finetune.py /tmp compare p-*.json
           python3 - <<'P'
           import base64, glob, json, zlib
-          out = [{"name": x["name"], "k": x["k"], "n": len(x["rows"]), "new": [[round(v, 3) for v in r] for r in x["new"]]} for x in map(json.loads, map(lambda f: open(f).read(), sorted(glob.glob("p-*.json"))))]
+          short = lambda rows: [[round(v, 3) for v in r] for r in rows]
+          out = [{"name": x["name"], "k": x["k"], "n": len(x["rows"]), "new": short(x["new"]), "old": short(x["old"]) if "3e-05" in x["name"] else None} for x in (json.load(open(f)) for f in sorted(glob.glob("p-*.json")))]
           s = base64.b64encode(zlib.compress(json.dumps(out).encode(), 9)).decode()
           for i in range(0, len(s), 4000):
               print("OOF", s[i:i + 4000])
           P
-  train:
+  member:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      matrix:
+        how: ["--lr 3e-5 --epochs 4 --seed 1", "--lr 8e-5 --epochs 6 --seed 2", "--lr 5e-5 --epochs 5 --seed 3"]
+    steps:
+      - *code
+      - *python
+      - *install
+      - env: { HOW: "${{ matrix.how }}" }
+        run: python scripts/finetune.py /tmp/real member $HOW --out "m-${{ strategy.job-index }}.pt"
+      - uses: actions/upload-artifact@v4
+        with: { name: "m-${{ strategy.job-index }}", path: "m-*.pt" }
+  merge:
+    needs: member
+    runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q transformers onnx -r requirements-dev.txt
-          git clone -q --depth 1 https://github.com/rmunro/disaster_response_messages /tmp/real
-          python scripts/finetune.py /tmp/real final --base small --lr 8e-5 --epochs 6 --out /tmp/tuned
+      - *code
+      - *python
+      - *install
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true, pattern: "m-*" }
+      - run: python scripts/finetune.py /tmp/real merge m-*.pt --out /tmp/tuned
       - env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
         run: |
           gh release create "$TAG" /tmp/tuned/* --prerelease --title "FARO's reader, $TAG" --notes "multilingual-e5-small (MIT, intfloat) taught by FARO with invented emails and real disaster messages (Robert Munro, CC BY 4.0). Weights only: no message is inside. How it was trained and measured: scripts/finetune.py and docs/results.md."
