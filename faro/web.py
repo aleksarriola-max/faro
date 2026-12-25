@@ -477,7 +477,7 @@ def lost_child(body: Story, request: Request, lang: str = "en"):
     place, steps = lost.Place(understander), []
     for m in body.letters:
         out = place.sign() if m.who == "team" else place.write(m.who, m.text)
-        steps.append({"mail": lost.emails(place, out), "board": place.board(lang), "checks": place.checks(lang), "state": place.links[-1]["state"] if place.links else ""})
+        steps.append({"mail": lost.emails(place, out), "board": place.board(lang), "checks": place.checks(lang), "kept": place.kept(lang), "state": place.links[-1]["state"] if place.links else ""})
     return {"steps": steps}
 
 

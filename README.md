@@ -1,15 +1,17 @@
 # FARO
 
-**Felipe is lost. His mom is 200 meters away. FARO finds them with two emails, and never shows anyone where he is.**
+**Felipe is lost. His mom is 200 meters away. A stranger posts "I found Felipe". She sees the post, and only she learns where he is.**
 
-![A mall seen from above, with a crowd between Felipe and his mom. A guard sees four checks and one button: yes, tell her where he is.](docs/lost.jpg)
+![Two phones and a mall seen from above. On the left, the post about Felipe and what FARO keeps secret. On the right, his mom searches the posts and finds him.](docs/lost.jpg)
 
 A fire in a mall. A mother and her son come out through different doors. A stranger finds the boy. She lost her phone.
 
-1. **The stranger writes:** "I found a boy. His name is Felipe." FARO says: stay there, tell a guard.
-2. **Everyone sees the notice:** "Someone found Felipe, 6." Nobody sees where. The mother must be able to know, even if she never wrote.
-3. **She writes from any phone.** FARO asks what only the family knows: the name he said, and his clothes. That was never on the notice.
-4. **A guard reads it and says yes.** Only then does she get the place.
+1. **The stranger posts,** like on any social network: "I found a boy. His name is Felipe." He writes everything he knows.
+2. **FARO publishes only the safe part:** "Someone found Felipe, 6. Central Mall." The exact place, the clothes and the name of the family stay secret.
+3. **His mom searches** by words or by what is near, from any phone, and touches "This is my family". FARO asks what was not in the post.
+4. **A guard reads it and says yes.** Only then does she get the place, and the two can write to each other.
+
+The posts on the page are made up, and yours is seen only by you. Before opening it to real posts, somebody has to look after them.
 
 It is the same for a grandfather who can't find his way home, or a child who can't say a name. And in an earthquake, for many families at once.
 

@@ -95,3 +95,19 @@ def test_the_page_plays_the_same_story():
     assert c.post("/api/lost", json={"letters": said}).status_code == 403
     steps = c.post("/api/lost?lang=en", json={"letters": said}, headers=h).json()["steps"]
     assert [s["state"] for s in steps] == ["", "asking", "ready", "signed"] and "north entrance" in steps[3]["mail"]["family"] and "north" not in json.dumps([s["mail"].get("family") for s in steps[:3]])
+
+
+def test_after_the_yes_they_can_write_to_each_other_and_not_before():
+    f, l, clothes, _ = FELIPE["en"]
+    p, _ = talk(("man", f), ("mom", l))
+    assert "man" not in p.write("mom", "where exactly are you standing? tell me please")  # no contact before a person says yes
+    p.write("mom", clothes)
+    p.sign()
+    out = p.write("mom", "I'm coming. I have a green dress.")
+    assert "Daniela writes to you" in out["man"][0] and "green dress" in out["man"][1]
+    assert "> ok, we wait here" in p.write("man", "ok, we wait here")["mom"]
+
+
+def test_what_is_not_published_is_told_to_the_finder():
+    p, _ = talk(("man", FELIPE["es"][0]))
+    assert p.kept("es") == ["el lugar exacto", "el nombre de su familia", "la ropa"]

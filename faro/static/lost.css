@@ -3,19 +3,16 @@
 #lost>*{max-width:none!important}
 #lost h1{font-size:clamp(1.9rem,min(3.6vw,6.5vh),3.3rem);max-width:none;margin-bottom:.5rem}
 #lost .head p{max-width:none;font-size:clamp(1rem,1.3vw,1.2rem)}
-#lost .scene{display:grid;grid-template-columns:minmax(15rem,20rem) minmax(0,1fr) minmax(15rem,20rem);gap:clamp(1rem,2.5vw,2.5rem);align-items:start;margin:1.4rem 0 1rem}
-.cell{background:#f5f8f8;color:var(--ink);border:9px solid #08131b;border-radius:30px;padding:.8rem 1rem 1rem;min-height:21rem;display:flex;flex-direction:column;gap:.7rem;transition:opacity .4s}
+#lost .scene{display:grid;grid-template-columns:minmax(15rem,20rem) minmax(0,1fr) minmax(17rem,24rem);gap:clamp(1rem,2.5vw,2.5rem);align-items:start;margin:1.4rem 0 1rem}
+.cell{background:#f5f8f8;color:var(--ink);border:9px solid #08131b;border-radius:30px;padding:.8rem 1rem 1rem;min-height:21rem;display:flex;flex-direction:column;gap:.7rem;}
 .cell h2{font-size:1rem;margin:0;padding-bottom:.5rem;border-bottom:1px solid #dbe5e8;letter-spacing:0}
-.cell.idle{opacity:.55}
 .cell .said{margin:0;align-self:flex-end;background:var(--sea);border-radius:14px 14px 2px 14px;padding:.55rem .8rem;font-size:.98rem;line-height:1.35}
 .cell .got{white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.4;max-height:14rem;overflow-y:auto}
 .cell textarea{width:100%;min-height:7.5rem;border:2px solid var(--line);border-radius:6px;padding:.6rem;font:inherit;font-size:1.05rem;line-height:1.4;color:inherit;background:#fff;resize:vertical}
 .cell textarea.short{min-height:3.4rem}
 .cell .big,#team .big{border:0;font:inherit;font-weight:600;cursor:pointer;width:100%}
 .middle{display:grid;gap:.8rem;position:relative}
-#notice{margin:0;min-height:3.6rem;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--beam);color:var(--ink);font-weight:600;font-size:clamp(1rem,1.35vw,1.25rem);line-height:1.25;padding:.5rem 1rem;border-radius:4px}
-#notice.off{background:#1c4463;color:#c9dce6;font-weight:400}
-#floor{display:block;width:100%;aspect-ratio:100/66}
+#floor{display:block;width:100%;aspect-ratio:100/88}
 #team:empty{display:none}
 #team{background:#fff;color:var(--ink);padding:1rem 1.2rem;border-radius:4px;position:absolute;left:50%;bottom:1.2rem;transform:translateX(-50%);width:min(24rem,92%);box-shadow:0 12px 40px rgba(4,14,22,.6)}
 #team h2{font-size:1.15rem;margin:0 0 .5rem;letter-spacing:0}
@@ -26,4 +23,19 @@
 .after p{margin:0;color:#bcd2de}
 .after button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:.6rem 0;cursor:pointer}
 #many{background:#0c1a22;color:#fff;padding-bottom:2.5rem!important}
-@media (max-width:1000px){#lost .scene{grid-template-columns:minmax(0,1fr)}.cell.idle{display:none}.cell{min-height:0}.middle{order:-1}#team{position:static;transform:none;width:auto}#floor{aspect-ratio:100/52}}
+.cell h3{font-size:.95rem;margin:.2rem 0 -.3rem;color:var(--soft);font-weight:600}
+.cell .secret{margin:0;font-weight:600}
+.cell input[type=search]{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:.55rem 1rem}
+.chips{display:flex;gap:.5rem}
+.chips button{font:inherit;font-size:.98rem;color:inherit;background:none;border:1px solid var(--ink);border-radius:99px;padding:.3rem .9rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.list{display:flex;flex-direction:column;gap:.7rem;height:22rem;overflow-y:auto;padding-right:.3rem}
+.post{border-left:6px solid var(--line);background:#fff;padding:.7rem .9rem}
+.post.found{border-color:var(--beam)}
+.post p{margin:0;font-weight:600;line-height:1.3}
+.post small{display:block;color:var(--soft);font-size:.95rem;margin:.2rem 0 .1rem}
+.post .act{font:inherit;font-size:1rem;font-weight:600;color:inherit;background:none;border:2px solid var(--ink);border-radius:4px;padding:.35rem .8rem;margin-top:.45rem;cursor:pointer}
+.post.found .act{background:var(--beam);border-color:var(--beam)}
+.cell .link{align-self:flex-start;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.2rem 0;cursor:pointer}
+.cell .hint{margin:0;background:var(--sea);padding:.6rem .8rem;border-radius:4px}
+@media (max-width:1000px){#lost .scene{grid-template-columns:minmax(0,1fr)}.cell{min-height:0}.list{height:auto;max-height:24rem}#team{position:static;transform:none;width:auto}#floor{aspect-ratio:100/52}}

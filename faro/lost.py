@@ -46,7 +46,7 @@ _NOT_NAMES = {"no", "si", "yes", "el", "la", "un", "una", "the", "estoy", "estam
 W = {
     "es": {"kid": "el niño o la niña", "boy": "el niño", "girl": "la niña", "adult": "la persona", "a_kid": "Un niño o una niña", "a_boy": "Un niño", "a_girl": "Una niña", "a_adult": "Una persona", "years": "{n} años", "about": "de unos {n} años",
            "stay": "Gracias. Quédate con {who} donde están. No vayan a otro lugar.", "tell": "Avisa ya a un guardia, a un empleado o a la policía.",
-           "seen": "Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "got": "Esto entendí:", "l_who": "- encontraste a: {x}", "l_kin": "- busca a: {x}", "l_wear": "- ropa: {x}", "l_place": "- lugar: {x}",
+           "seen": "Ya lo publiqué. Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "relay_f": "{kin} te escribe:", "relay_l": "Quien está con {who} te escribe:", "sent": "Ya se lo mandé.", "k_place": "el lugar exacto", "k_kin": "el nombre de su familia", "k_wear": "la ropa", "got": "Esto entendí:", "l_who": "- encontraste a: {x}", "l_kin": "- busca a: {x}", "l_wear": "- ropa: {x}", "l_place": "- lugar: {x}",
            "need": "Me falta: {x}. Contéstame. Lo guardo en secreto. Así sé quién es la familia de verdad.", "n_kin": "cómo se llama su mamá o su papá", "n_kin_a": "el nombre de alguien de su familia", "n_wear": "qué ropa lleva", "n_place": "dónde están", "and": " y ",
            "seek": "Busco a {who} contigo. Nadie ha escrito todavía de alguien así.", "seek_tell": "Avisa ya a un guardia o a la policía.", "phone": "¿Este teléfono es de otra persona? Quédate cerca. Aquí te contesto.",
            "maybe": "Quizá alguien encontró a {who}. Primero necesito saber que eres su familia.", "q_kin": "¿Cómo se llaman su mamá y su papá?", "q_kin_a": "¿Cómo se llaman las personas de su familia?", "q_wear": "¿Qué ropa llevaba {who}?",
@@ -59,7 +59,7 @@ W = {
            "c_name": "El nombre es igual", "c_age": "La edad es igual", "c_kin": "Sabe el nombre que dijo {who}", "c_wear": "Sabe qué ropa lleva", "c_no_kin": "No sabemos el nombre de su familia", "c_no_wear": "No sabemos qué ropa lleva", "help": "Escribe qué pasa. Por ejemplo: «Encontré a un niño. Se llama Felipe». O: «Busco a mi hijo Felipe, 6 años. Soy Daniela»."},
     "en": {"kid": "the child", "boy": "the boy", "girl": "the girl", "adult": "this person", "a_kid": "A child", "a_boy": "A boy", "a_girl": "A girl", "a_adult": "A person", "years": "{n} years old", "about": "about {n} years old",
            "stay": "Thank you. Stay with {who} where you are. Do not go to another place.", "tell": "Tell a guard, a worker or the police now.",
-           "seen": "Everyone can see that someone found {who}. Nobody can see where.", "got": "This is what I understood:", "l_who": "- you found: {x}", "l_kin": "- looking for: {x}", "l_wear": "- clothes: {x}", "l_place": "- place: {x}",
+           "seen": "I posted it. Everyone can see that someone found {who}. Nobody can see where.", "relay_f": "{kin} writes to you:", "relay_l": "The person with {who} writes to you:", "sent": "I sent it to them.", "k_place": "the exact place", "k_kin": "the name of the family", "k_wear": "the clothes", "got": "This is what I understood:", "l_who": "- you found: {x}", "l_kin": "- looking for: {x}", "l_wear": "- clothes: {x}", "l_place": "- place: {x}",
            "need": "I still need: {x}. Please answer. I keep it secret. It tells me who the real family is.", "n_kin": "the name of the mom or dad", "n_kin_a": "the name of someone in the family", "n_wear": "what clothes you see", "n_place": "where you are", "and": " and ",
            "seek": "I am looking for {who} with you. Nobody has written about someone like that yet.", "seek_tell": "Tell a guard or the police now.", "phone": "Is this someone else's phone? Stay close to it. I answer here.",
            "maybe": "Maybe someone found {who}. First I need to know that you are the family.", "q_kin": "What are the names of mom and dad?", "q_kin_a": "What are the names of the people in the family?", "q_wear": "What was {who} wearing?",
@@ -180,6 +180,11 @@ class Place:
         done = next((x for x in self.links if x["state"] == "signed" and sender in (x["lost"]["sender"], x["found"]["sender"])), None)
         if done and TOGETHER.search(fold(text)):
             self._together(done)
+        elif done and n["kind"] == "other":  # a person already said yes: now they can talk to each other, and FARO carries the words
+            f, c = done["found"], done["lost"]
+            to = f["sender"] if sender == c["sender"] else c["sender"]
+            self._say(to, self._w(to, "relay_f", kin=c["me"] or self._w(to, "family")) if to == f["sender"] else self._w(to, "relay_l", who=self.who(f, to)), "> " + text.strip()[:500].replace("\n", "\n> "))
+            self._say(sender, self._w(sender, "sent"))
         elif n["kind"] == "found":
             self._found(sender, n)
         elif n["kind"] == "lost" and not (asked and _first_same(n["name"], asked["lost"]["name"])):
@@ -338,6 +343,10 @@ class Place:
             if c["open"] and c["name"] and not any(x["lost"] is c and x["state"] != "stopped" for x in self.links):
                 out.append({"kind": "lost", "text": w["b_lost"].format(x=self.label(c, lang))})
         return out
+
+    def kept(self, lang: str) -> list[str]:
+        """What the finder wrote and FARO did not publish."""
+        return [W[lang]["k_" + k] for k, v in (("place", "place"), ("kin", "kin"), ("wear", "clothes")) if any(f["open"] and f[v] for f in self.found)]
 
     def checks(self, lang: str) -> list[dict]:
         """What the person who signs has in front."""
