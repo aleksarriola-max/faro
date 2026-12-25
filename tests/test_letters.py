@@ -151,10 +151,10 @@ def test_the_mailbox_is_made_once(box):
 def test_the_door(box, monkeypatch):
     fake, post = box
     c = TestClient(web.app)
-    assert c.post("/hooks/letters", content=b"{}").status_code == 503 and c.get("/api/address").json() == {"address": "", "test": False}
+    assert c.post("/hooks/letters", content=b"{}").status_code == 503 and c.get("/api/address").json()["address"] == ""
     monkeypatch.setattr(web, "live", None)
     monkeypatch.setattr(web, "test_mail", post)
-    assert c.get("/api/address").json() == {"address": "faro@box.test", "test": True, "signin": False}
+    assert {"address": "faro@box.test", "test": True, "signin": False}.items() <= c.get("/api/address").json().items()
     body = json.dumps({"type": "message.received", "data": {"inbox": {"id": "ib_1"}, "thread_id": "t", "message": fake.write("a@mail.test", "I'm Kate Miller, 29, I'm safe")}}).encode()
     assert c.post("/hooks/letters", content=body).status_code == 401 and not fake.replies
     at = str(int(time.time()))

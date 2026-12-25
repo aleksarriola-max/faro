@@ -17,6 +17,7 @@ from pathlib import Path
 
 log = logging.getLogger("faro.semantic")
 HEADS = Path(__file__).parent / "heads.npz"
+WHERE = Path(__file__).parent / "where.npz"
 TAGS = ("O", "B-R", "I-R", "B-P", "I-P", "B-L", "I-L")
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 _lock = threading.Lock()
@@ -118,6 +119,25 @@ def heads():
             with np.load(HEADS) as z:
                 _state["heads"] = {k: z[k].astype(np.float32) for k in z.files}
     return _state["heads"]
+
+
+def sentence(text: str):
+    """One vector per voter."""
+    return encode(text)[0] * 10
+
+
+def where(text: str) -> float:
+    """How sure the reader is that this sentence says where somebody is, or how to reach them. None without the reader."""
+    import numpy as np
+    if "where" not in _state:
+        _state["where"] = None
+        if WHERE.exists():
+            with np.load(WHERE) as z:
+                _state["where"] = {k: z[k].astype(np.float32) for k in z.files}
+    h = _state["where"]
+    if h is None or encoder() is None:
+        return 0.0
+    return float((1 / (1 + np.exp(-((sentence(text) * h["w"]).sum(1) + h["b"])))).mean())
 
 
 def ready() -> bool:

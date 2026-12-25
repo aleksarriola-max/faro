@@ -1,6 +1,6 @@
 "use strict";
 const ES = {
-  losh: "Felipe se perdió. Su mamá está a 200 metros.", losp: "Hubo un incendio en el mall. Un señor encontró a Felipe y lo publica. Su mamá ve la publicación en cualquier teléfono. Nadie más ve dónde está.", losn: "Las personas son inventadas. Las respuestas de FARO son reales. Puedes cambiar lo que escriben.", losa: "Empezar otra vez",
+  losh: "Felipe se perdió. Su mamá está a 200 metros.", losp: "Hubo un incendio en el mall. Un señor encontró a Felipe y lo publica. Su mamá ve la publicación en cualquier teléfono. Nadie más ve dónde está.", losn: "Las personas son inventadas. Las respuestas de FARO son reales. Puedes cambiar lo que escriben.", losa: "Empezar otra vez", losb: "Hazlo con teléfonos de verdad",
   manh: "En un terremoto, muchas familias se pierden a la vez", manp: "Es el mismo correo y la misma regla. FARO pregunta antes de avisar. Ahora tú eres Irene.", let0: "Un niño perdido",
   leth: "O hazlo de verdad, por correo", letp: "Manda un correo de verdad desde tu teléfono. Míralo llegar aquí. Usa nombres inventados.", letk: "¿Qué quieres probar?", let1: "Estoy a salvo", let2: "Dos teléfonos, una familia", let3: "Busco a un niño", letn: "Esto es una prueba. Ningún equipo lee este buzón. Si hay peligro de verdad, llama a emergencias.",
   filh: "Una luz que vuelve con noticias", filp: "Cada luz es un correo. Sube por alguien que falta. Baja cuando esa persona dice que sí.", filw: "Ver, 35 segundos", b1: "Un papá y su niña buscan a mamá. Mandan un solo correo.", b2: "Otras personas del pueblo también escriben.", b3: "FARO junta todos los correos.", b4: "FARO la encuentra. Le pregunta a ella primero. Ella abre: dice que sí.", b5: "Ahora la noticia puede bajar.", b6: "El dibujo está completo otra vez.", filn: "Es un corto. Las personas son inventadas. Si ella dice que no, sus persianas siguen cerradas y nadie se entera.",
@@ -65,7 +65,7 @@ function speak() {
 const tell = () => dispatchEvent(new CustomEvent("faro-lang", { detail: lang }));  // you.js plays the scene in this language
 pick.onchange = () => { lang = pick.value; store.set("faro-lang", lang); speak(); tell(); };
 speak(); tell();
-fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; testing = d.test; signin = d.signin; speak(); if (mailbox && testing) dispatchEvent(new Event("faro-room")); if (mailbox && !testing) dispatchEvent(new CustomEvent("faro-address", { detail: mailbox })); }).catch(() => {});
+fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; testing = d.test; document.getElementById("phones2").hidden = !d.places; signin = d.signin; speak(); if (mailbox && testing) dispatchEvent(new Event("faro-room")); if (mailbox && !testing) dispatchEvent(new CustomEvent("faro-address", { detail: mailbox })); }).catch(() => {});
 
 
 // 2,000 windows go on, 66 stay dark. It plays once, when you reach it.

@@ -52,3 +52,33 @@
 .cell .link{align-self:flex-start;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.2rem 0;cursor:pointer}
 .cell .hint{margin:0;background:var(--sea);padding:.6rem .8rem;border-radius:4px}
 @media (max-width:1000px){#lost .scene{grid-template-columns:minmax(0,1fr)}.cell{min-height:0}.list{height:auto;max-height:24rem}  .middle{position:static}#team{position:static;transform:none;width:auto}#floor{aspect-ratio:100/52}}
+/* One place, many phones. */
+.here{background:var(--night);color:#fff;min-height:100vh}
+.here main{padding:5.5rem 1.2rem 2rem}
+.here h1{font-size:clamp(1.8rem,3.6vw,3.2rem)}
+.here h2{font-size:1.3rem;margin:1.4rem 0 .8rem;letter-spacing:0}
+.here .big{border:0;font:inherit;font-weight:600;cursor:pointer}
+.here .link{background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.5rem 0;cursor:pointer;text-align:left}
+.here .small{color:#bcd2de}
+.here .list{height:auto;max-height:none}
+.here .post{color:var(--ink)}
+.here .hand{max-width:34rem;margin:0 auto;display:grid;gap:1rem;align-content:start}
+.here .hand>*{margin:0}
+.here textarea,.here input{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px;padding:.7rem .9rem}
+.here textarea{min-height:10rem;line-height:1.4}
+.here .chat{height:52vh;background:#f5f8f8;color:var(--ink);border-radius:8px;padding:.9rem}
+.here .guard{background:#fff;color:var(--ink);border-radius:4px;padding:1rem 1.2rem}
+.here .guard h2{margin:0 0 .6rem}
+.here .guard ul{list-style:none;margin:0 0 .9rem;padding:0}
+.here .guard li::before{content:"✓ ";font-weight:800}
+.here .guard li.no::before{content:"? "}
+.here .screen{padding:6rem clamp(1.5rem,5vw,5rem) 2rem}
+.two{display:grid;grid-template-columns:minmax(18rem,26rem) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.two .join img{display:block;width:100%;max-width:22rem;background:#fff;margin:1rem 0}
+.two .join .link{display:block}
+.two .post p{font-size:clamp(1.2rem,2vw,1.9rem)}
+.two .guard{margin-top:1.5rem}
+#near{margin:0;color:#ffe9a8;min-height:1.6em}
+#near:empty{display:none}
+#phones2{font-weight:600}
+@media print{.here,.here main{background:#fff;color:#000;padding:0}.here header nav,.here .board,.here .link,.here .small:last-child{display:none}.two{display:block;text-align:center}.two .join img{max-width:none;width:14cm;margin:1cm auto}.here .join h1{font-size:44pt}.here .join p{font-size:20pt}}

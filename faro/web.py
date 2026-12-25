@@ -23,7 +23,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import demo, letters, lost
+from . import demo, here, letters, lost
 from .agent import Agent
 from .export import pfif
 from .mail import EVENTS, AgentboxdMail, LocalMail, normalize
@@ -49,6 +49,7 @@ LIVE_ADDRESS = env("FARO_ADDRESS", "")
 ALERT_TO = [e.strip() for e in env("FARO_ALERT_EMAILS", "").split(",") if e.strip()]
 
 live: Agent | None = None
+places = here.Places(understander, here.store_from_env())  # one place, many phones, live
 test_mail = letters.from_env(understander)  # real email to try FARO, each person alone with a made-up family
 wake = threading.Event()
 stop = threading.Event()
@@ -362,11 +363,12 @@ async def callback(request: Request):
             live._audit("signed in" if allowed else "sign-in refused", None, "with a second factor" if mfa else "second factor not reported", email or "unknown")
     if not allowed:
         raise HTTPException(403, "This account cannot open the panel. Ask an administrator to add it, and use a second factor.")
-    room_open = {k: request.session[k] for k in ("letters", "kind") if k in request.session and not live}
+    room_open = {k: request.session[k] for k in ("letters", "kind", "phone", "place") if k in request.session and not live}
     request.session.clear()
     request.session.update(room_open)
     request.session["user"], request.session["at"] = email, int(time.time())
-    return RedirectResponse("/coordination" if live else "/#letters" if room_open else "/practice")
+    back = request.session.pop("place", None)
+    return RedirectResponse("/coordination" if live else f"/p/{back}" if back else "/#letters" if "letters" in room_open else "/practice")
 
 
 @app.post("/logout")
@@ -451,12 +453,12 @@ def you_page():
 @app.get("/api/address")
 def address():
     if live or not test_mail:
-        return {"address": LIVE_ADDRESS, "test": False}
+        return {"address": LIVE_ADDRESS, "test": False, "places": bool(places.store)}
     try:
-        return {"address": test_mail.ready()["address"], "test": True, "signin": OIDC}
+        return {"address": test_mail.ready()["address"], "test": True, "signin": OIDC, "places": bool(places.store)}
     except Exception as e:
         log.warning("the test mailbox does not answer: %s", type(e).__name__)
-        return {"address": "", "test": True}
+        return {"address": "", "test": True, "places": bool(places.store)}
 
 
 # The first screen: the lost child, with the same code that answers the real emails. The page sends the whole story each time; nothing is kept.
@@ -479,6 +481,85 @@ def lost_child(body: Story, request: Request, lang: str = "en"):
         out = place.sign() if m.who == "team" else place.write(m.who, m.text)
         steps.append({"mail": lost.emails(place, out), "board": place.board(lang), "checks": place.checks(lang), "kept": place.kept(lang), "chat": {k: [{"who": m["who"], "text": m["text"]} for m in v] for k, v in place.chat.items()}, "state": place.links[-1]["state"] if place.links else ""})
     return {"steps": steps}
+
+
+# The same story with real phones. Whoever opens the code is in that place; each phone is one person, known only by a random number in its own cookie.
+
+class Word(BaseModel):
+    text: str = Field(min_length=1, max_length=600)
+
+
+def phone_id(request: Request) -> str:
+    return request.session.setdefault("phone", secrets.token_hex(8))
+
+
+def in_place(code: str, request: Request, lang: str) -> dict:
+    try:
+        return {"code": code, **places.view(code, phone_id(request), "es" if lang == "es" else "en", guard=bool(request.session.get("user")) or not OIDC), "user": request.session.get("user") or "", "signin": OIDC, "places": bool(places.store)}
+    except KeyError:
+        raise HTTPException(404, "This place is closed. Open a new one.")
+
+
+def place_code(code: str) -> str:
+    if not places.store or not re.fullmatch(rf"[{here.CODE}]{{8}}", code):
+        raise HTTPException(404, "This place is closed. Open a new one.")
+    return code
+
+
+@app.post("/api/place")
+def place_open(request: Request):
+    only_from_the_page(request)
+    if not places.store:
+        raise HTTPException(503, "This server has no shared memory.")
+    return {"code": places.open()}
+
+
+@app.get("/api/place/{code}")
+def place_state(code: str, request: Request, lang: str = "en"):
+    return in_place(place_code(code), request, lang)
+
+
+@app.post("/api/place/{code}")
+def place_write(code: str, body: Word, request: Request, lang: str = "en"):
+    only_from_the_page(request)
+    try:
+        places.write(place_code(code), phone_id(request), body.text)
+    except KeyError:
+        raise HTTPException(404, "This place is closed. Open a new one.")
+    except here.Full:
+        raise HTTPException(429, "Too many messages in this place. Open a new one.")
+    return in_place(code, request, lang)
+
+
+@app.post("/api/place/{code}/yes")
+def place_sign(code: str, request: Request, lang: str = "en"):
+    only_from_the_page(request)
+    if OIDC and not request.session.get("user"):
+        raise HTTPException(401, "Sign in to say yes.")
+    place, _ = places.play(place_code(code))
+    if not place.waiting():
+        raise HTTPException(409, "Nobody is waiting for a yes.")
+    x = place.waiting()[0]
+    if phone_id(request) in (x["lost"]["sender"], x["found"]["sender"]):
+        raise HTTPException(403, "Another person has to say yes.")
+    places.write(code, phone_id(request), sign=True)
+    return in_place(code, request, lang)
+
+
+@app.get("/api/place/{code}/qr.svg")
+def place_qr(code: str, request: Request):
+    host = request.headers.get("host", "")
+    site = letters.site_url() or (f"{request.url.scheme}://{host}" if re.fullmatch(r"[A-Za-z0-9.-]+(:\d+)?", host) else "")
+    out = io.BytesIO()
+    segno.make(f"{site}/p/{place_code(code)}", error="m", micro=False).save(out, kind="svg", scale=6, border=3, dark="#0b2233", light="#ffffff")
+    return Response(out.getvalue(), media_type="image/svg+xml")
+
+
+@app.get("/p/{code}")
+def place_page(code: str, request: Request):
+    if re.fullmatch(rf"[{here.CODE}]{{8}}", code):
+        request.session["place"] = code  # to come back here after signing in
+    return FileResponse(STATIC / "place.html")
 
 
 # The room of a visitor who writes real emails. The code lives in a signed cookie: whoever has it sees that room and no other.
@@ -571,6 +652,6 @@ def coordination(request: Request):
 
 @app.get("/{name}")
 def asset(name: str):
-    if name not in ("app.js", "style.css", "home.js", "room.js", "lost.js", "lost.css", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
+    if name not in ("app.js", "style.css", "home.js", "room.js", "lost.js", "lost.css", "place.js", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
         raise HTTPException(404)
     return FileResponse(STATIC / name)

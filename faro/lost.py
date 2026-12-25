@@ -9,49 +9,68 @@ from __future__ import annotations
 
 import re
 
-from . import replies
+from . import replies, semantic
 from .match import _same, tokens
 from .understand import detect_language, fold, medical_signal
 
-KID = r"(?:nin[oa]s?|nen[ea]|bebe|chic[oa]|chamac[oa]|chiquit[oa]|muchachit[oa]|menor|criatura|boy|girl|child|kid|toddler|baby|little one)"
-GROWN = r"(?:senor[a]?|anciano|anciana|viejit[oa]|abuelit[oa]|hombre|mujer|persona|joven|man|woman|person|old (?:man|woman|lady)|lady|teen(?:ager)?)"
-HAVE = r"(?:encontre|encontramos|halle|hallamos|encontraron|esta conmigo|esta con nosotros|tengo conmigo|estoy con|estamos con|cuido a|i(?:'ve| have)? found|we(?:'ve| have)? found|i(?:'m| am) with|we(?:'re| are) with|is with (?:me|us)|someone found)"
+KID = r"(?:nin(?:it)?[oa]s?|nen(?:it)?[ea]s?|bebe(?:cito|cita)?s?|chic[oa]|chiquit[oa]|chiquill[oa]|chamac[oa]|chamaquit[oa]|muchachit[oa]|menor|criatura|peque|boy|girl|child|kiddo|kid|toddler|baby|little (?:one|guy|man|lady|fella))"
+GROWN = r"(?:senor[a]?|anciano|anciana|viejit[oa]|abuelit[oa]|hombre|mujer|persona|joven|man|woman|person|guy|lady|gentleman|grandpa|grandma|teen(?:ager)?)"
+HAVE = r"(?:encontre|encontramos|halle|hallamos|encontraron|esta conmigo|esta con nosotros|tengo (?:aqui|conmigo)(?: a)?|tenemos (?:aqui |con nosotros )?a|estoy con|estamos con|cuido a|i(?:'ve| have)? found|we(?:'ve| have)? found|found (?:a|an|this|the|one|some)|i(?:'?m| am) with|we(?:'re| are) with|is with (?:me|us)|got (?:a|this)|someone found)"
+ALONE = r"(?:sol[oa]s?|solit[oa]s?|perdid[oa]s?|llorando|desorientad[oa]|asustad[oa]|alone|lost|crying|scared|wandering|confused|by (?:him|her|them)sel(?:f|ves)|all by|no sabe (?:donde|su|volver|como|decir)|no (?:encuentra|ve) a (?:su|nadie)|no veo a (?:ningun|sus?)|se separo de su|busca(?:ndo)? a su|does(?:n't| not) know (?:where|his|her)|(?:can't|cannot|can not) find (?:his|her|their)|got separated from (?:his|her|their)|looking for (?:his|her|their)|no adult|no parent)"
 FOUND = re.compile(
-    rf"\b{HAVE}\b[^.!?]{{0,30}}\b(?:{KID}|{GROWN})\b|\b(?:{KID}|{GROWN})\b[^.!?]{{0,40}}\b(?:esta conmigo|esta con nosotros|is with (?:me|us))\b|"
-    rf"\b(?:hay|vi|veo|there(?:'s| is)|i see|i saw)\b[^.!?]{{0,12}}\b{KID}\b[^.!?]{{0,40}}\b(?:sol[oa]s?|perdid[oa]s?|llorando|alone|lost|crying|by (?:him|her)self)\b|"
+    rf"\b{HAVE}\b[^.!?]{{0,30}}\b(?:{KID}|{GROWN})\b|\b(?:{KID}|{GROWN})\b[^.!?]{{0,40}}\b(?:esta conmigo|esta con nosotros|is with (?:me|us)|here with (?:me|us))\b|\b(?:esta|is) (?:conmigo|con nosotros|with me|with us)\b[^.!?]{{0,12}}\b{KID}\b|"
+    rf"^(?!.*\b(?:mi|my|our|nuestr[oa])\b {KID}).*?\b(?:un[oa]?|est[ea]|a|an|this|the|there(?:'s| is)|hay|vi|veo)\b[^.!?]{{0,14}}\b(?:{KID}|{GROWN})\b[^!?]{{0,60}}\b{ALONE}\b|"
+    rf"\b(?:est[ea]|this) (?:{KID}|{GROWN})\b[^.!?]{{0,12}}\b(?:se llama|dice|says|is named|is called)\b|"
+    rf"\b(?:tengo conmigo|tengo aqui|tenemos aqui) a \w+|"
     rf"\b(?:i have|we have|tengo|tenemos)\b[^.!?]{{0,12}}\b(?:lost {KID}|{KID} (?:lost|alone|perdid[oa]|sol[oa]|que no es (?:mi[oa]|nuestr[oa])|who is not (?:mine|ours)))\b|"
-    rf"\b{KID}\b (?:perdid[oa]|sol[oa]) (?:busca|llora|esta)|\blost {KID} (?:here|with|is (?:here|with))")
-OURS = r"(?:hij[oa]s?|hijit[oa]|niet[oa]|sobrin[oa]|herman[oa]|hermanit[oa]|nin[oa]|nen[ea]|bebe|mama|papa|abuel[oa]|son|daughter|boy|girl|child|kid|baby|grand(?:son|daughter|child|ma|pa|mother|father)|nephew|niece|brother|sister|mom|dad)"
+    rf"\b{KID}\b (?:perdid[oa]|sol[oa]) (?:busca|llora|esta)|\blost {KID} (?:here|with|is (?:here|with))", re.S)
+OURS = r"(?:hij[oa]s?|hijit[oa]|niet[oa]|nietecit[oa]|sobrin[oa]|herman[oa]|hermanit[oa]|nin[oa]|nen[ea]|bebe|mama|mami|papa|papi|madre|padre|abuel[oa]|abuelit[oa]|espos[oa]|marido|son|daughter|boy|girl|child|kid|baby|toddler|grand(?:son|daughter|child|ma|pa|mother|father)|nephew|niece|brother|sister|mom|dad|mother|father|husband|wife|\d{1,2}[- ]year[- ]old)"
+GONE = r"(?:se (?:me |nos |le )?(?:perdio|solto|separo|escapo|fue|alejo)|esta perdid[oa]|desaparecio|no (?:esta|aparece|regresa|vuelve|ha vuelto)|salio [^.!?]{0,40}(?:sin|no)|is (?:lost|missing|gone)|was gone|went missing|got lost|ran off|ran away|wandered|walked away|disappeared|never came back|did(?:n't| not) come back)"
+SEEK = r"(?:busco|buscamos|busca|buscando|perdi|perdimos|perdio|no (?:encuentro|encontramos|veo|aparece)|se (?:me|nos|le) (?:perdio|solto|escapo)|alguien ha visto|han visto|has anyone seen|have you seen|anyone seen|lost|looking for|(?:can't|cant|cannot|can not) find|searching for)"
 LOST = re.compile(
-    rf"\b(?:busco|buscamos|busca|buscando|perdi|perdimos|perdio|no (?:encuentro|encontramos|veo|aparece)|se (?:me|nos|le) perdio|lost|looking for|can(?:'t|not| not) find|searching for)\b[^.!?]{{0,25}}\b(?:mi|mis|nuestr[oa]|su|my|our|her|his|their)\b \b(?:\w+ )?{OURS}\b|"
-    rf"\b(?:mi|my|our|nuestr[oa]) {OURS}\b[^.!?]{{0,40}}\b(?:se perdio|esta perdid[oa]|desaparecio|is (?:lost|missing|gone)|got lost|wandered)")
+    rf"\b{SEEK}\b[^.!?]{{0,25}}\b(?:mi|mis|nuestr[oa]|su|my|our|her|his|their)\b \b(?:\w+ )?{OURS}\b|"
+    rf"\b(?:mi|my|our|nuestr[oa])\b (?:\w+ )?{OURS}\b[^.!?]{{0,60}}\b{GONE}\b|"
+    rf"\b(?:busco|buscamos|perdimos|perdi|no encuentro|no encontramos|no aparece|alguien ha visto|han visto) a (?!{KID}\b|un|una|el |la |los |las )\w+|\bse (?:me|nos) (?:escapo|perdio|solto) \w+")
+LOST_NAMED = re.compile(r"\b(?:[Cc]an(?:'|’)?t find|[Cc]annot find|[Ll]ooking for|[Aa]nyone seen|[Ll]ost) [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\b|\b[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+,? (?:\d{1,2}(?: a[ñn]os)?,? )?(?:is missing|is lost|is gone|never came back|ran off|wandered|se separ[óo]|se perdi[óo]|no aparece|se solt[óo]|se fue)")
+PARENTS = r"(?:mama|mami|papa|papi|mom|mommy|dad|daddy|mum|family|familia|aunt|tia|abuel[oa]|grandma|grandpa)"
+SELF = re.compile(rf"\bme perdi\b|\bestoy perdid[oa]\b|\bi(?:'?m| am) lost\b|\bi got lost\b|\b(?:perdi a|no (?:encuentro|veo) a|lost|(?:can't|cant|cannot) find)\b (?:mi|my) {PARENTS}\b(?=.*\b(?:tengo \d|i'?m \d|soy \w+ y tengo|i'?m \w+, \d))|\b(?:tengo \d{{1,2}} anos?|i'?m \d{{1,2}})\b.*\b(?:perdi a|no (?:encuentro|veo) a|lost|(?:can't|cant|cannot) find)\b (?:mi|my) {PARENTS}\b", re.S)
 BIG = r"([A-ZÁÉÍÓÚÑ][\wáéíóúñ'-]+(?: [A-ZÁÉÍÓÚÑ][\wáéíóúñ'-]+)?)"
 IS = r"(?:'s name is|,? (?:que )?se llama|,? que es|,? es|,? is(?: called| named)?|,? called|,? named|,? llamad[oa])?"
 KIN = r"(?:[Mm]am[áa]|[Pp]ap[áa]|[Mm]adre|[Pp]adre|[Mm]omm?y?|[Mm]um|[Dd]ad(?:dy)?|[Mm]other|[Ff]ather|[Aa]buel[oa]|[Tt][íi][oa]|[Gg]rand\w+|[Aa]unt|[Uu]ncle)"
 PARENT = re.compile(rf"\b{KIN}{IS}:?,? {BIG}")
 CHILD = re.compile(rf"\b(?:[Hh]ij[oa]|[Hh]ijit[oa]|[Nn]iet[oa]|[Ss]obrin[oa]|[Hh]erman(?:it)?[oa]|[Nn]iñ[oa]|[Bb]eb[ée]|[Ss]on|[Dd]aughter|[Bb]oy|[Gg]irl|[Cc]hild|[Kk]id|[Bb]aby|[Bb]rother|[Ss]ister|[Nn]ephew|[Nn]iece|[Mm]an|[Ww]oman|[Ss]eñora?){IS}:?,? {BIG}")
-NAMED = re.compile(rf"(?:[Ss]e llama|(?:[Hh]is|[Hh]er|[Tt]heir) name is|[Ss]u nombre es|[Dd]ice que se llama|[Ss]ays (?:his|her) name is) {BIG}")
+NAMED = re.compile(r"\b(?:se llama|(?:his |her |their |the )?name(?: is|'s|:)|su nombre es|dice (?:que |q )?(?:se llama|es)|says (?:he|she)(?:'s|’s| is)|(?:he|she) says|(?:named|called)|menor,|llamad[oa])\s+([\wáéíóúñ'-]+)", re.I)
+SOUGHT = re.compile(rf"\b(?:[Bb]usc(?:o|amos) a|[Pp]erd(?:í|i|imos) a|[Nn]o (?:encuentro|encontramos|aparece) a?|[Vv]isto a|[Ee]scap[óo]|[Cc]on(?:migo|tigo)? a|[Tt]enemos a|[Cc]an(?:'|’)?t find|[Ll]ooking for|[Ss]een|[Hh]ere with me is) {BIG}|^\W*(?:[Hh]elp|[Pp]lease|[Aa]yuda)?[ ,!.]*(?:[Pp]lease help, )?{BIG},? (?:\d|is missing|is lost|never|se )")
+_COMMON = {"perdido", "perdida", "lost", "alone", "solo", "sola", "que", "con", "de", "a", "al", "mi", "my", "su", "his", "her", "me", "no", "not", "sorry", "help", "ayuda", "please", "hola", "hello", "alguien", "anyone", "scared", "fine", "ok", "looking", "from", "about", "around", "maybe", "like", "como", "unos", "just", "so", "very", "in", "on", "and", "y"}
 ME = re.compile(rf"(?:\b[Ss]oy|\b[Mm]e llamo|\b[Mm]i nombre es|\bI(?:'|’| a)m|\b[Mm]y name is) {BIG}")
 FOR_HER = re.compile(rf"{BIG} (?:está buscando|busca|perdió|is looking for|lost|can't find) (?:a )?(?:su|her|his)\b")
-PLACE = re.compile(r"(?:\b[Ee]stamos|\b[Ee]stoy(?: con \w+)?|\b[Ee]stá(?: conmigo)?|\b[Ll][oa] tengo|\b[Ww]e(?:'|’| a)re|\bI(?:'|’| a)m(?: with \w+)?|\b(?:[Hh]e|[Ss]he) is(?: with me)?)[ ,]+((?:en|junto a|cerca de|frente a|at|in|by|near|next to|outside)\b[^.!?\n]+)")
-AGE = re.compile(r"\b(\d{1,2})\b\s*(?:anos|anitos|years?|yrs?|yo\b|y/o)|(?:\b(?:de|tiene|como|unos|about|around|is|age|aged)|,)\s*(\d{1,2})\b(?!\s*(?:min|h|:|m\b|st|nd|th))")
+PLACE = re.compile(r"(?:\b[Ee]stamos|\b[Ee]stoy(?: con \w+)?|\b[Ee]stá(?: conmigo)?|\b[Ll][oa] tengo|\b[Ww]e(?:'|’| a)re|\bI(?:'|’| a)m(?: with \w+)?|\b(?:[Hh]e|[Ss]he) is(?: with me)?)[ ,]+((?:en|junto a|junto al|cerca de|cerca del|frente a|frente al|detr[aá]s de|arriba|abajo|adentro|afuera|al lado|at|in|by|near|next to|outside|inside|upstairs|downstairs|behind|under|on)\b[^.!?\n]+)")
+AGE = re.compile(r"\b(\d{1,2})\b\s*(?:anos|anitos|years?|yrs?|yo\b|y/o)|(?:\b(?:de|tiene|como|unos|about|around|maybe|is|age|aged)|,)\s*(\d{1,2})\b(?!\s*(?:min|h|:|m\b|st|nd|th))")
 TOGETHER = re.compile(r"^\W*(?:ya )?(?:estamos )?(?:juntos|juntas|together|we are together|ya esta conmigo|lo tengo|la tengo|got (?:him|her))\b")
 COLORS = {"red": "roj[oa]s?|red", "blue": "azul(?:es)?|blue|celeste|navy", "green": "verdes?|green", "yellow": "amarill[oa]s?|yellow", "white": "blanc[oa]s?|white", "black": "negr[oa]s?|black", "pink": "rosad[oa]s?|rosas?|pink",
           "orange": "naranjas?|anaranjad[oa]s?|orange", "purple": "morad[oa]s?|purple|lila", "gray": "gris(?:es)?|gr[ae]y", "brown": "cafes?|marron(?:es)?|brown"}
 CLOTHES = {"shirt": "camisas?|camisetas?|playeras?|blusas?|polos?|remeras?|shirt|t-?shirt|top", "pants": "pantalon(?:es)?|jeans|shorts?|pants|trousers", "dress": "vestidos?|dress|falda|skirt", "coat": "chamarra|sueter|sudadera|abrigo|chaqueta|hoodie|jacket|sweater|coat",
            "hat": "gorr[oa]|sombrero|cap|hat", "shoes": "zapatos|tenis|zapatillas|shoes|sneakers", "bag": "mochila|backpack"}
 GUESSERS = 3
+WAIT = 0.5  # how sure the reader must be that a sentence tells the place
 UNANSWERED = 5  # messages to someone who does not answer
 DISTRUST = re.compile(r"\b(?:no confio|no me da confianza|bloquea(?:r|la|lo)?|no es su (?:mama|papa|familia)|i do(?:n't| not) trust|block (?:him|her|them|this)|report (?:him|her|them|this)|not (?:his|her|the) (?:mom|dad|mother|father|family))\b|^\W*(?:block|report|bloquear|reportar)\W*$")
 SPOT = re.compile(r"\b(?:puertas?|entrada|salida|piso|planta|pasillo|tienda|local|fuente|banca|bano|estacionamiento|parqueo|caja|calle|avenida|esquina|cuadra|parada|estacion|restaurante|escaleras?|ascensor|elevador|doors?|gate|entrance|exit|floor|store|shop|fountain|bench|restroom|bathroom|parking|street|avenue|corner|block|station|restaurant|stairs|elevator|aisle)\b|"
                   r"\b(?:estamos|estoy|we(?:'re| are)|i(?:'m| am)) (?:en|junto|cerca|frente|al lado|atras|afuera|at|in|by|near|next|behind|outside|on)\b")
-REACH = re.compile(r"\+?\d[\d\s().-]{6,}\d|\S+@\S+|https?://\S+|\bwww\.\S+|\b(?:whatsapp|telegram|instagram)\b", re.I)
+# When in doubt, it waits: any "in the ..." is a place, even one FARO has never heard of.
+WHERE = re.compile(r"\b(?:en|junto a|cerca de|frente a|detras de|atras de|adentro de|dentro de|afuera de|al lado de|por|hasta) (?:el|la|los|las|un|una|lo)\b|\b(?:junto|cerca|frente|detras|atras|adentro|dentro|afuera|fuera|al lado) (?:al|del)\b|"
+                   r"\b(?:at|in|by|near|behind|inside|outside|beside|under|next to|across from|to|from|into) (?:the|a|an|this)\b|\b(?:level|nivel|lot|zona|zone|area|section|seccion|puesto|stand|booth|taquilla|ventanilla|window|counter|mostrador|farmacia|pharmacy|cine|theater|food court)\b|"
+                   r"\b(?:ven|vengan|venga|vente|nos vemos|te espero|los espero|pasa por|pregunta por|come (?:to|here|over)|meet me|meet us|i(?:'ll| will) wait|ask for me|pick (?:him|her|them) up|recog(?:elo|ela|e))\b")
+NAMED_SPOT = re.compile(r"\b(?:en|at|in|near|by)\s+(?:el |la |the )?[A-ZÁÉÍÓÚÑ]\w+")
+_DIGIT = r"(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|veinti?\w*|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty)"
+SPOKEN = re.compile(rf"\b{_DIGIT}(?:[ ,y-]+{_DIGIT}){{3,}}\b")
+REACH = re.compile(r"\+?\d[\d\s().-]{6,}\d|\S+@\S+|https?://\S+|\bwww\.\S+|@\w+|\b(?:whatsapp|telegram|insta(?:gram)?|snap(?:chat)?|facebook|tiktok)\b", re.I)
 _NOT_NAMES = {"no", "si", "yes", "el", "la", "un", "una", "the", "estoy", "estamos", "busca", "busco", "tiene", "lleva", "looking", "with", "at", "in", "he", "she", "on"}
 
 W = {
     "es": {"kid": "el niño o la niña", "boy": "el niño", "girl": "la niña", "adult": "la persona", "a_kid": "Un niño o una niña", "a_boy": "Un niño", "a_girl": "Una niña", "a_adult": "Una persona", "years": "{n} años", "about": "de unos {n} años",
            "stay": "Gracias. Quédate con {who} donde están. No vayan a otro lugar.", "tell": "Avisa ya a un guardia, a un empleado o a la policía.",
-           "seen": "Ya lo publiqué. Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "claims": "Alguien dice que es de la familia de {who}. Todavía no sé si es verdad. Pueden escribirse. No digas dónde están.", "maybe_f": "Alguien que dice ser de la familia te escribe:", "later": "El lugar te lo doy cuando una persona del equipo diga que sí.", "held": "Esto todavía no se lo mandé: «{x}». Se lo mando cuando una persona del equipo diga que sí.",
+           "alone": "Tranquilo, tranquila. Quédate donde estás, donde haya gente. No te vayas con nadie.", "alone2": "Busca a un guardia o a alguien que trabaje ahí y enséñale este mensaje. No voy a publicar que estás sin compañía.", "alone_kin": "¿Cómo se llama tu mamá o tu papá? ¿Qué ropa llevas?", "seen": "Ya lo publiqué. Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "claims": "Alguien dice que es de la familia de {who}. Todavía no sé si es verdad. Pueden escribirse. No digas dónde están.", "maybe_f": "Alguien que dice ser de la familia te escribe:", "later": "El lugar te lo doy cuando una persona del equipo diga que sí.", "held": "Esto todavía no se lo mandé: «{x}». Se lo mando cuando una persona del equipo diga que sí.",
            "many": "Ya le mandé varios mensajes. Espera a que conteste.", "blocked": "Está bien. Esa persona ya no puede escribirte. Avisa a un guardia.", "relay_f": "{kin} te escribe:", "relay_l": "Quien está con {who} te escribe:", "sent": "Ya se lo mandé.", "k_place": "el lugar exacto", "k_kin": "el nombre de su familia", "k_wear": "la ropa", "got": "Esto entendí:", "l_who": "- encontraste a: {x}", "l_kin": "- busca a: {x}", "l_wear": "- ropa: {x}", "l_place": "- lugar: {x}",
            "need": "Me falta: {x}. Contéstame. Lo guardo en secreto. Así sé quién es la familia de verdad.", "n_kin": "cómo se llama su mamá o su papá", "n_kin_a": "el nombre de alguien de su familia", "n_wear": "qué ropa lleva", "n_place": "dónde están", "and": " y ",
            "seek": "Busco a {who} contigo. Nadie ha escrito todavía de alguien así.", "seek_tell": "Avisa ya a un guardia o a la policía.", "phone": "¿Este teléfono es de otra persona? Quédate cerca. Aquí te contesto.",
@@ -65,7 +84,7 @@ W = {
            "c_name": "El nombre es igual", "c_age": "La edad es igual", "c_kin": "Sabe el nombre que dijo {who}", "c_wear": "Sabe qué ropa lleva", "c_no_kin": "No sabemos el nombre de su familia", "c_no_wear": "No sabemos qué ropa lleva", "help": "Escribe qué pasa. Por ejemplo: «Encontré a un niño. Se llama Felipe». O: «Busco a mi hijo Felipe, 6 años. Soy Daniela»."},
     "en": {"kid": "the child", "boy": "the boy", "girl": "the girl", "adult": "this person", "a_kid": "A child", "a_boy": "A boy", "a_girl": "A girl", "a_adult": "A person", "years": "{n} years old", "about": "about {n} years old",
            "stay": "Thank you. Stay with {who} where you are. Do not go to another place.", "tell": "Tell a guard, a worker or the police now.",
-           "seen": "I posted it. Everyone can see that someone found {who}. Nobody can see where.", "claims": "Someone says they are the family of {who}. I don't know yet if it is true. You can write to each other. Do not say where you are.", "maybe_f": "Someone who says they are the family writes to you:", "later": "I give you the place when a person from the team says yes.", "held": "I did not send this yet: \"{x}\". I send it when a person from the team says yes.",
+           "alone": "You did well to write. Stay where you are, where there are people. Do not go with anyone.", "alone2": "Look for a guard or someone who works there and show them this message. I will not post that you are alone.", "alone_kin": "What is the name of your mom or dad? What clothes do you have on?", "seen": "I posted it. Everyone can see that someone found {who}. Nobody can see where.", "claims": "Someone says they are the family of {who}. I don't know yet if it is true. You can write to each other. Do not say where you are.", "maybe_f": "Someone who says they are the family writes to you:", "later": "I give you the place when a person from the team says yes.", "held": "I did not send this yet: \"{x}\". I send it when a person from the team says yes.",
            "many": "I already sent many messages. Wait for an answer.", "blocked": "All right. That person can't write to you now. Tell a guard.", "relay_f": "{kin} writes to you:", "relay_l": "The person with {who} writes to you:", "sent": "I sent it to them.", "k_place": "the exact place", "k_kin": "the name of the family", "k_wear": "the clothes", "got": "This is what I understood:", "l_who": "- you found: {x}", "l_kin": "- looking for: {x}", "l_wear": "- clothes: {x}", "l_place": "- place: {x}",
            "need": "I still need: {x}. Please answer. I keep it secret. It tells me who the real family is.", "n_kin": "the name of the mom or dad", "n_kin_a": "the name of someone in the family", "n_wear": "what clothes you see", "n_place": "where you are", "and": " and ",
            "seek": "I am looking for {who} with you. Nobody has written about someone like that yet.", "seek_tell": "Tell a guard or the police now.", "phone": "Is this someone else's phone? Stay close to it. I answer here.",
@@ -83,9 +102,19 @@ def _al(text: str) -> str:
     return re.sub(r"\b([Aa]) el ", r"\1l ", text)  # Spanish joins "a el"
 
 
+def kind_of(text: str) -> str:
+    """found: someone lost is with me. lost: I look for one of mine. self: I am the one who is lost."""
+    t = fold(text).replace("’", "'")
+    if SELF.search(t):
+        return "self"
+    if FOUND.search(t) and not re.search(rf"\b(?:mi|my|our|nuestr[oa])\b (?:\w+ )?{OURS}\b[^.!?]{{0,40}}\b{GONE}\b", t):
+        return "found"
+    return "lost" if LOST.search(t) or LOST_NAMED.search(text) else "other"
+
+
 def is_found(text: str) -> bool:
     """Someone writes because a child, or a person who cannot get home alone, is with them."""
-    return bool(FOUND.search(fold(text)))
+    return kind_of(text) == "found"
 
 
 def kin_of(text: str) -> str | None:
@@ -123,23 +152,30 @@ def same_clothes(a: set, b: set) -> bool | None:
 
 def read(text: str, understand) -> dict:
     t = fold(text)
-    kind = "found" if FOUND.search(t) else "lost" if LOST.search(t) else "other"
+    kind = kind_of(text)
     u = understand(text) if text.strip() else None
-    if kind == "other" and u and u.intent == "search":
+    if kind == "other" and u and u.intent == "search" and re.search(rf"\b(?:{KID}|{OURS}|{GROWN})\b", t):
         kind = "lost"
     me = _name((ME.search(text) or [None, None])[1])
-    kin = kin_of(text) if kind != "lost" else None
+    kin = kin_of(text) if kind in ("found", "self", "other") else None
+    named = next((n.title() for m in NAMED.finditer(text) if (n := m[1]) and fold(n) not in _NOT_NAMES | _COMMON and not n.isdigit() and not (kin and _first_same(n, kin))), None)
     if kind == "lost" and not me:
         me = _name((FOR_HER.search(text) or [None, None])[1]) or (u and u.reporter)
-    taken = [x for x in (me, kin) if x]
-    name = next((n for r in (CHILD, NAMED) for m in r.finditer(text) if (n := _name(m[1])) and n not in taken), None)
+    if me and named and _first_same(me, named):
+        me = None if kind != "self" else me
+    if kind == "self":
+        me = me or named
+    taken = [x for x in (me, kin) if x] if kind != "self" else []
+    name = me if kind == "self" else named
+    if not name:
+        name = next((n for x in (CHILD, SOUGHT) for m in x.finditer(text) if (n := _name(next((g for g in m.groups() if g), None))) and n not in taken and fold(n.split()[0]) not in _COMMON), None)
     people = [p for p in (u.people if u else []) if p.get("name") and not any(_first_same(p["name"], x) for x in taken)]
     name = name or (people[0]["name"] if people and kind != "other" else None)
     m = AGE.search(t)
     age = int(m[1] or m[2]) if m else next((p["age"] for p in people if p.get("age") is not None), None)
     place = PLACE.search(text)
     spot = re.sub(r"^(?:en|at|in)\s+", "", place[1].strip()) if place else (u.location if u and kind == "found" else None)
-    return {"kind": kind, "lang": "es" if detect_language(text) == "es" else "en", "name": name, "age": age, "me": me, "kin": kin, "place": spot, "clothes": wearing(text), "hurt": medical_signal(text),
+    return {"kind": kind, "lang": "es" if detect_language(text) == "es" else "en", "name": name, "age": age, "me": me if kind != "self" else None, "kin": kin, "place": spot, "clothes": wearing(text), "hurt": medical_signal(text),
             "sex": "girl" if re.search(r"\b(?:nina|nena|hija|hijita|girl|daughter|nieta|hermana|sobrina|niece|sister)\b", t) else "boy" if re.search(r"\b(?:nino|nene|hijo|hijito|boy|son|nieto|hermano|sobrino|nephew|brother)\b", t) else "",
             "adult": not re.search(rf"\b(?:{KID}|hij[oa]|son|daughter|niet[oa]|sobrin[oa]|nephew|niece)\b", t) and bool(re.search(rf"\b{GROWN}\b", t)) or (age or 0) >= 18, "text": text}
 
@@ -201,6 +237,8 @@ class Place:
         talking = next((x for x in self.links if x["lost"]["sender"] == sender and x["state"] in ("asking", "ready", "signed")), None)
         done = next((x for x in self.links if x["state"] == "signed" and sender in (x["lost"]["sender"], x["found"]["sender"])), None)
         same = lambda c: not n["name"] or not c["name"] or _first_same(n["name"], c["name"])
+        if n["kind"] == "self":
+            n = {**n, "kind": "found", "self": True}
         if done and TOGETHER.search(fold(text)):
             self._together(done)
         elif n["kind"] == "found" and not (mine and same(mine)):
@@ -266,14 +304,17 @@ class Place:
         ok, held = [], []
         for part in re.split(r"(?<=[.!?])\s+|\n+", text):
             t = fold(part)
-            hide = SPOT.search(t) or REACH.search(part) or wearing(part) or secret & set(tokens(part))
+            hide = semantic.where(part) >= WAIT or SPOT.search(t) or WHERE.search(t) or NAMED_SPOT.search(part) or SPOKEN.search(t) or REACH.search(part) or wearing(part) or secret & set(tokens(part))
             (held if hide else ok).append(part.strip())
         return " ".join(ok).strip(), " ".join(held).strip()
 
     def _found(self, sender, n):
         f = {**n, "sender": sender, "open": True}
         self.found.append(f)
-        self._say(sender, self._w(sender, "stay", who=self.who(f, sender)), self._w(sender, "tell"), self._w(sender, "seen", who=self.who(f, sender)), self._read_back(f), self._needs(f))
+        if f.get("self"):  # a child alone with a phone: nobody is told, except the family once a person says yes
+            self._say(sender, self._w(sender, "alone"), self._w(sender, "alone2"), "" if f["kin"] else self._w(sender, "alone_kin"))
+        else:
+            self._say(sender, self._w(sender, "stay", who=self.who(f, sender)), self._w(sender, "tell"), self._w(sender, "seen", who=self.who(f, sender)), self._read_back(f), self._needs(f))
         self._link()
 
     def _read_back(self, f) -> str:
@@ -284,6 +325,8 @@ class Place:
 
     def _needs(self, f) -> str:
         s = f["sender"]
+        if f.get("self"):
+            return "" if f["kin"] else self._w(s, "alone_kin")
         need = [self._w(s, k) for k, v in (("n_kin_a" if f["adult"] else "n_kin", f["kin"]), ("n_wear", f["clothes"]), ("n_place", f["place"])) if not v]
         return self._w(s, "need", x=self._w(s, "and").join([", ".join(need[:-1]), need[-1]] if len(need) > 1 else need)) if need else ""
 
@@ -413,7 +456,7 @@ class Place:
         """The public notice. It never has the place, the clothes or the name of the family."""
         w, out = W[lang], []
         for f in self.found:
-            if f["open"]:
+            if f["open"] and not f.get("self"):
                 busy = any(x["found"] is f and x["state"] in ("ready", "signed") for x in self.links)
                 out.append({"kind": "found", "text": w["b_ready" if busy and f["name"] else "b_found" if f["name"] else "b_found_no"].format(x=self.label(f, lang))})
         for c in self.lost:

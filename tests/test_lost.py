@@ -144,3 +144,29 @@ def test_a_phone_number_of_the_family_waits_too():
 def test_what_is_not_published_is_told_to_the_finder():
     p, _ = talk(("man", FELIPE["es"][0]))
     assert p.kept("es") == ["el lugar exacto", "el nombre de su familia", "la ropa"]
+
+
+def test_the_exams_do_not_go_down():
+    """What we publish in docs/results.md. The second one needs the trained reader."""
+    from pathlib import Path
+
+    from faro import semantic
+    data = Path(web.__file__).parent.parent / "data"
+    rows = [r for part in ("open", "sealed") for r in json.loads((data / "lost_exam.json").read_text())[part]]
+    assert sum(lost.read(r[4], U)["kind"] == r[0] for r in rows) >= 50
+    if semantic.ready():
+        f, part = {"place": None, "kin": "Daniela"}, json.loads((data / "filter_exam.json").read_text())["sealed"]
+        assert sum(not lost.Place.scrub(t, f)[0] for t in part["wait"]) >= 24 and sum(not lost.Place.scrub(t, f)[1] for t in part["go"]) >= 24
+
+
+def test_a_child_who_writes_alone_is_not_published():
+    p, out = talk(("kid", "I'm lost, I can't find my mom. I'm Noah, 8"))
+    assert p.board("en") == [] and "Stay where you are" in out[0]["kid"] and "name of your mom" in out[0]["kid"]
+    p.write("kid", "Her name is Karen. I have a green shirt")
+    p.write("mom", "I can't find my son Noah, 8. I'm Karen")
+    p.write("mom", "green shirt")
+    assert p.waiting()
+
+
+def test_the_whole_place_is_kept():
+    assert lost.read("Encontré a un niño. Estamos arriba, junto al cine.", U)["place"] == "arriba, junto al cine"

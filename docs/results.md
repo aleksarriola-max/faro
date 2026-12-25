@@ -137,6 +137,20 @@ The reader is [multilingual-e5-small](https://huggingface.co/intfloat/multilingu
 
 **Does it keep its promises whatever people write?** The tests hold 60 random conversations of 120 steps each, with forged senders, half answers, erasures and attempts to command it. No place may leave without a yes, no forged address gets mail, no name enters the permanent record. We broke the code on purpose in three ways to check that these tests notice. They do.
 
+## A lost child
+
+We wrote both exams, so they are easier than real life. Nobody has tried them in a real mall.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Messages written in a hurry: found, looking, or "I am lost" | 17 of 30 | 30 of 30, and 20 of 20 kept closed until the end |
+| Sentences that tell the place or how to reach someone, of a kind FARO had not seen | 8 of 25 held back | 24 of 25 |
+| Ordinary sentences between two people that must pass | 24 of 25 | 24 of 25 |
+
+"Before" for the second line is a list of words (door, floor, street). "Now" the reader was taught with 1,684 sentences what telling a place means, in any words. The one it missed: "Just walked out". That is why FARO also tells the finder not to say where they are.
+
+Run them: `python scripts/lost_exam.py sealed` and `python scripts/filter_exam.py sealed`.
+
 ## Languages
 
 On 34 messages in Portuguese and French, written before we touched any rule, the first reader understood 33 without a single lesson in those languages. The present one, which had lessons in both, understands 34 and finds all 6 people who were hurt or sick. The rules for yes, no, danger and death were then written for each language.

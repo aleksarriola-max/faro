@@ -12,7 +12,13 @@ A fire in a mall. A mother and her son come out through different doors. A stran
 4. **FARO carries the messages and holds back what is dangerous.** "He is OK" goes through. "We are at the north door" waits, and so do phone numbers. FARO also asks her what was not in the post.
 5. **A guard reads it and says yes.** Then she gets the place and the message that was waiting. If the stranger does not trust her, he can say so and she can't write to him any more.
 
-The posts on the page are made up, and yours is seen only by you. Before opening it to real posts, somebody has to look after them.
+**It holds back meaning, not words.** We taught FARO's reader what "telling a place" is. On 25 new sentences like "Taking him to my place, I live close by", a list of words held 8. FARO held 24 ([numbers](docs/results.md#a-lost-child)).
+
+**If the child writes alone** ("I'm lost, I can't find my mom"), FARO posts nothing and tells the child to stay and find a guard.
+
+**With real phones:** open a place, put its code on a screen or a poster, and every phone that scans it shares the same posts, live, for six hours. It needs a small Redis store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); without it the button does not show.
+
+The posts on the first screen are made up, and yours is seen only by you. Before opening it to real posts, somebody has to look after them.
 
 It is the same for a grandfather who can't find his way home, or a child who can't say a name. And in an earthquake, for many families at once.
 
