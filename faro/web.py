@@ -466,10 +466,11 @@ def address():
 class Said(BaseModel):
     who: Literal["finder", "family", "team"]
     text: str = Field("", max_length=600)
+    to: int | None = None
 
 
 class Story(BaseModel):
-    letters: list[Said] = Field(min_length=1, max_length=12)
+    letters: list[Said] = Field(min_length=1, max_length=40)
 
 
 @app.post("/api/lost")
@@ -478,7 +479,7 @@ def lost_child(body: Story, request: Request, lang: str = "en"):
     lang = "es" if lang == "es" else "en"
     place, steps = lost.Place(understander), []
     for m in body.letters:
-        out = place.sign() if m.who == "team" else place.write(m.who, m.text)
+        out = place.sign() if m.who == "team" else place.write(m.who, m.text, {"finder": "found", "family": "look"}[m.who], m.to)
         steps.append({"mail": lost.emails(place, out), "board": place.board(lang), "checks": place.checks(lang), "kept": place.kept(lang), "chat": {k: [{"who": m["who"], "text": m["text"]} for m in v] for k, v in place.chat.items()}, "state": place.links[-1]["state"] if place.links else ""})
     return {"steps": steps}
 
@@ -487,6 +488,8 @@ def lost_child(body: Story, request: Request, lang: str = "en"):
 
 class Word(BaseModel):
     text: str = Field(min_length=1, max_length=600)
+    role: Literal["", "found", "look"] = ""
+    to: int | None = None
 
 
 def phone_id(request: Request) -> str:
@@ -523,7 +526,7 @@ def place_state(code: str, request: Request, lang: str = "en"):
 def place_write(code: str, body: Word, request: Request, lang: str = "en"):
     only_from_the_page(request)
     try:
-        places.write(place_code(code), phone_id(request), body.text)
+        places.write(place_code(code), phone_id(request), body.text, role=body.role, to=body.to)
     except KeyError:
         raise HTTPException(404, "This place is closed. Open a new one.")
     except here.Full:

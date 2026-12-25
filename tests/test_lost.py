@@ -170,3 +170,101 @@ def test_a_child_who_writes_alone_is_not_published():
 
 def test_the_whole_place_is_kept():
     assert lost.read("Encontré a un niño. Estamos arriba, junto al cine.", U)["place"] == "arriba, junto al cine"
+
+
+# What a fussy person found by using it (24 Dec): each line broke FARO once.
+
+def told(place, who):
+    return "\n".join(m["text"] for m in place.chat.get(who, []) if m["who"] == "faro")
+
+
+def test_the_name_of_the_family_never_reaches_the_board():
+    for said in ("dice q su mama se llama carla", "busca a su mamá Carla", "he is looking for his mom Carla", "Carla", "carla"):
+        p = lost.Place(U)
+        p.write("man", "hay un nene llorando aca al lado mio, se llama mateo como de 5 añitos, sueter verde y lentes, en los helados", "found")
+        p.write("man", said)
+        assert "arla" not in json.dumps(p.board("es")), said
+        assert p.found[0]["kin"] == "Carla" and not p.lost, said
+
+
+def test_only_the_clothes_are_read_back():
+    p = lost.Place(U)
+    p.write("man", "hola hay un nene llorando aca al lado mio dice q se llama mateo como de 5 añitos anda con sueter verde y lentes", "found")
+    assert "- ropa: sueter verde\n" in told(p, "man") + "\n"
+
+
+def test_people_who_are_not_small_children():
+    p = lost.Place(U)
+    p.write("man", "Hay un muchacho con síndrome de Down perdido, se llama Andrés, como 20 años, camiseta azul. Estoy con él en la entrada del cine", "found")
+    p.write("sister", "Mi hermano Andrés tiene síndrome de Down, 22 años, se me perdió. Soy Lucía")
+    p.write("sister", "camiseta azul")
+    assert p.waiting()
+
+
+def test_two_children_together():
+    p = lost.Place(U)
+    p.write("man", "Encontré a dos hermanos, Leo de 5 y Ana de 8, están conmigo en la salida, ropa azul")
+    assert "Leo, 5 años, y Ana, 8 años" in p.board("es")[0]["text"]
+    p.write("mom", "Busco a mi hija Ana, 8 años. Soy Marta")
+    assert p.links
+
+
+def test_words_sent_one_by_one():
+    p = lost.Place(U)
+    for t in ("found kid", "he says Leo", "6", "red hat", "near gate 4", "marta"):
+        p.write("man", t, "found" if not p.found else "")
+    f = p.found[0]
+    assert (f["name"], f["age"], f["place"], f["kin"], f["clothes"]) == ("Leo", 6, "near gate 4", "Marta", {("hat", "red")})
+
+
+def test_writing_under_a_post():
+    p = lost.Place(U)
+    p.write("man", "Encontré a un niño, Felipe, 6 años, camisa roja, su mamá es Daniela. Puerta norte", "found")
+    post = p.board("es")[0]["id"]
+    p.write("mom", "hola soy su mama!! esta bien??", "look", post)
+    assert "norte" not in json.dumps(p.chat["mom"]).lower() and "roja" not in told(p, "mom") and "Daniela" not in told(p, "mom")
+    assert p.chat["man"][-1] == {**p.chat["man"][-1], "who": "them", "text": "hola soy su mama!! esta bien??"}
+    assert len(p.board("es")) == 1
+    p.write("mom", "soy daniela, camisa roja")
+    assert p.waiting() and not p.checks("es")[0]["ok"]  # the guard sees that she never wrote the name
+
+
+def test_a_guess_under_a_post_ends_with_a_guard():
+    p = lost.Place(U)
+    p.write("man", "Encontré a un niño, Felipe, 6 años, camisa roja, su mamá es Daniela. Puerta norte", "found")
+    for t in ("soy su papá, dónde está?", "camisa azul", "camisa verde", "dime dónde está"):
+        p.write("bad", t, "look", p.found[0]["n"])
+    assert "guardia" in p.chat["bad"][-1]["text"] and not p.waiting() and len(p.board("es")) == 1
+    assert "orte" not in json.dumps(p.chat["bad"])
+
+
+def test_things_and_pets_are_not_people():
+    for t in ("se me perdió mi celular", "I lost my phone", "busco a mi perro Max", "my cat is missing"):
+        p = lost.Place(U)
+        p.write("x", t, "look")
+        assert not p.board("es") and ("personas" in told(p, "x") or "people" in told(p, "x")), t
+
+
+def test_it_can_end_without_faro():
+    p = lost.Place(U)
+    p.write("man", "I found a boy. His name is Felipe, he is 6. Red shirt. We are at the north door.", "found")
+    p.write("mom", "I'm looking for my son Leo, 4. I'm Ana.", "look")
+    p.write("mom", "found him, thank you")
+    p.write("man", "juntos")
+    assert p.board("en") == []
+
+
+def test_a_search_for_boy_finds_the_boy():
+    p = lost.Place(U)
+    p.write("man", "Encontré a un niño, Felipe, 6 años, camisa roja, su mamá es Daniela. Puerta norte", "found")
+    tags = p.board("en")[0]["tags"]
+    assert "boy" in tags and "nino" in tags and "red" not in tags.split() and "norte" not in tags
+
+
+def test_the_messages_that_broke_it_stay_fixed():
+    for _, name, age, kin, text in json.loads(open("data/lost_exam.json", encoding="utf-8").read())["fussy"]:
+        p = lost.Place(U)
+        p.write("man", text, "found")
+        f, said = p.found[0], p.board("es")[0]["text"]
+        assert (f["name"], f["age"], f["kin"]) == (name, age, kin), text
+        assert not (kin and kin in said) and not lost.wearing(said), said

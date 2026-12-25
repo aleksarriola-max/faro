@@ -48,7 +48,7 @@ Then watch **one town, the whole first night**: 99 made-up people wrote, and the
 
 ## Before it happens: a family word
 
-Your phone may die after one email, and then you can't say yes. So agree on a word today and put it in that email: "our word is blue kite". Whoever knows it gets the news at once. On the page, your word becomes a light: same word, same flashes. Print the card and keep it in your wallet.
+Your phone may die after one email, and then you can't say yes. So agree on a word today and put it in that email: "our word is blue kite". Whoever knows it gets the news at once. On the page, your word becomes a light: same word, same flashes. Send the steps to your family from your phone. The word is not in them: tell it yourself.
 
 In our computer test, families who found the right person went from 64% to 75%. A word can also fail: see [the numbers](docs/results.md).
 

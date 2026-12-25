@@ -2,11 +2,11 @@
 const T = {
   en: { finder: "The man with Felipe", family: "Daniela, on a borrowed phone", post: "Post it", send: "Send", wait: "FARO is reading",
     found: "I found a boy. His name is Felipe, he is 6. He is looking for his mom Daniela. He has a red shirt. We are at the north door.", look: "I'm looking for my son Felipe, 6. I'm Daniela.", wear: "He has a red t-shirt", coming: "I'm coming. I have a green dress.", join: "TOGETHER", joined: "We are together",
-    you: "What you wrote", feed: "What everyone sees", kept: "FARO keeps this secret:", search: "Search: Felipe, boy, mall", near: "Near you", all: "The whole city", none: "No posts with those words. Post that you are looking.", mine: "Write to them", me: "You", them: "The person with Felipe", fam: "Someone who says she is his mom", danger: "In danger now? Call emergency services. FARO connects families. It does not send help.", say: "Write a message", fq: ["He is OK. He is drinking water.", "We are at the north door.", "I don't trust this person"], mq: ["Is he OK? Is he crying?", "He has a red t-shirt"], saw: "I saw this person", iam: "Post that I'm looking", back: "Back to the posts", fresh: "now", ago: "$1 min ago", here: "Central Mall", end: "They are together. FARO took the post down.", waits: "He waits with Felipe.", sample: "This post is only an example. Look for Felipe.",
+    you: "What you wrote", feed: "What everyone sees", kept: "FARO keeps this secret:", search: "Search: Felipe, boy, mall", near: "Near you", all: "The whole city", none: "No posts with those words. These are all the posts.", mine: "Write to them", me: "You", them: "The person with Felipe", fam: "Someone who says she is his mom", danger: "In danger now? Call emergency services. FARO connects families. It does not send help.", say: "Write a message", fq: ["He is OK. He is drinking water.", "We are at the north door.", "I don't trust this person"], mq: ["Is he OK? Is he crying?", "He has a red t-shirt"], saw: "I saw this person", iam: "Post that I'm looking", back: "Back to the posts", fresh: "now", ago: "$1 min ago", here: "Central Mall", end: "They are together. FARO took the post down.", waits: "He waits with Felipe.", sample: "This post is only an example. Look for Felipe.",
     team: "You are the guard. Is she his mom?", yes: "Yes. Tell her where he is", stop: "FARO is not sure. It sent this person to a guard.", bad: "FARO did not answer. Try again.", boy: "Felipe", mom: "Daniela" },
   es: { finder: "El señor que está con Felipe", family: "Daniela, con un teléfono prestado", post: "Publicar", send: "Enviar", wait: "FARO está leyendo",
     found: "Encontré a un niño. Se llama Felipe, tiene 6 años. Busca a su mamá Daniela. Lleva una camisa roja. Estamos en la puerta norte.", look: "Busco a mi hijo Felipe, 6 años. Soy Daniela.", wear: "Lleva una playera roja", coming: "Ya voy. Llevo un vestido verde.", join: "JUNTOS", joined: "Ya estamos juntos",
-    you: "Lo que escribiste", feed: "Lo que todos ven", kept: "FARO guarda en secreto:", search: "Busca: Felipe, niño, mall", near: "Cerca de ti", all: "Toda la ciudad", none: "No hay nada con esas palabras. Publica que lo buscas.", mine: "Escribirle", me: "Tú", them: "Quien está con Felipe", fam: "Alguien que dice ser su mamá", danger: "¿Hay peligro ahora? Llama a emergencias. FARO une familias. No manda ayuda.", say: "Escribe un mensaje", fq: ["Está bien. Está tomando agua.", "Estamos en la puerta norte.", "No confío en esta persona"], mq: ["¿Está bien? ¿Está llorando?", "Lleva una playera roja"], saw: "Vi a esta persona", iam: "Publicar que lo busco", back: "Volver a las publicaciones", fresh: "ahora", ago: "hace $1 min", here: "Mall Central", end: "Ya están juntos. FARO quitó la publicación.", waits: "Espera con Felipe.", sample: "Esta publicación es solo un ejemplo. Busca a Felipe.",
+    you: "Lo que escribiste", feed: "Lo que todos ven", kept: "FARO guarda en secreto:", search: "Busca: Felipe, niño, mall", near: "Cerca de ti", all: "Toda la ciudad", none: "No hay nada con esas palabras. Estas son todas.", mine: "Escribirle", me: "Tú", them: "Quien está con Felipe", fam: "Alguien que dice ser su mamá", danger: "¿Hay peligro ahora? Llama a emergencias. FARO une familias. No manda ayuda.", say: "Escribe un mensaje", fq: ["Está bien. Está tomando agua.", "Estamos en la puerta norte.", "No confío en esta persona"], mq: ["¿Está bien? ¿Está llorando?", "Lleva una playera roja"], saw: "Vi a esta persona", iam: "Publicar que lo busco", back: "Volver a las publicaciones", fresh: "ahora", ago: "hace $1 min", here: "Mall Central", end: "Ya están juntos. FARO quitó la publicación.", waits: "Espera con Felipe.", sample: "Esta publicación es solo un ejemplo. Busca a Felipe.",
     team: "Tú eres el guardia. ¿Es su mamá?", yes: "Sí. Dile dónde está", stop: "FARO no está seguro. Mandó a esta persona con un guardia.", bad: "FARO no contestó. Intenta otra vez.", boy: "Felipe", mom: "Daniela" },
 };
 // Made-up posts around the story: [found or lost, near, minutes, English, Spanish, place in English, place in Spanish]
@@ -22,7 +22,7 @@ const lang = () => (T[document.documentElement.lang] ? document.documentElement.
 const el = (tag, text = "", cls = "") => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
 const button = (text, go, cls = "big") => { const b = el("button", text, cls); b.type = "button"; b.disabled = busy; b.onclick = go; return b; };
 const plain = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-let story = [], steps = [], busy = false, failed = false, walk = 0, words = "", near = true, open = false, hint = "", drafts = {}, focus = "";
+let story = [], steps = [], busy = false, failed = false, walk = 0, words = "", near = true, open = false, hint = "", drafts = {}, focus = "", to;
 
 const now = () => steps[steps.length - 1], state = () => (now() ? now().state : ""), wrote = (who) => story.some((m) => m.who === who);
 
@@ -40,7 +40,7 @@ async function send(letter) {
   if (small.matches && letter.who === "team") $("floor").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
 }
 function write(who, key, value, label, more) {
-  const w = T[lang()], t = el("textarea"), out = [t, button(busy ? w.wait : label, () => t.value.trim() && send({ who, text: t.value.trim() }))];
+  const w = T[lang()], t = el("textarea"), out = [t, button(busy ? w.wait : label, () => t.value.trim() && send({ who, text: t.value.trim(), ...(who === "family" && to !== undefined ? { to } : {}) }))];
   t.value = drafts[key] ?? value; t.maxLength = 600; t.setAttribute("aria-label", w[who]); t.oninput = () => { drafts[key] = t.value; };
   if (value.length < 60) t.className = "short";
   if (more) out.push(more);
@@ -107,9 +107,8 @@ function feed(w) {
   const box = el("input"), chips = el("div", "", "chips"), list = el("div", "", "list");
   box.type = "search"; box.id = "find"; box.placeholder = w.search; box.value = words; box.setAttribute("aria-label", w.search);
   const fill = () => {
-    const want = plain(words).split(/\s+/).filter(Boolean), all = posts(w).filter((p) => (!near || p.near) && want.every((x) => plain(`${p.text} ${p.place}`).includes(x)));
-    list.replaceChildren(...all.map((p) => card(p, w, button(p.kind === "found" ? w.mine : w.saw, () => { if (p.real && p.kind === "found") { open = true; hint = ""; } else hint = w.sample; draw(); }, "act"))));
-    if (!all.length) list.append(el("p", w.none));
+    const want = plain(words).split(/\s+/).filter(Boolean), all = posts(w).filter((p) => (!near || p.near) && want.every((x) => plain(`${p.text} ${p.place} ${p.tags || ""}`).includes(x))), rows = all.length ? all : posts(w);
+    list.replaceChildren(...(all.length ? [] : [el("p", w.none)]), ...rows.map((p) => card(p, w, button(p.kind === "found" ? w.mine : w.saw, () => { if (p.real && p.kind === "found") { open = true; to = p.id; hint = ""; } else hint = w.sample; draw(); }, "act"))));
   };
   box.oninput = () => { words = box.value; fill(); };
   for (const [on, text] of [[true, w.near], [false, w.all]]) { const b = button(text, () => { near = on; draw(); }, ""); b.setAttribute("aria-pressed", String(near === on)); chips.append(b); }
@@ -118,7 +117,7 @@ function feed(w) {
   if (hint) { const p = el("p", hint, "hint"); p.setAttribute("role", "status"); out.push(p); }
   if (state() === "together") out.push(el("p", w.end, "hint"));
   out.push(list);
-  if (!wrote("family")) out.push(button(w.iam, () => { open = true; draw(); }, "link"));
+  if (!wrote("family")) out.push(button(w.iam, () => { open = true; to = undefined; draw(); }, "link"));
   return out;
 }
 function draw() {
@@ -174,8 +173,9 @@ function paint(t) {
   if (wrote("finder")) dot(4.6, 8.5, 1.5, "#ffffff");  // the man who stays with him
   dot(8, 7, 1.5 + pulse * (steps.length ? 0 : 1), "#ffc629"); dot(m[0], m[1], 1.9 + pulse * (walk ? 0 : 1), "#ffc629");
   pen.setTransform(1, 0, 0, 1, 0, 0); pen.fillStyle = "#fff"; pen.font = `600 ${Math.max(14, wide / 34) * r}px "Atkinson Hyperlegible Next",sans-serif`;
-  pen.textAlign = "left"; pen.fillText(w.boy, 14 * sx, 6.5 * sy);
-  if (u < 1) { pen.textAlign = "right"; pen.fillText(w.mom, Math.min(97, m[0] + 3) * sx, (m[1] - 4) * sy); }
+  pen.lineWidth = 7; pen.lineJoin = "round"; pen.strokeStyle = "#1c4564";  // the names stay readable over the crowd
+  pen.textAlign = "left"; pen.strokeText(w.boy, 14 * sx, 6.5 * sy); pen.fillText(w.boy, 14 * sx, 6.5 * sy);
+  if (u < 1) { pen.textAlign = "right"; pen.strokeText(w.mom, Math.min(97, m[0] + 3) * sx, (m[1] - 4) * sy); pen.fillText(w.mom, Math.min(97, m[0] + 3) * sx, (m[1] - 4) * sy); }
 }
 const tick = (t) => { if (!seen) { loop = 0; return; } paint(t); loop = requestAnimationFrame(tick); };
 new IntersectionObserver((e) => { seen = e[0].isIntersecting && !calm; if (seen && !loop) loop = requestAnimationFrame(tick); }).observe(cv);

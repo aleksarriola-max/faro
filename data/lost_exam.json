@@ -50,4 +50,29 @@
 ["found","Emilio",3,null,"está con nosotros un nene de 3, Emilio, no llora"],
 ["lost","Chloe",9,null,"Chloe, 9, never came back from the restroom. Red jacket. I'm her dad"],
 ["other",null,null,null,"Is the ride open?"],
-["lost","Ernesto",null,null,"mi esposo Ernesto no recuerda cosas y salió del hotel sin su teléfono"]]}
+["lost","Ernesto",null,null,"mi esposo Ernesto no recuerda cosas y salió del hotel sin su teléfono"]],
+  "fussy": [
+    ["found", "Sofi", 3, null, "Hola, tengo conmigo a una niñita que no encuentra a sus papás. Dice llamarse Sofi, creo que 3 años. Pantalón rosa. Al lado de la tienda de zapatos"],
+    ["found", null, 4, null, "theres a kid here by himself hes maybe 4 wont tell me his name green shoes, were at the bus stop"],
+    ["found", "Julio", null, null, "Me encontré con un señor mayor desorientado, dice que es Don Julio, trae gorra blanca, estamos afuera de la farmacia"],
+    ["found", "Oliver", 5, null, "little boy crying next to the ice cream stand. name Oliver. 5 yo. dinosaur t-shirt"],
+    ["found", null, null, null, "una nena de vestido blanco esta sola en la fuente, no habla"],
+    ["found", "Nina", 7, "Marco", "My name is Pablo, I work at gate C. We have a girl called Nina, 7, purple backpack, her dad is Marco"],
+    ["found", "Juan Pablo", 8, "Roberto", "aquí hay un niño perdido, se llama Juan Pablo, 8 años, su papá se llama Roberto, camisa negra, piso 3"],
+    ["found", null, 9, null, "encontre a un niño autista, no habla, tiene audifonos azules y como 9 años, estoy en la entrada principal"],
+    ["found", "Grace", 15, null, "Found a teen girl with Down syndrome, Grace, about 15, yellow jacket, she is with me at the food court"],
+    ["found", null, null, null, "este bebé está solo en un cochecito, en el pasillo de los juguetes"],
+    ["found", "Camila", 4, null, "oigan hay una niña llorando en las escaleras electricas, dice q se llama camila y q tiene 4"],
+    ["found", "Samuel", 5, "Carmen", "Tengo a un niño aquí en información, Samuel, 5 años, busca a su abuela Carmen, playera de rayas"],
+    ["found", "Max", 3, null, "we found this little guy near the bathrooms, his name's Max, he's 3 and wants his daddy"],
+    ["found", "Theo", null, "Hannah", "There is a boy at the lego store. Alone. Says he is Theo and his mom is Hannah. Grey hoodie"],
+    ["found", "Teresa", 75, null, "una señora como de 75 no sabe donde vive, se llama Teresa, blusa morada, parada del bus 12"],
+    ["found", "Renata", 6, "Iván", "Buenas, soy guardia de la tienda. Llegó sola una niña, Renata, de 6. Su papá: Iván. Falda azul"],
+    ["found", "Ava", 4, null, "Lost child at the info desk! Ava, age 4, white dress, crying for mommy"],
+    ["found", "Emiliano", 7, null, "esta conmigo un chavito como de 7 dice que es Emiliano, gorra negra, junto a los juegos"],
+    ["found", "Lily", 6, null, "Two sisters, Lily 6 and Rose 4, waiting with me by the fountain, both in pink dresses"],
+    ["found", "Marcos", 17, null, "Un joven con autismo se separó de su grupo, Marcos, 17, audífonos rojos, estoy con él en el tren"],
+    ["found", null, null, null, "hey a toddler just walked up to me at the parking lot, no idea who he is, blue pajamas"],
+    ["found", "Jack", 5, null, "Encontré un nene que solo habla inglés, he says his name is Jack, 5, tenis rojos"]
+  ]
+}

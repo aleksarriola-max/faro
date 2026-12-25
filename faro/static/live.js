@@ -108,7 +108,11 @@ const LIVE = {
     for (const d of dots) { d.replaceChildren(...flashes.map((x) => make("i", x ? "long" : ""))); d.setAttribute("aria-label", flashes.map((x) => (x ? L.l : L.s)).join(", ")); }
     $("beacon").setAttribute("aria-label", fill(L.light, { s: flashes.map((x) => (x ? L.l : L.s)).join(", ") })); flash();
   }
-  word.oninput = sign; $("print").onclick = () => print();
+  word.oninput = sign; 
+  $("pass").onclick = async () => {  // the steps go to the family from your own phone; the word does not
+    const text = [$("card").querySelector("h3").textContent, ...[...$("card").querySelectorAll("p,li")].filter((n) => !n.hidden).map((n) => n.textContent)].filter(Boolean).join("\n");
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("passed").textContent = document.documentElement.lang === "es" ? "Copiado. Pégalo en un mensaje." : "Copied. Paste it in a message."; } } catch { /* the person closed it */ }
+  };
   new IntersectionObserver((e) => { near = e[0].isIntersecting; flash(); }, { threshold: 0.15 }).observe($("beacon"));
 
   addEventListener("faro-lang", (e) => { L = LIVE[e.detail]; if (open !== null) read(open); tell(); sign(); $("card-line").textContent = L.line; });

@@ -149,6 +149,8 @@ We wrote both exams, so they are easier than real life. Nobody has tried them in
 
 "Before" for the second line is a list of words (door, floor, street). "Now" the reader was taught with 1,684 sentences what telling a place means, in any words. The one it missed: "Just walked out". That is why FARO also tells the finder not to say where they are.
 
+On December 24 we used the site as a difficult person would, with two browsers and messages in the way people really type. FARO got the name wrong in 5 of 10 new messages ("a girl in a white dress" became a girl called Vestido, which also told everyone her clothes), and once it posted the name of the mom, which is a secret. After the repairs, 12 of 12 messages it had never seen came out right. All 22 are now in the `fussy` part of the exam, and FARO has to pass them before each change.
+
 Run them: `python scripts/lost_exam.py sealed` and `python scripts/filter_exam.py sealed`.
 
 ## Languages

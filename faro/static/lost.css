@@ -52,6 +52,7 @@
 .cell .link{align-self:flex-start;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.2rem 0;cursor:pointer}
 .cell .hint{margin:0;background:var(--sea);padding:.6rem .8rem;border-radius:4px}
 @media (max-width:1000px){#lost .scene{grid-template-columns:minmax(0,1fr)}.cell{min-height:0}.list{height:auto;max-height:24rem}  .middle{position:static}#team{position:static;transform:none;width:auto}#floor{aspect-ratio:100/52}}
+@media (min-width:700px) and (max-width:1000px){#lost .scene{grid-template-columns:1fr 1fr;align-items:start}#lost .middle{grid-column:1/-1;grid-row:2}#floor{aspect-ratio:100/36}}
 /* One place, many phones. */
 .here{background:var(--night);color:#fff;min-height:100vh}
 .here main{padding:5.5rem 1.2rem 2rem}
@@ -66,7 +67,7 @@
 .here .hand>*{margin:0}
 .here textarea,.here input{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px;padding:.7rem .9rem}
 .here textarea{min-height:10rem;line-height:1.4}
-.here .chat{height:52vh;background:#f5f8f8;color:var(--ink);border-radius:8px;padding:.9rem}
+.here .chat{height:max(18rem,calc(100dvh - 24rem));min-height:0;background:#f5f8f8;color:var(--ink);border-radius:8px;padding:.9rem}
 .here .guard{background:#fff;color:var(--ink);border-radius:4px;padding:1rem 1.2rem}
 .here .guard h2{margin:0 0 .6rem}
 .here .guard ul{list-style:none;margin:0 0 .9rem;padding:0}

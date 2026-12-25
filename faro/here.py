@@ -72,13 +72,13 @@ class Places:
         self.store.add("place:" + code, json.dumps({"who": "", "at": time.time()}))
         return code
 
-    def write(self, code: str, who: str, text: str = "", sign: bool = False):
+    def write(self, code: str, who: str, text: str = "", sign: bool = False, role: str = "", to: int | None = None):
         rows = self.store.all("place:" + code)
         if not rows:
             raise KeyError(code)
         if len(rows) > MOST:
             raise Full()
-        self.store.add("place:" + code, json.dumps({"who": who, "at": time.time(), **({"sign": True} if sign else {"text": text})}))
+        self.store.add("place:" + code, json.dumps({"who": who, "at": time.time(), **({"sign": True} if sign else {"text": text, **({"role": role} if role else {}), **({"to": to} if to is not None else {})})}))
 
     def play(self, code: str) -> tuple[lost.Place, int]:
         """The place as it is now. What was already played is not played again."""
@@ -89,7 +89,7 @@ class Places:
             place, done = self.played.get(code) or (lost.Place(self.understand), 1)
             for raw in rows[done:]:
                 m = json.loads(raw)
-                place.sign() if m.get("sign") else place.write(m["who"], m["text"])
+                place.sign() if m.get("sign") else place.write(m["who"], m["text"], m.get("role", ""), m.get("to"))
             self.played[code] = (place, len(rows))
             while len(self.played) > 50:
                 self.played.pop(next(iter(self.played)))
@@ -100,4 +100,4 @@ class Places:
         chat = [{"who": m["who"], "text": m["text"]} for m in place.chat.get(who, [])]
         link = next((x for x in reversed(place.links) if who in (x["found"]["sender"], x["lost"]["sender"])), None)
         role = "finder" if any(f["sender"] == who for f in place.found) else "family" if any(c["sender"] == who for c in place.lost) else ""
-        return {"n": n, "board": place.board(lang), "chat": chat, "role": role, "state": link["state"] if link else "", "waiting": bool(place.waiting()) and not role, "checks": place.checks(lang) if guard and not role else []}
+        return {"n": n, "board": place.board(lang), "chat": chat, "role": role, "live": any(c["sender"] == who and c["open"] for c in place.found + place.lost), "state": link["state"] if link else "", "waiting": bool(place.waiting()) and not role, "checks": place.checks(lang) if guard and not role else []}

@@ -7,7 +7,7 @@ const ES = {
   towh: "Un pueblo. La primera noche.", towp: "Cada luz es una persona que le escribió a FARO. Las personas son inventadas. Las respuestas de FARO son reales.", towt: "Toca una luz para leer su historia.",
   worh: "Elige hoy una palabra de familia", worp: "Tu teléfono se puede apagar después de un solo correo. Entonces no puedes decir que sí. Por eso, pon la palabra de tu familia en ese correo. Quien la sepa recibe la noticia enseguida.",
   worl: "Prueba una palabra", wors: "Cada faro tiene su propia luz. Tu palabra también. Misma palabra, misma luz. Se queda en tu pantalla: nadie más la ve.",
-  carh: "Si pasa algo malo", cart: "Escribe un correo a FARO:", car1: "Di tu nombre y tu edad.", car2: "Di si estás a salvo, y dónde.", car3: "Di «nuestra palabra es», y tu palabra.", carn: "No escribas la palabra en esta tarjeta. Apréndela.", carp: "Imprimir la tarjeta",
+  carh: "Si pasa algo malo", cart: "Escribe un correo a FARO:", car1: "Di tu nombre y tu edad.", car2: "Di si estás a salvo, y dónde.", car3: "Di «nuestra palabra es», y tu palabra.", carn: "La palabra no está aquí. Dísela tú.", carp: "Mándalo a mi familia",
   worr: "En nuestra prueba en computadora, 64 de cada 100 familias encontraron a la persona correcta. Cuando todas tenían palabra, fueron 75. Pero la palabra puede fallar: un papá y un hijo con el mismo nombre y la misma palabra se pueden confundir.",
   skip: "Saltar la escena", try: "Para el equipo", try2: "Ver lo que ve el equipo",
   whyh: "Muchos «desaparecidos» solo no pueden llamar",
