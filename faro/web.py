@@ -23,7 +23,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import demo, letters
+from . import demo, letters, lost
 from .agent import Agent
 from .export import pfif
 from .mail import EVENTS, AgentboxdMail, LocalMail, normalize
@@ -459,10 +459,32 @@ def address():
         return {"address": "", "test": True}
 
 
+# The first screen: the lost child, with the same code that answers the real emails. The page sends the whole story each time; nothing is kept.
+
+class Said(BaseModel):
+    who: Literal["finder", "family", "team"]
+    text: str = Field("", max_length=600)
+
+
+class Story(BaseModel):
+    letters: list[Said] = Field(min_length=1, max_length=12)
+
+
+@app.post("/api/lost")
+def lost_child(body: Story, request: Request, lang: str = "en"):
+    only_from_the_page(request)
+    lang = "es" if lang == "es" else "en"
+    place, steps = lost.Place(understander), []
+    for m in body.letters:
+        out = place.sign() if m.who == "team" else place.write(m.who, m.text)
+        steps.append({"mail": lost.emails(place, out), "board": place.board(lang), "checks": place.checks(lang), "state": place.links[-1]["state"] if place.links else ""})
+    return {"steps": steps}
+
+
 # The room of a visitor who writes real emails. The code lives in a signed cookie: whoever has it sees that room and no other.
 
 class Start(BaseModel):
-    kind: Literal["solo", "duo", "child"]
+    kind: Literal["lost", "solo", "duo", "child"]
 
 
 def letters_room(request: Request) -> str:
@@ -474,7 +496,7 @@ def letters_room(request: Request) -> str:
 
 def letters_view(request: Request, lang: str) -> dict:
     code, kind = letters_room(request), request.session.get("kind", "solo")
-    return {**test_mail.view(code), "code": code, "kind": kind, "links": letters.links(test_mail.ready()["address"], code, kind, "es" if lang == "es" else "en"),
+    return {**test_mail.view(code, "es" if lang == "es" else "en"), "code": code, "kind": kind, "links": letters.links(test_mail.ready()["address"], code, kind, "es" if lang == "es" else "en"),
             "user": request.session.get("user") or "", "can_sign_in": OIDC}
 
 
@@ -488,7 +510,7 @@ def letters_start(body: Start, request: Request, lang: str = "en"):
     only_from_the_page(request)
     if not test_mail or live:
         raise HTTPException(503, "The test mailbox is closed.")
-    request.session["letters"], request.session["kind"] = letters.new_code(body.kind == "duo"), body.kind
+    request.session["letters"], request.session["kind"] = letters.new_code(body.kind), body.kind
     return letters_view(request, lang)
 
 
@@ -549,6 +571,6 @@ def coordination(request: Request):
 
 @app.get("/{name}")
 def asset(name: str):
-    if name not in ("app.js", "style.css", "home.js", "room.js", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
+    if name not in ("app.js", "style.css", "home.js", "room.js", "lost.js", "lost.css", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
         raise HTTPException(404)
     return FileResponse(STATIC / name)

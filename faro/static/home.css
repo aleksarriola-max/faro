@@ -97,3 +97,5 @@ nav select option{color:#10314f;background:#fff}
 #wire blockquote{margin:0 0 1rem}
 #wire .late{color:var(--soft)}
 @media (max-width:760px){#talk{grid-template-columns:minmax(0,1fr)}#phones figure:first-child img,#phones figure:first-child+.small{display:none}}
+#wire article.board{background:var(--beam);padding:.7rem 1rem;border-radius:4px;font-weight:600}
+#wire blockquote+blockquote{border-top:1px solid var(--line);padding-top:1rem}

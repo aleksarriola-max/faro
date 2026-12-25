@@ -1,6 +1,17 @@
 # FARO
 
-**After a disaster, write one email. FARO looks for your family, and asks you before it tells anyone.**
+**Felipe is lost. His mom is 200 meters away. FARO finds them with two emails, and never shows anyone where he is.**
+
+![A mall seen from above, with a crowd between Felipe and his mom. A guard sees four checks and one button: yes, tell her where he is.](docs/lost.jpg)
+
+A fire in a mall. A mother and her son come out through different doors. A stranger finds the boy. She lost her phone.
+
+1. **The stranger writes:** "I found a boy. His name is Felipe." FARO says: stay there, tell a guard.
+2. **Everyone sees the notice:** "Someone found Felipe, 6." Nobody sees where. The mother must be able to know, even if she never wrote.
+3. **She writes from any phone.** FARO asks what only the family knows: the name he said, and his clothes. That was never on the notice.
+4. **A guard reads it and says yes.** Only then does she get the place.
+
+It is the same for a grandfather who can't find his way home, or a child who can't say a name. And in an earthquake, for many families at once.
 
 ![Two nights on the same street. The same man with a lantern looks up at the same house. On the left the shutters are open and someone is at the window. On the right they are closed and dark.](faro/static/art/cover.jpg)
 
@@ -14,7 +25,7 @@ But finding someone can also hurt them. A mother looks for her son. A violent ma
 
 ## Try it in one minute
 
-**[Open FARO](https://faro-six-drab.vercel.app)**. You are the one who was found. You send one email, and someone is already looking for you. Your answer is a pair of shutters: open them, or keep them closed. Then see the street from outside. Every reply comes from the real agent.
+**[Open FARO](https://faro-six-drab.vercel.app)** and play Felipe's story with FARO's real answers. You can change the emails. Then scroll down: now you are the one who was found after an earthquake. You send one email, and someone is already looking for you. Your answer is a pair of shutters: open them, or keep them closed. Then see the street from outside. Every reply comes from the real agent.
 
 ![Your room: a phone with FARO's question, and shutters you can open](docs/room.jpg)
 

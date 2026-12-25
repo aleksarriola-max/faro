@@ -7,7 +7,7 @@ import pytest
 from agentboxd import compute_signature
 from fastapi.testclient import TestClient
 
-from faro import letters, replies, web
+from faro import letters, lost, replies, web
 from faro.understand import Understander
 
 UNDERSTAND = Understander("", "", "")
@@ -275,5 +275,23 @@ def test_what_the_page_proposes_is_understood():
     for lang, kinds in letters.SAMPLES.items():
         for kind, mails in kinds.items():
             room = [{"id": f"x{i}", "from": f"{i}@a.test", "text": t, "at": 1.79e9 + i} for i, (_, t) in enumerate(mails)]
-            out = letters.play(UNDERSTAND, room, duo=kind == "duo", desk=True)
-            assert out["wait"] is (kind == "child") and len(out["mail"]) == len(mails), (lang, kind)
+            out = letters.play(UNDERSTAND, room, duo=kind == "duo", desk=True) if kind != "lost" else lost.play(UNDERSTAND, room)
+            assert out["wait"] is (kind == "child") and (kind == "lost" or len(out["mail"]) == len(mails)), (lang, kind)
+
+
+def test_a_lost_child_by_real_email(box):
+    fake, post = box
+    code = "P23456789A"
+    sub = {"subject": f"x (FARO-{code})"}
+    (_, found), (_, looking) = letters.SAMPLES["en"]["lost"]
+    get(box, "man@a.test", found, **sub)
+    get(box, "mom@b.test", looking, **sub)
+    v = post.view(code)
+    assert "Felipe" in v["board"][0]["text"] and not v["held"] and "north" not in " ".join(told(fake, "mom@b.test"))
+    get(box, "mom@b.test", "a red shirt", **sub)
+    v = post.view(code)
+    assert len(v["held"]) == 2 and all(c["ok"] for c in v["checks"]) and "north" not in " ".join(told(fake, "mom@b.test"))
+    assert post.sign(code) and "north entrance" in told(fake, "mom@b.test")[-1] and "Daniela is coming" in told(fake, "man@a.test")[-1]
+    get(box, "mom@b.test", "TOGETHER", **sub)
+    assert post.view(code)["board"] == [] and "together" in told(fake, "man@a.test")[-1]
+    assert all("THIS IS A TEST" in m["text"] for m in fake.out)

@@ -3,11 +3,11 @@ const ROOM = {
   en: { scan: "Phone 1", scan2: "Phone 2", point: "Point the camera here. The email opens ready to send.", open: "Write the email", wait: "Waiting for your email. It can take a minute.",
     wrote: "Phone $1 wrote", faro: "FARO answered phone $1", took: "after $1 seconds", more: "Read it all", out: { queued: "on its way", sent: "sent", delivered: "delivered", bounced: "it came back", failed: "it did not go out" },
     held: "This email is written, but it has not gone out", why: "A person must read it and say yes. Only someone who signed in can do that.", enter: "Sign in to sign it", sign: "I read it. Send it", signing: "Sending",
-    as: "You signed in as $1", next: "Now answer FARO's email from phone $1.", moved: "Someone wrote again. Read it before you sign.", bad: "It did not work. Try again.", over: "This page stopped looking. Open it again to go on.", yes: "YES" },
+    as: "You signed in as $1", next: "Now answer FARO's email from phone $1.", moved: "Someone wrote again. Read it before you sign.", bad: "It did not work. Try again.", over: "This page stopped looking. Open it again to go on.", yes: "YES", all: "What everyone can see:", knows: "What FARO checked:" },
   es: { scan: "Teléfono 1", scan2: "Teléfono 2", point: "Apunta la cámara aquí. El correo se abre listo para mandar.", open: "Escribir el correo", wait: "Esperando tu correo. Puede tardar un minuto.",
     wrote: "El teléfono $1 escribió", faro: "FARO le contestó al teléfono $1", took: "en $1 segundos", more: "Leer todo", out: { queued: "va en camino", sent: "enviado", delivered: "entregado", bounced: "regresó", failed: "no salió" },
     held: "Este correo está escrito, pero no ha salido", why: "Una persona debe leerlo y decir que sí. Solo puede hacerlo alguien que inició sesión.", enter: "Entrar para firmarlo", sign: "Ya lo leí. Mándalo", signing: "Mandando",
-    as: "Entraste como $1", next: "Ahora contesta el correo de FARO desde el teléfono $1.", moved: "Alguien escribió otra vez. Léelo antes de firmar.", bad: "No funcionó. Intenta otra vez.", over: "Esta página dejó de mirar. Ábrela otra vez para seguir.", yes: "SÍ" },
+    as: "Entraste como $1", next: "Ahora contesta el correo de FARO desde el teléfono $1.", moved: "Alguien escribió otra vez. Léelo antes de firmar.", bad: "No funcionó. Intenta otra vez.", over: "Esta página dejó de mirar. Ábrela otra vez para seguir.", yes: "SÍ", all: "Lo que todos pueden ver:", knows: "Lo que FARO revisó:" },
 };
 const panel = document.getElementById("talk"), phones = document.getElementById("phones"), wire = document.getElementById("wire"), kinds = [...document.querySelectorAll("#kinds button")];
 let view = null, timer = 0, began = 0, drawn = "", said = "";
@@ -43,9 +43,11 @@ function show() {
     if (w.out[m.status]) a.append(make("div", w.out[m.status], "late"));
     return a;
   });
-  for (const text of view.held) {
+  if (view.board && view.board.length) { const a = make("article", "", "board"); a.append(make("h4", w.all), view.board.map((b) => b.text).join("\n")); out.push(a); }
+  if (view.checks && view.checks.length) { const a = make("article"); a.append(make("h4", w.knows), view.checks.map((c) => `${c.ok ? "✓" : "?"} ${c.text}`).join("\n")); out.push(a); }
+  if (view.held.length) {
     const a = make("article", "", "held");
-    a.append(make("h4", w.held), w.why + "\n\n", make("blockquote", text));
+    a.append(make("h4", w.held), w.why + "\n\n", ...view.held.map((text) => make("blockquote", text)));
     if (view.user) {
       const b = make("button", w.sign, "big"); b.type = "button";
       b.onclick = async () => { b.disabled = true; b.textContent = w.signing; try { view = await ask("/sign", {}); said = ""; } catch (e) { said = e === 409 ? w.moved : w.bad; drawn = ""; } show(); look(); };

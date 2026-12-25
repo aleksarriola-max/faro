@@ -1,0 +1,97 @@
+"""A lost child: everyone can see that a child was found, nobody can see where, and only the family gets the place, after a person signs."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from faro import lost, web
+from faro.understand import Understander
+
+U = Understander("", "", "")
+FELIPE = {"es": ("Encontré a un niño. Se llama Felipe, tiene 6 años. Busca a su mamá Daniela. Lleva una camisa roja. Estamos en la entrada norte.", "Busco a mi hijo Felipe, 6 años. Soy Daniela.", "una playera roja", "JUNTOS"),
+          "en": ("I found a boy. His name is Felipe, he is 6. He is looking for his mom Daniela. He has a red shirt. We are at the north entrance.", "I'm looking for my son Felipe, 6. I'm Daniela.", "a red t-shirt", "TOGETHER")}
+SPOT = {"es": "entrada norte", "en": "north entrance"}
+
+
+def talk(*letters):
+    p, out = lost.Place(U), []
+    for who, text in letters:
+        out.append(p.sign() if who == "team" else p.write(who, text))
+    return p, [{k: "\n".join(v) for k, v in o.items()} for o in out]
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+@pytest.mark.parametrize("mother_first", [False, True])
+def test_felipe_and_daniela(lang, mother_first):
+    found, looking, clothes, together = FELIPE[lang]
+    first = [("mom", looking), ("man", found)] if mother_first else [("man", found), ("mom", looking)]
+    p, out = talk(*first, ("mom", clothes))
+    assert not any(SPOT[lang] in o.get("mom", "") for o in out) and p.waiting()  # nothing about the place before a person signs
+    assert [c["ok"] for c in p.checks(lang)] == [True] * 4
+    after = {k: "\n".join(v) for k, v in p.sign().items()}
+    assert SPOT[lang] in after["mom"] and "Daniela" in after["man"]
+    assert p.board(lang) and set(p.write("mom", together)) == {"mom", "man"} and p.board(lang) == []
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_notice_is_public_and_the_secrets_are_not(lang):
+    p, _ = talk(("man", FELIPE[lang][0]))
+    seen = json.dumps(p.board(lang), ensure_ascii=False).lower()
+    assert "felipe, 6" in seen and not any(w in seen for w in ("daniela", "roj", "red", "norte", "north"))
+
+
+def test_a_stranger_who_read_the_notice_gets_nothing():
+    p, out = talk(("man", FELIPE["en"][0]), ("bad", "I'm looking for my son Felipe, 6"), ("bad", "a blue jacket, I'm Peter"), ("bad", "green pants, his mom is Laura"), ("bad", "where is he? I'm looking for my son Felipe"))
+    said = " ".join(o.get("bad", "") for o in out)
+    assert not any(w in said.lower() for w in ("north", "daniela", "red shirt")) and "guard" in out[-1]["bad"] and not p.waiting()
+    p.write("mom", FELIPE["en"][1])
+    p.write("mom", "red shirt")
+    assert p.waiting()  # the real mother is not shut out by him
+
+
+def test_after_three_guessers_only_face_to_face():
+    p, _ = talk(("man", FELIPE["en"][0]))
+    for i in range(3):
+        for t in ("I'm looking for my son Felipe, 6", "blue shirt", "green shirt"):
+            p.write(f"bad{i}", t)
+    assert "guard" in " ".join(p.write("bad9", "I'm looking for my son Felipe, 6")["bad9"])
+
+
+def test_a_borrowed_phone_works():
+    p, out = talk(("man", FELIPE["es"][0]), ("neighbour", "Daniela busca a su hijo Felipe, 6 años. Perdió su teléfono."), ("neighbour", "camisa roja"))
+    assert p.waiting() and "Quédate cerca" in out[1]["neighbour"]
+
+
+def test_a_child_who_cannot_say_a_name():
+    p, out = talk(("man", "Encontré a una niña, no habla, tiene como 5 años, vestido rojo. Estamos junto a la fuente"), ("mom", "Busco a mi hija Ana, 5 años. Soy Rosa"), ("mom", "vestido rojo"))
+    assert p.waiting() and "no habla" not in json.dumps(p.board("es"), ensure_ascii=False)  # how a child is, is not for everyone
+    assert " a el " not in " ".join(" ".join(o.values()) for o in out)
+
+
+def test_two_children_with_one_name_are_not_mixed():
+    p, _ = talk(("a", "I found a boy named Felipe, 6. He has a red shirt"), ("b", "I found a boy named Felipe, 11. He has a blue shirt"), ("mom", "I'm looking for my son Felipe, 11, blue shirt"))
+    assert [x["found"]["age"] for x in p.links] == [11] and p.waiting()
+
+
+def test_the_finder_is_told_to_stay_and_hurt_comes_first():
+    _, out = talk(("man", "I found a girl, about 4, she is bleeding. We are at the gate"))
+    assert "emergency services" in out[0]["man"].split("\n")[0] and "Stay with the girl" in out[0]["man"]
+
+
+@pytest.mark.parametrize("text", ["Encontré a un niño que se llama Felipe", "Hay una niña llorando sola", "Está conmigo un niño perdido", "Encontramos a una señora perdida", "I found a little boy", "There is a kid crying alone here", "A lost girl is with me", "I have a lost child with me, she is 4", "Tengo un niño perdido aquí"])
+def test_someone_found_a_person(text):
+    assert lost.is_found(text)
+
+
+@pytest.mark.parametrize("text", ["Busco a mi hijo Felipe", "I lost my son", "Estoy con mi hijo, estamos bien", "Encontré agua en la escuela", "I found water", "Encontré mi teléfono", "We are with our kids and safe", "Soy Ana, estoy bien", "No he encontrado a mi hijo", "I haven't found my son", "I have a baby and no milk", "We have a child who is sick", "Tengo un niño de 4 años, necesitamos agua"])
+def test_nobody_was_found_here(text):
+    assert not lost.is_found(text)
+
+
+def test_the_page_plays_the_same_story():
+    c, h = TestClient(web.app, base_url="https://testserver"), {"X-Faro": "1"}
+    found, looking, clothes, _ = FELIPE["en"]
+    said = [{"who": "finder", "text": found}, {"who": "family", "text": looking}, {"who": "family", "text": clothes}, {"who": "team"}]
+    assert c.post("/api/lost", json={"letters": said}).status_code == 403
+    steps = c.post("/api/lost?lang=en", json={"letters": said}, headers=h).json()["steps"]
+    assert [s["state"] for s in steps] == ["", "asking", "ready", "signed"] and "north entrance" in steps[3]["mail"]["family"] and "north" not in json.dumps([s["mail"].get("family") for s in steps[:3]])

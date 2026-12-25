@@ -154,7 +154,7 @@ async function open(text) {  // a clean room: he searches, then you write
 }
 
 // ---- what is written on the wall and on the phone
-const words = (h, p) => { say.replaceChildren(el(step === "write" ? "h1" : "h2", "", h), el("p", "", p)); };
+const words = (h, p) => { say.replaceChildren(el("h2", "", h), el("p", "", p)); };
 const lead = () => { const h = say.firstElementChild; h.tabIndex = -1; h.focus({ preventScroll: true }); };  // keyboard and screen reader follow the story, and no answer is chosen for them
 function screen(who, battery, ...nodes) {
   const bar = el("div", "bar"); bar.append(el("span", "", who), el("span", battery < 10 ? "low" : "", battery + "%"));

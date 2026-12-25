@@ -25,15 +25,16 @@ from urllib.parse import quote
 
 from agentboxd import Agentboxd, AgentboxdError, AuthenticationError, PermissionDeniedError, RateLimitError, verify_webhook
 
-from . import replies
+from . import lost, replies
 from .agent import Agent
 from .mail import EVENTS, LocalMail, normalize
 from .store import Store
 
 log = logging.getLogger("faro.letters")
 NAMES = ("faro", "hello-faro", "faro-family", "write-faro")
+ROOM = {"S": 1, "D": 2, "P": 6}  # how many people fit
 INVENTED = "someone@family.test"
-CODE = re.compile(r"\bFARO-([SD][A-HJ-NP-Z2-9]{9})\b")  # in the subject: S one real person, D two real people
+CODE = re.compile(r"\bFARO-([SDP][A-HJ-NP-Z2-9]{9})\b")  # in the subject: S one real person, D two real people, P a place with a lost child
 A_DAY = 12  # emails answered to one person in a day
 SEEKER = {"es": "Bruno", "en": "Joe"}
 SEARCH = {"es": "Busco a {who}. No contesta desde anoche. Soy {me}", "en": "Looking for {who}. No answer since last night. I'm {me}"}
@@ -44,12 +45,14 @@ WORDS = {
     "es": {"test": "ESTO ES UNA PRUEBA de FARO. {who} no existe. No escribas datos reales. El buzón de prueba borra todo en 30 días.",
            "test_alone": "ESTO ES UNA PRUEBA de FARO. No escribas datos reales. El buzón de prueba borra todo en 30 días.",
            "got": "En la prueba, este es el correo que le llegó a {who}:", "nothing": "En la prueba, {who} no recibió nada sobre ti.", "child": "Es menor de edad: el equipo también debe decir que sí. En la prueba no hay equipo.",
+           "test_place": "ESTO ES UNA PRUEBA de FARO. Nadie del equipo lee este buzón. Si es de verdad, avisa a un guardia o a la policía ahora. No escribas datos reales. Se borra todo en 30 días.",
            "signed": "Una persona del equipo firmó este correo.",
            "sign": "Falta una firma. El correo para la familia ya está escrito, pero no sale hasta que una persona del equipo diga que sí. Hazlo en la página donde empezaste.",
            "said": "En la prueba, {who} contestó que sí:", "alone": "ESTO ES UNA PRUEBA: ningún equipo lee este buzón. Si es de verdad, llama a emergencias ahora.", "erased": "Es un buzón de prueba: tus correos salen de él en 30 días como máximo."},
     "en": {"test": "THIS IS A TEST of FARO. {who} is made up. Do not send real data. The test mailbox erases everything in 30 days.",
            "test_alone": "THIS IS A TEST of FARO. Do not send real data. The test mailbox erases everything in 30 days.",
            "got": "In the test, this is the email that reached {who}:", "nothing": "In the test, {who} got nothing about you.", "child": "This is a child: the team must say yes too. In the test there is no team.",
+           "test_place": "THIS IS A TEST of FARO. Nobody on a team reads this mailbox. If this is real, tell a guard or the police now. Do not send real data. It is all erased in 30 days.",
            "signed": "A person from the team signed this email.",
            "sign": "One signature is missing. The email for the family is written, but it does not go out until a person from the team says yes. Do it on the page where you started.",
            "said": "In the test, {who} said yes:", "alone": "THIS IS A TEST: no team reads this mailbox. If this is real, call emergency services now.", "erased": "This is a test mailbox: your emails leave it in 30 days at most."}}
@@ -218,7 +221,7 @@ class Letters:
         if extra and extra["id"] not in {m["id"] for m in raw}:
             raw.append({**extra, "created_at": extra.get("created_at") or self.clock()})
         mails = sorted((m for m in map(self._read, raw) if m and self._welcome(m)), key=lambda m: m["at"])
-        inside = list(dict.fromkeys(m["from"] for m in mails))[:2 if code[0] == "D" else 1]
+        inside = list(dict.fromkeys(m["from"] for m in mails))[:ROOM[code[0]]]
         return [m for m in mails if m["from"] in inside][:30]
 
     def _welcome(self, mail: dict) -> bool:
@@ -251,7 +254,7 @@ class Letters:
                 if d["metadata"].get("mail") != mail["id"]:
                     self.client.drafts.delete(self.inbox["id"], d["id"])
         past = self._signed(code, letters[:i])+ [letters[i]]
-        told = play(self.understand, past, self.files, duo=code[0] == "D", desk=True)
+        told = self._play(code, past)
         last = {m["from"]: m["id"] for m in letters[:i + 1]}
         for n, (to, text) in enumerate(sorted(told["mail"].items(), key=lambda x: x[0] != mail["from"])):
             self.client.messages.reply(self.inbox["id"], last[to], text=text, idempotency_key=f"faro-letters-{mail['id']}" + (f"-{n}" if n else ""))
@@ -260,8 +263,13 @@ class Letters:
                 self.client.drafts.create(self.inbox["id"], reply_to_message_id=last[to], text=text, metadata={"room": code, "mail": mail["id"]}, idempotency_key=f"faro-sign-{mail['id']}-{n}")
         return "answered in a room"
 
+    def _play(self, code: str, past: list[dict]) -> dict:
+        if code[0] == "P":
+            return lost.play(self.understand, past, {k: w["test_place"] for k, w in WORDS.items()})
+        return play(self.understand, past, self.files, duo=code[0] == "D", desk=True)
+
     def _to_sign(self, code: str, past: list[dict]) -> dict:
-        return play(self.understand, [*past, {"sign": True, "id": "sign", "from": "", "at": past[-1]["at"] + 1}], self.files, duo=code[0] == "D", desk=True)["mail"]
+        return self._play(code, [*past, {"sign": True, "id": "sign", "from": "", "at": past[-1]["at"] + 1}])["mail"]
 
     def sign(self, code: str) -> bool:
         """A signed-in person says yes: the held emails go out, only if nobody wrote after them and nobody changed a word."""
@@ -277,7 +285,7 @@ class Letters:
         self.kept.clear()
         return True
 
-    def view(self, code: str) -> dict:
+    def view(self, code: str, lang: str = "en") -> dict:
         """What the page shows to who holds the code: the real emails of the room, and what waits for a signature."""
         letters = self.room(code, fresh=False)
         people = list(dict.fromkeys(m["from"] for m in letters))
@@ -287,7 +295,11 @@ class Letters:
             if code_of(m) == code and to:
                 lines.append({"who": people.index(to) + 1, "from_faro": True, "at": stamp(m.get("created_at"), self.clock()), "text": (m.get("extracted_text") or m.get("text") or "")[:3000], "status": m.get("status") or ""})
         held = [d for d in self._drafts(code, "draft") if d["metadata"].get("mail") == letters[-1]["id"]] if letters else []
-        return {"lines": sorted(lines, key=lambda x: (x["at"], x["from_faro"])), "held": [d.get("text") or "" for d in held]}
+        more = {}
+        if code[0] == "P" and letters:
+            place = self._play(code, self._signed(code, letters))["place"]
+            more = {"board": place.board(lang), "checks": place.checks(lang)}
+        return {**more, "lines": sorted(lines, key=lambda x: (x["at"], x["from_faro"])), "held": [d.get("text") or "" for d in held]}
 
     def files(self, mail: dict) -> list[str]:
         out = []
@@ -332,9 +344,11 @@ def code_of(message: dict) -> str | None:
 SAMPLES = {  # what the page proposes to write; every person is made up
     "es": {"solo": [("Estoy bien", "Soy Marta Ruiz, 40 años. Estoy a salvo en la escuela Norte.")],
            "duo": [("Estoy bien", "Soy Marta Ruiz, 40 años. Estoy a salvo en la escuela Norte."), ("Busco a alguien", "Busco a Marta Ruiz, 40 años. Soy Bruno Ruiz.")],
+           "lost": [("Encontré a un niño", "Encontré a un niño. Se llama Felipe, tiene 6 años. Busca a su mamá Daniela. Lleva una camisa roja. Estamos en la entrada norte."), ("Busco a mi hijo", "Busco a mi hijo Felipe, 6 años. Soy Daniela.")],
            "child": [("Busco a mi hijo", "Busco a mi hijo Diego Torres, 9 años. Soy Rosa Torres.")]},
     "en": {"solo": [("I'm OK", "I'm Kate Miller, 29. I'm safe at the north school.")],
            "duo": [("I'm OK", "I'm Kate Miller, 29. I'm safe at the north school."), ("I'm looking for someone", "I'm looking for Kate Miller, 29. I'm Joe Miller.")],
+           "lost": [("I found a boy", "I found a boy. His name is Felipe, he is 6. He is looking for his mom Daniela. He has a red shirt. We are at the north entrance."), ("I'm looking for my son", "I'm looking for my son Felipe, 6. I'm Daniela.")],
            "child": [("I'm looking for my son", "I'm looking for my son Tom Baker, 9. I'm Ellen Baker.")]}}
 
 
@@ -343,8 +357,8 @@ def links(address: str, code: str, kind: str, lang: str) -> list[dict]:
     return [{"text": text, "href": f"mailto:{address}?subject={quote(f'{subject} (FARO-{code})')}&body={quote(text)}"} for subject, text in SAMPLES[lang][kind]]
 
 
-def new_code(duo: bool) -> str:
-    return ("D" if duo else "S") + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(9))
+def new_code(kind: str) -> str:
+    return {"duo": "D", "lost": "P"}.get(kind, "S") + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(9))
 
 
 def stamp(value, default: float) -> float:

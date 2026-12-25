@@ -3,20 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FARO: write one email, find your family</title>
-<meta name="description" content="After a disaster, write one email. FARO looks for your family. It asks you before it tells anyone.">
+<title>FARO: find each other with one email</title>
+<meta name="description" content="A lost child, a fire, an earthquake. Write one email. FARO puts the family together and keeps the place secret.">
 <meta property="og:title" content="FARO: write one email, find your family">
-<meta property="og:description" content="After a disaster, write one email. FARO looks for your family. It asks you before it tells anyone.">
+<meta property="og:description" content="A lost child, a fire, an earthquake. Write one email. FARO puts the family together and keeps the place secret.">
 <meta property="og:image" content="{site}/art/cover.jpg">
 <meta property="og:url" content="{site}/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3049">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="/art/wide-a00.webp" media="(min-width:761px)">
-<link rel="preload" as="image" href="/art/tall-a00.webp" media="(max-width:760px)">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/you.css">
 <link rel="stylesheet" href="/live.css">
+<link rel="stylesheet" href="/lost.css">
 </head>
 <body>
 <a class="skip" href="#why" data-t="skip">Skip the scene</a>
@@ -25,6 +24,29 @@
   <nav><button id="sound" type="button">Sound: on</button><select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select><a href="/demo" data-t="try">For the team</a></nav>
 </header>
 <main>
+  <section id="lost">
+    <div class="head">
+      <h1 data-t="losh">Felipe is lost. His mom is 200 meters away.</h1>
+      <p data-t="losp">There was a fire in the mall. They came out through different doors. A man found Felipe. Nobody knows who his mom is.</p>
+    </div>
+    <div class="scene">
+      <div class="cell" id="finder"></div>
+      <div class="middle">
+        <p id="notice" aria-live="polite"></p>
+        <canvas id="floor" role="img" aria-label="The mall seen from above. Felipe is at the north door. Daniela is at the south door. Many people walk between them."></canvas>
+        <div id="team"></div>
+      </div>
+      <div class="cell" id="family"></div>
+    </div>
+    <div class="after">
+      <p data-t="losn">The people are made up. FARO's answers are real. You can change the emails.</p>
+      <button type="button" id="again" data-t="losa">Start again</button>
+    </div>
+  </section>
+  <section id="many">
+    <h2 data-t="manh">In an earthquake, many families lose each other at once</h2>
+    <p class="lead" data-t="manp">It is the same email and the same rule. FARO asks before it tells. Now you are Dana.</p>
+  </section>
   <section id="room" aria-label="One minute as the person who was found">
     <canvas id="view" role="img"></canvas><div class="dusk"></div>
     <div id="say"></div>
@@ -88,6 +110,7 @@
       <p data-t="letp">Send a real email from your phone. Watch it arrive here. Use made-up names.</p>
       <div id="kinds" role="group" aria-labelledby="kinds-label">
         <p id="kinds-label" data-t="letk">What do you want to try?</p>
+        <button type="button" data-kind="lost" data-t="let0">A lost child</button>
         <button type="button" data-kind="solo" data-t="let1">I am safe</button>
         <button type="button" data-kind="duo" data-t="let2">Two phones, one family</button>
         <button type="button" data-kind="child" data-t="let3">I am looking for a child</button>
@@ -168,6 +191,7 @@
   </section>
 </main>
 <footer><p data-t="foot">All the people here are made up.</p><p><a href="https://github.com/aleksarriola-max/faro" data-t="code">See the code</a></p></footer>
+<script type="module" src="/lost.js"></script>
 <script src="/you.js" defer></script>
 <script src="/live.js" defer></script>
 <script src="/home.js" defer></script>

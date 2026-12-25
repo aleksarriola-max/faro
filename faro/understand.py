@@ -829,6 +829,15 @@ class Understander:
         return parse_model_output(raw, text)
 
     def __call__(self, text: str) -> Understanding:
+        from .lost import kin_of, is_found
+        u = self._understand(text)
+        if u.intent == "search" and is_found(text):
+            # "I found a boy, he is looking for his mom Daniela": the child is found, and Daniela is who he looks for.
+            kin = kin_of(text)
+            u.intent, u.people = "safe", [p for p in u.people if not kin or p.get("name") != kin] or u.people[:1]
+        return u
+
+    def _understand(self, text: str) -> Understanding:
         from .roster import read_list  # here to avoid a circular import
         listed = read_list(text)
         if listed:
