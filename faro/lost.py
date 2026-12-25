@@ -41,12 +41,18 @@ COLORS = {"red": "roj[oa]s?|red", "blue": "azul(?:es)?|blue|celeste|navy", "gree
 CLOTHES = {"shirt": "camisas?|camisetas?|playeras?|blusas?|polos?|remeras?|shirt|t-?shirt|top", "pants": "pantalon(?:es)?|jeans|shorts?|pants|trousers", "dress": "vestidos?|dress|falda|skirt", "coat": "chamarra|sueter|sudadera|abrigo|chaqueta|hoodie|jacket|sweater|coat",
            "hat": "gorr[oa]|sombrero|cap|hat", "shoes": "zapatos|tenis|zapatillas|shoes|sneakers", "bag": "mochila|backpack"}
 GUESSERS = 3
+UNANSWERED = 5  # messages to someone who does not answer
+DISTRUST = re.compile(r"\b(?:no confio|no me da confianza|bloquea(?:r|la|lo)?|no es su (?:mama|papa|familia)|i do(?:n't| not) trust|block (?:him|her|them|this)|report (?:him|her|them|this)|not (?:his|her|the) (?:mom|dad|mother|father|family))\b|^\W*(?:block|report|bloquear|reportar)\W*$")
+SPOT = re.compile(r"\b(?:puertas?|entrada|salida|piso|planta|pasillo|tienda|local|fuente|banca|bano|estacionamiento|parqueo|caja|calle|avenida|esquina|cuadra|parada|estacion|restaurante|escaleras?|ascensor|elevador|doors?|gate|entrance|exit|floor|store|shop|fountain|bench|restroom|bathroom|parking|street|avenue|corner|block|station|restaurant|stairs|elevator|aisle)\b|"
+                  r"\b(?:estamos|estoy|we(?:'re| are)|i(?:'m| am)) (?:en|junto|cerca|frente|al lado|atras|afuera|at|in|by|near|next|behind|outside|on)\b")
+REACH = re.compile(r"\+?\d[\d\s().-]{6,}\d|\S+@\S+|https?://\S+|\bwww\.\S+|\b(?:whatsapp|telegram|instagram)\b", re.I)
 _NOT_NAMES = {"no", "si", "yes", "el", "la", "un", "una", "the", "estoy", "estamos", "busca", "busco", "tiene", "lleva", "looking", "with", "at", "in", "he", "she", "on"}
 
 W = {
     "es": {"kid": "el niño o la niña", "boy": "el niño", "girl": "la niña", "adult": "la persona", "a_kid": "Un niño o una niña", "a_boy": "Un niño", "a_girl": "Una niña", "a_adult": "Una persona", "years": "{n} años", "about": "de unos {n} años",
            "stay": "Gracias. Quédate con {who} donde están. No vayan a otro lugar.", "tell": "Avisa ya a un guardia, a un empleado o a la policía.",
-           "seen": "Ya lo publiqué. Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "relay_f": "{kin} te escribe:", "relay_l": "Quien está con {who} te escribe:", "sent": "Ya se lo mandé.", "k_place": "el lugar exacto", "k_kin": "el nombre de su familia", "k_wear": "la ropa", "got": "Esto entendí:", "l_who": "- encontraste a: {x}", "l_kin": "- busca a: {x}", "l_wear": "- ropa: {x}", "l_place": "- lugar: {x}",
+           "seen": "Ya lo publiqué. Todos pueden ver que alguien encontró a {who}. Nadie puede ver dónde.", "claims": "Alguien dice que es de la familia de {who}. Todavía no sé si es verdad. Pueden escribirse. No digas dónde están.", "maybe_f": "Alguien que dice ser de la familia te escribe:", "later": "El lugar te lo doy cuando una persona del equipo diga que sí.", "held": "Esto todavía no se lo mandé: «{x}». Se lo mando cuando una persona del equipo diga que sí.",
+           "many": "Ya le mandé varios mensajes. Espera a que conteste.", "blocked": "Está bien. Esa persona ya no puede escribirte. Avisa a un guardia.", "relay_f": "{kin} te escribe:", "relay_l": "Quien está con {who} te escribe:", "sent": "Ya se lo mandé.", "k_place": "el lugar exacto", "k_kin": "el nombre de su familia", "k_wear": "la ropa", "got": "Esto entendí:", "l_who": "- encontraste a: {x}", "l_kin": "- busca a: {x}", "l_wear": "- ropa: {x}", "l_place": "- lugar: {x}",
            "need": "Me falta: {x}. Contéstame. Lo guardo en secreto. Así sé quién es la familia de verdad.", "n_kin": "cómo se llama su mamá o su papá", "n_kin_a": "el nombre de alguien de su familia", "n_wear": "qué ropa lleva", "n_place": "dónde están", "and": " y ",
            "seek": "Busco a {who} contigo. Nadie ha escrito todavía de alguien así.", "seek_tell": "Avisa ya a un guardia o a la policía.", "phone": "¿Este teléfono es de otra persona? Quédate cerca. Aquí te contesto.",
            "maybe": "Quizá alguien encontró a {who}. Primero necesito saber que eres su familia.", "q_kin": "¿Cómo se llaman su mamá y su papá?", "q_kin_a": "¿Cómo se llaman las personas de su familia?", "q_wear": "¿Qué ropa llevaba {who}?",
@@ -59,7 +65,8 @@ W = {
            "c_name": "El nombre es igual", "c_age": "La edad es igual", "c_kin": "Sabe el nombre que dijo {who}", "c_wear": "Sabe qué ropa lleva", "c_no_kin": "No sabemos el nombre de su familia", "c_no_wear": "No sabemos qué ropa lleva", "help": "Escribe qué pasa. Por ejemplo: «Encontré a un niño. Se llama Felipe». O: «Busco a mi hijo Felipe, 6 años. Soy Daniela»."},
     "en": {"kid": "the child", "boy": "the boy", "girl": "the girl", "adult": "this person", "a_kid": "A child", "a_boy": "A boy", "a_girl": "A girl", "a_adult": "A person", "years": "{n} years old", "about": "about {n} years old",
            "stay": "Thank you. Stay with {who} where you are. Do not go to another place.", "tell": "Tell a guard, a worker or the police now.",
-           "seen": "I posted it. Everyone can see that someone found {who}. Nobody can see where.", "relay_f": "{kin} writes to you:", "relay_l": "The person with {who} writes to you:", "sent": "I sent it to them.", "k_place": "the exact place", "k_kin": "the name of the family", "k_wear": "the clothes", "got": "This is what I understood:", "l_who": "- you found: {x}", "l_kin": "- looking for: {x}", "l_wear": "- clothes: {x}", "l_place": "- place: {x}",
+           "seen": "I posted it. Everyone can see that someone found {who}. Nobody can see where.", "claims": "Someone says they are the family of {who}. I don't know yet if it is true. You can write to each other. Do not say where you are.", "maybe_f": "Someone who says they are the family writes to you:", "later": "I give you the place when a person from the team says yes.", "held": "I did not send this yet: \"{x}\". I send it when a person from the team says yes.",
+           "many": "I already sent many messages. Wait for an answer.", "blocked": "All right. That person can't write to you now. Tell a guard.", "relay_f": "{kin} writes to you:", "relay_l": "The person with {who} writes to you:", "sent": "I sent it to them.", "k_place": "the exact place", "k_kin": "the name of the family", "k_wear": "the clothes", "got": "This is what I understood:", "l_who": "- you found: {x}", "l_kin": "- looking for: {x}", "l_wear": "- clothes: {x}", "l_place": "- place: {x}",
            "need": "I still need: {x}. Please answer. I keep it secret. It tells me who the real family is.", "n_kin": "the name of the mom or dad", "n_kin_a": "the name of someone in the family", "n_wear": "what clothes you see", "n_place": "where you are", "and": " and ",
            "seek": "I am looking for {who} with you. Nobody has written about someone like that yet.", "seek_tell": "Tell a guard or the police now.", "phone": "Is this someone else's phone? Stay close to it. I answer here.",
            "maybe": "Maybe someone found {who}. First I need to know that you are the family.", "q_kin": "What are the names of mom and dad?", "q_kin_a": "What are the names of the people in the family?", "q_wear": "What was {who} wearing?",
@@ -146,7 +153,8 @@ class Place:
     """One mall, one park, one shelter. Everybody who writes with its code is here."""
 
     def __init__(self, understand):
-        self.understand, self.found, self.lost, self.links, self.out, self.lang = understand, [], [], [], {}, {}
+        self.n = 0  # letters so far
+        self.understand, self.found, self.lost, self.links, self.out, self.lang, self.chat = understand, [], [], [], {}, {}, {}
 
     # what FARO says -------------------------------------------------------------
 
@@ -157,7 +165,20 @@ class Place:
         return c["name"] or self._w(sender, "adult" if c["adult"] else c["sex"] or "kid")
 
     def _say(self, sender: str, *parts: str):
-        self.out.setdefault(sender, []).extend(p for p in parts if p)
+        parts = [p for p in parts if p]
+        self.out.setdefault(sender, []).extend(parts)
+        parts = [p for p in parts if p != self._w(sender, "sent")]  # in a chat, the message on the screen already says it
+        if parts:
+            log = self.chat.setdefault(sender, [])
+            if log and log[-1]["who"] == "faro" and log[-1]["n"] == self.n:
+                log[-1]["text"] += "\n\n" + "\n\n".join(parts)
+            else:
+                log.append({"who": "faro", "text": "\n\n".join(parts), "n": self.n})
+
+    def _carry(self, to: str, intro: str, text: str):
+        """The words of one person, taken to the other."""
+        self.out.setdefault(to, []).extend([intro, "> " + text.replace("\n", "\n> ")])
+        self.chat.setdefault(to, []).append({"who": "them", "text": text, "n": self.n})
 
     def label(self, c: dict, lang: str) -> str:
         w = W[lang]
@@ -169,33 +190,85 @@ class Place:
 
     def write(self, sender: str, text: str) -> dict:
         """One letter. Returns the emails that go out because of it."""
-        self.out = {}
+        self.out, self.n = {}, self.n + 1
+        self.chat.setdefault(sender, []).append({"who": "me", "text": text.strip(), "n": self.n})
         n = read(text, self.understand)
         if sender not in self.lang or len(text.split()) > 3:
             self.lang[sender] = n["lang"]
         if n["hurt"]:
             self._say(sender, self._w(sender, "hurt"))
         mine = next((f for f in self.found if f["sender"] == sender and f["open"]), None)
-        asked = next((x for x in self.links if x["lost"]["sender"] == sender and x["state"] == "asking"), None)
+        talking = next((x for x in self.links if x["lost"]["sender"] == sender and x["state"] in ("asking", "ready", "signed")), None)
         done = next((x for x in self.links if x["state"] == "signed" and sender in (x["lost"]["sender"], x["found"]["sender"])), None)
+        same = lambda c: not n["name"] or not c["name"] or _first_same(n["name"], c["name"])
         if done and TOGETHER.search(fold(text)):
             self._together(done)
-        elif done and n["kind"] == "other":  # a person already said yes: now they can talk to each other, and FARO carries the words
-            f, c = done["found"], done["lost"]
-            to = f["sender"] if sender == c["sender"] else c["sender"]
-            self._say(to, self._w(to, "relay_f", kin=c["me"] or self._w(to, "family")) if to == f["sender"] else self._w(to, "relay_l", who=self.who(f, to)), "> " + text.strip()[:500].replace("\n", "\n> "))
-            self._say(sender, self._w(sender, "sent"))
-        elif n["kind"] == "found":
+        elif n["kind"] == "found" and not (mine and same(mine)):
             self._found(sender, n)
-        elif n["kind"] == "lost" and not (asked and _first_same(n["name"], asked["lost"]["name"])):
+        elif talking and n["kind"] != "found" and (n["kind"] == "other" or not LOST.search(fold(text)) or same(talking["lost"])):
+            self._family_says(talking, n)
+        elif mine and n["kind"] != "lost":
+            self._finder_says(mine, n)
+        elif n["kind"] == "lost":
             self._lost(sender, n)
-        elif asked:
-            self._answer(asked, n)
-        elif mine:
-            self._more(mine, n)
         else:
             self._say(sender, self._w(sender, "help"))
         return self.out
+
+    # two people write to each other, and FARO carries the words ---------------------
+    # They can talk from the first moment. Before a person says yes, the place, the clothes, the names and any phone number stay behind.
+
+    def _family_says(self, x: dict, n: dict):
+        f, c = x["found"], x["lost"]
+        s, g, text = c["sender"], f["sender"], n["text"].strip()[:500]
+        x["last"], x["quiet"] = self.n, x.get("quiet", 0) + 1
+        if x["quiet"] > UNANSWERED:
+            return self._say(s, self._w(s, "many"))
+        if x["state"] == "signed":
+            self._carry(g, self._w(g, "relay_f", kin=c["me"] or self._w(g, "family")), text)
+            return self._say(s, self._w(s, "sent"))
+        ok = REACH.sub("…", text)
+        self._carry(g, self._w(g, "maybe_f"), ok)
+        if x["state"] == "ready":
+            return self._say(s, self._w(s, "sent"), self._w(s, "later"))
+        if n["clothes"] or n["me"] or kin_of(text) or re.fullmatch(rf"\W*{BIG}(?:(?: y | and |, ){BIG})*\W*", text):
+            return self._answer(x, n)
+        self._say(s, self._w(s, "sent"), self._w(s, "later"))
+        self._weigh(x)
+
+    def _finder_says(self, f: dict, n: dict):
+        s, text = f["sender"], n["text"].strip()[:500]
+        x = max((x for x in self.links if x["found"] is f and x["state"] in ("asking", "ready", "signed")), key=lambda x: x.get("last", 0), default=None)
+        if not x:
+            return self._more(f, n)
+        to = x["lost"]["sender"]
+        if DISTRUST.search(fold(text)):
+            x["state"] = "stopped"
+            self._say(to, self._w(to, "stop", who=self.who(x["lost"], to)))
+            return self._say(s, self._w(s, "blocked"))
+        x["quiet"] = 0
+        if x["state"] == "signed":
+            self._carry(to, self._w(to, "relay_l", who=self.who(f, to)), text)
+            return self._say(s, self._w(s, "sent"))
+        if (n["clothes"] and not f["clothes"]) or (n["kin"] and not f["kin"]) or (n["place"] and not f["place"]):
+            return self._more(f, n)  # an answer to FARO, not to the family
+        ok, held = self.scrub(text, f)
+        if ok:
+            self._carry(to, self._w(to, "relay_l", who=self.who(f, to)), ok)
+        if held:
+            x.setdefault("held", []).append(held)
+        self._say(s, self._w(s, "sent") if ok else "", self._w(s, "held", x=held.rstrip(".")) if held else "")
+
+    @staticmethod
+    def scrub(text: str, f: dict) -> tuple[str, str]:
+        """What can go to someone who is not known yet, and what has to wait."""
+        secret = {t for t in tokens(f["place"]) if len(t) > 3} | set(tokens(f["kin"])[:1])
+        ok, held = [], []
+        for part in re.split(r"(?<=[.!?])\s+|\n+", text):
+            t = fold(part)
+            hide = SPOT.search(t) or REACH.search(part) or wearing(part) or secret & set(tokens(part))
+            (held if hide else ok).append(part.strip())
+        return " ".join(ok).strip(), " ".join(held).strip()
 
     def _found(self, sender, n):
         f = {**n, "sender": sender, "open": True}
@@ -287,11 +360,13 @@ class Place:
             x["state"] = "stopped"  # too many people have guessed about this child: from now on, only face to face
             return self._say(s, self._w(s, "stop", who=self.who(c, s)))
         if p and all(v is True for v in p.values()):
-            if x["state"] != "ready":
+            if x["state"] == "asking" or first:
                 x["state"] = "ready"
                 self._say(s, self._w(s, "ready"))
                 self._say(f["sender"], self._w(f["sender"], "ready_f", who=self.who(f, f["sender"])))
             return
+        if first:
+            self._say(f["sender"], self._w(f["sender"], "claims", who=self.who(f, f["sender"])))
         x["state"] = "asking"
         ask = [k for k in ("kin", "wear") if p.get(k) is not True and (k in p or not p)]
         self._say(s, self._w(s, "maybe", who=self.who(c, s)) if first else "", " ".join(self._w(s, "q_" + k + ("_a" if k == "kin" and c["adult"] else ""), who=self.who(c, s)) for k in ask), self._w(s, "phone") if first else "")
@@ -317,11 +392,13 @@ class Place:
         return [x for x in self.links if x["state"] == "ready" and x["found"]["open"]]
 
     def sign(self) -> dict:
-        self.out = {}
+        self.out, self.n = {}, self.n + 1
         for x in self.waiting()[:1]:  # one child, one family
             f, c = x["found"], x["lost"]
             s, g, x["state"] = c["sender"], f["sender"], "signed"
             self._say(s, self._w(s, "go", who=self.who(f, s)), self._w(s, "where", place=f["place"]) if f["place"] else self._w(s, "no_place"), self._w(s, "go2"), self._w(s, "go3"))
+            if x.get("held"):  # what waited goes now
+                self._carry(s, self._w(s, "relay_l", who=self.who(f, s)), " ".join(x["held"]))
             self._say(g, self._w(g, "coming", kin=c["me"] or self._w(g, "family"), who=self.who(f, g)), self._w(g, "coming2", who=self.who(f, g)))
         return self.out
 

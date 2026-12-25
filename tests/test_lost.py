@@ -97,15 +97,48 @@ def test_the_page_plays_the_same_story():
     assert [s["state"] for s in steps] == ["", "asking", "ready", "signed"] and "north entrance" in steps[3]["mail"]["family"] and "north" not in json.dumps([s["mail"].get("family") for s in steps[:3]])
 
 
-def test_after_the_yes_they_can_write_to_each_other_and_not_before():
-    f, l, clothes, _ = FELIPE["en"]
-    p, _ = talk(("man", f), ("mom", l))
-    assert "man" not in p.write("mom", "where exactly are you standing? tell me please")  # no contact before a person says yes
-    p.write("mom", clothes)
-    p.sign()
-    out = p.write("mom", "I'm coming. I have a green dress.")
-    assert "Daniela writes to you" in out["man"][0] and "green dress" in out["man"][1]
-    assert "> ok, we wait here" in p.write("man", "ok, we wait here")["mom"]
+@pytest.mark.parametrize("lang,ask,fine,spot", [("en", "Is he OK? Is he crying?", "He is OK. He is drinking water.", "We are at the north entrance."), ("es", "¿Está bien? ¿Está llorando?", "Está bien. Está tomando agua.", "Estamos en la entrada norte.")])
+def test_they_can_write_from_the_first_moment_and_the_place_waits(lang, ask, fine, spot):
+    p, _ = talk(("man", FELIPE[lang][0]), ("mom", FELIPE[lang][1]))
+    out = p.write("mom", ask)
+    assert f"> {ask}" in out["man"] and p.links[0]["wrong"] == 0  # a question is not a wrong answer
+    out = p.write("man", f"{fine} {spot}")
+    assert f"> {fine}" in out["mom"] and SPOT[lang] not in " ".join(out["mom"]) and spot in " ".join(out["man"])  # he is told what waits
+    p.write("mom", FELIPE[lang][2])
+    assert p.waiting() and f"> {spot}" in p.sign()["mom"]  # and it goes after the yes
+    assert f"> {spot}" in p.write("man", spot)["mom"]
+
+
+@pytest.mark.parametrize("text", ["Come to gate 4", "Call me: 555 123 4567", "Write to me at joe@mail.test", "He has a red shirt", "He says his mom is Daniela", "Vengan a la puerta norte", "Estamos junto a la fuente", "Mi WhatsApp es 5555-1234", "We're near the pizza place"])
+def test_what_the_finder_must_not_say_yet_stays_behind(text):
+    p, _ = talk(("man", FELIPE["en"][0]), ("bad", "I'm looking for my son Felipe, 6"))
+    assert "bad" not in p.write("man", text), text
+
+
+@pytest.mark.parametrize("text", ["He is OK", "He is eating a sandwich", "Está tranquilo", "Dice que te quiere mucho", "Is he allergic to anything?"])
+def test_ordinary_words_pass(text):
+    p, _ = talk(("man", FELIPE["en"][0]), ("mom", FELIPE["en"][1]))
+    assert f"> {text}" in p.write("man", text)["mom"]
+
+
+def test_the_finder_can_say_i_do_not_trust_this_person():
+    p, _ = talk(("man", FELIPE["en"][0]), ("bad", "I'm looking for my son Felipe, 6"))
+    out = p.write("man", "I don't trust this person")
+    assert "guard" in " ".join(out["bad"]) and "can't write to you" in " ".join(out["man"])
+    assert "man" not in p.write("bad", "please, is he there?")
+    p.write("mom", FELIPE["en"][1])
+    assert "man" in p.write("mom", "Is he OK?")  # the real family still can
+
+
+def test_nobody_is_flooded():
+    p, _ = talk(("man", FELIPE["en"][0]), ("bad", "I'm looking for my son Felipe, 6"))
+    got = ["man" in p.write("bad", "where is he?") for _ in range(8)]
+    assert got == [True] * lost.UNANSWERED + [False] * 3
+
+
+def test_a_phone_number_of_the_family_waits_too():
+    p, _ = talk(("man", FELIPE["en"][0]), ("bad", "I'm looking for my son Felipe, 6"))
+    assert "555" not in " ".join(p.write("bad", "Call me now at 555 123 4567")["man"])
 
 
 def test_what_is_not_published_is_told_to_the_finder():

@@ -2,11 +2,11 @@
 const T = {
   en: { finder: "The man with Felipe", family: "Daniela, on a borrowed phone", post: "Post it", send: "Send", wait: "FARO is reading",
     found: "I found a boy. His name is Felipe, he is 6. He is looking for his mom Daniela. He has a red shirt. We are at the north door.", look: "I'm looking for my son Felipe, 6. I'm Daniela.", wear: "He has a red t-shirt", coming: "I'm coming. I have a green dress.", join: "TOGETHER", joined: "We are together",
-    you: "What you wrote", feed: "What everyone sees", kept: "FARO keeps this secret:", search: "Search: Felipe, boy, mall", near: "Near you", all: "The whole city", none: "No posts with those words. Post that you are looking.", mine: "This is my family", saw: "I saw this person", iam: "Post that I'm looking", back: "Back to the posts", fresh: "now", ago: "$1 min ago", here: "Central Mall", end: "They are together. FARO took the post down.", waits: "He waits with Felipe.", sample: "This post is only an example. Look for Felipe.",
+    you: "What you wrote", feed: "What everyone sees", kept: "FARO keeps this secret:", search: "Search: Felipe, boy, mall", near: "Near you", all: "The whole city", none: "No posts with those words. Post that you are looking.", mine: "Write to them", me: "You", them: "The person with Felipe", fam: "Someone who says she is his mom", danger: "In danger now? Call emergency services. FARO connects families. It does not send help.", say: "Write a message", fq: ["He is OK. He is drinking water.", "We are at the north door.", "I don't trust this person"], mq: ["Is he OK? Is he crying?", "He has a red t-shirt"], saw: "I saw this person", iam: "Post that I'm looking", back: "Back to the posts", fresh: "now", ago: "$1 min ago", here: "Central Mall", end: "They are together. FARO took the post down.", waits: "He waits with Felipe.", sample: "This post is only an example. Look for Felipe.",
     team: "You are the guard. Is she his mom?", yes: "Yes. Tell her where he is", stop: "FARO is not sure. It sent this person to a guard.", bad: "FARO did not answer. Try again.", boy: "Felipe", mom: "Daniela" },
   es: { finder: "El señor que está con Felipe", family: "Daniela, con un teléfono prestado", post: "Publicar", send: "Enviar", wait: "FARO está leyendo",
     found: "Encontré a un niño. Se llama Felipe, tiene 6 años. Busca a su mamá Daniela. Lleva una camisa roja. Estamos en la puerta norte.", look: "Busco a mi hijo Felipe, 6 años. Soy Daniela.", wear: "Lleva una playera roja", coming: "Ya voy. Llevo un vestido verde.", join: "JUNTOS", joined: "Ya estamos juntos",
-    you: "Lo que escribiste", feed: "Lo que todos ven", kept: "FARO guarda en secreto:", search: "Busca: Felipe, niño, mall", near: "Cerca de ti", all: "Toda la ciudad", none: "No hay nada con esas palabras. Publica que lo buscas.", mine: "Es mi familia", saw: "Vi a esta persona", iam: "Publicar que lo busco", back: "Volver a las publicaciones", fresh: "ahora", ago: "hace $1 min", here: "Mall Central", end: "Ya están juntos. FARO quitó la publicación.", waits: "Espera con Felipe.", sample: "Esta publicación es solo un ejemplo. Busca a Felipe.",
+    you: "Lo que escribiste", feed: "Lo que todos ven", kept: "FARO guarda en secreto:", search: "Busca: Felipe, niño, mall", near: "Cerca de ti", all: "Toda la ciudad", none: "No hay nada con esas palabras. Publica que lo buscas.", mine: "Escribirle", me: "Tú", them: "Quien está con Felipe", fam: "Alguien que dice ser su mamá", danger: "¿Hay peligro ahora? Llama a emergencias. FARO une familias. No manda ayuda.", say: "Escribe un mensaje", fq: ["Está bien. Está tomando agua.", "Estamos en la puerta norte.", "No confío en esta persona"], mq: ["¿Está bien? ¿Está llorando?", "Lleva una playera roja"], saw: "Vi a esta persona", iam: "Publicar que lo busco", back: "Volver a las publicaciones", fresh: "ahora", ago: "hace $1 min", here: "Mall Central", end: "Ya están juntos. FARO quitó la publicación.", waits: "Espera con Felipe.", sample: "Esta publicación es solo un ejemplo. Busca a Felipe.",
     team: "Tú eres el guardia. ¿Es su mamá?", yes: "Sí. Dile dónde está", stop: "FARO no está seguro. Mandó a esta persona con un guardia.", bad: "FARO no contestó. Intenta otra vez.", boy: "Felipe", mom: "Daniela" },
 };
 // Made-up posts around the story: [found or lost, near, minutes, English, Spanish, place in English, place in Spanish]
@@ -22,7 +22,7 @@ const lang = () => (T[document.documentElement.lang] ? document.documentElement.
 const el = (tag, text = "", cls = "") => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
 const button = (text, go, cls = "big") => { const b = el("button", text, cls); b.type = "button"; b.disabled = busy; b.onclick = go; return b; };
 const plain = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-let story = [], steps = [], busy = false, failed = false, walk = 0, words = "", near = true, open = false, hint = "", drafts = {};
+let story = [], steps = [], busy = false, failed = false, walk = 0, words = "", near = true, open = false, hint = "", drafts = {}, focus = "";
 
 const now = () => steps[steps.length - 1], state = () => (now() ? now().state : ""), wrote = (who) => story.some((m) => m.who === who);
 
@@ -32,7 +32,7 @@ async function send(letter) {
   try {
     const r = await fetch(`/api/lost?lang=${lang()}`, { method: "POST", headers: { "X-Faro": "1", "Content-Type": "application/json" }, body: JSON.stringify({ letters: [...story, letter] }) });
     if (!r.ok) throw r.status;
-    steps = (await r.json()).steps; story.push(letter); drafts = {};
+    steps = (await r.json()).steps; story.push(letter); drafts = {}; focus = letter.who === "team" ? "" : letter.who;
   } catch { failed = true; }
   busy = false; draw();
   if (small.matches && letter.who === "finder") $("family").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
@@ -47,10 +47,29 @@ function write(who, key, value, label, more) {
   if (failed) { const p = el("p", w.bad); p.setAttribute("role", "alert"); out.push(p); }
   return out;
 }
-function last(who) {
-  let said = "", got = "";
-  steps.forEach((s, i) => { if (story[i].who === who) said = story[i].text; if (s.mail[who]) got = s.mail[who]; });
-  return [said, got];
+// One conversation: you, the other person, and FARO, who carries the words and keeps the secrets.
+function chat(who, w, other) {
+  const box = el("div", "", "chat"), log = (now() && now().chat[who]) || [];
+  box.tabIndex = 0; box.setAttribute("role", "log"); box.setAttribute("aria-label", w[who]);
+  for (const m of log) {
+    const b = el("div", "", `say ${m.who}`);
+    b.append(el("b", m.who === "me" ? w.me : m.who === "them" ? other : "FARO"), m.text);
+    box.append(b);
+  }
+  requestAnimationFrame(() => { box.scrollTop = log.length > 2 ? box.scrollHeight : 0; });
+  return box;
+}
+function reply(who, w, quick) {
+  const form = el("form", "", "reply"), t = el("input"), b = el("button", busy ? w.wait : w.send, "big"), chips = el("div", "", "chips");
+  t.type = "text"; t.maxLength = 500; t.placeholder = w.say; t.setAttribute("aria-label", w.say); t.value = drafts[who] || ""; t.oninput = () => { drafts[who] = t.value; };
+  b.disabled = busy;
+  form.onsubmit = (e) => { e.preventDefault(); if (t.value.trim()) send({ who, text: t.value.trim() }); };
+  for (const q of quick) chips.append(button(q, () => send({ who, text: q }), ""));
+  const row = el("div", "", "row"); row.append(t, b);
+  if (quick.length) form.append(chips);
+  form.append(row);
+  if (failed) { const p = el("p", w.bad); p.setAttribute("role", "alert"); form.append(p); }
+  return form;
 }
 function card(p, w, act) {
   const c = el("article", "", `post ${p.kind}`);
@@ -62,23 +81,26 @@ const posts = (w) => [
   ...(now() ? now().board.map((b) => ({ ...b, near: 1, min: 0, place: w.here, real: true })) : []),
   ...POSTS.map(([kind, n, min, en, es, pe, ps]) => ({ kind, near: n, min, text: lang() === "es" ? es : en, place: lang() === "es" ? ps : pe })),
 ];
+const over = () => ["together", "stopped"].includes(state()), unsaid = (who, list) => list.filter((q) => !story.some((m) => m.who === who && m.text === q));
 function finder(w) {
   if (!wrote("finder")) return write("finder", "found", w.found, w.post);
-  const [, got] = last("finder"), mine = now().board.find((b) => b.kind === "found"), g = el("div", got, "got"), out = [];
+  const mine = now().board.find((b) => b.kind === "found"), out = [];
   if (mine) {
     out.push(el("h3", w.feed), card({ ...mine, place: w.here, min: 0 }, w));
-    if (now().kept.length) out.push(el("h3", w.kept), el("p", now().kept.join(", "), "secret"));
+    if (now().kept.length) { const k = el("p", `${w.kept} `, "secret"); k.append(el("b", now().kept.join(", "))); out.push(k); }
   }
-  g.tabIndex = 0; out.push(g);
+  out.push(chat("finder", w, w.fam));
+  if (["asking", "ready", "signed"].includes(state())) out.push(reply("finder", w, state() === "signed" ? [] : unsaid("finder", w.fq)));
+  out.push(el("p", w.danger, "danger"));
   return out;
 }
 function talk(w) {
-  const [said, got] = last("family"), s = state(), out = [button(w.back, () => { open = false; draw(); }, "link")];
-  if (said) out.push(el("p", said, "said"));
-  if (got) { const g = el("div", got, "got"); g.tabIndex = 0; out.push(g); }
-  if (s === "asking" && wrote("family")) out.push(...write("family", "wear", w.wear, w.send));
-  else if (s === "signed") out.push(...(story.some((m, i) => m.who === "family" && steps[i].state === "signed") ? [button(w.joined, () => send({ who: "family", text: w.join }))] : write("family", "coming", w.coming, w.send)));
-  else if (!wrote("family")) out.push(...write("family", "look", w.look, w.send));
+  const s = state(), out = [button(w.back, () => { open = false; draw(); }, "link")];
+  if (!wrote("family")) return [...out, ...write("family", "look", w.look, w.send)];
+  out.push(chat("family", w, w.them));
+  if (!over()) out.push(reply("family", w, unsaid("family", s === "signed" ? [w.coming] : s === "asking" ? w.mq : [])));
+  if (s === "signed") out.push(button(w.joined, () => send({ who: "family", text: w.join })));
+  out.push(el("p", w.danger, "danger"));
   return out;
 }
 function feed(w) {
@@ -111,6 +133,7 @@ function draw() {
     for (const c of now().checks) u.append(el("li", c.text, c.ok ? "" : "no"));
     team.append(el("h2", w.team), u, button(busy ? w.wait : w.yes, () => send({ who: "team" })));
   }
+  if (steps.length && focus) { const i = $(focus).querySelector(".reply input"); if (i && !small.matches) i.focus({ preventScroll: true }); }
   if (at === "find" && $("find")) $("find").focus();
   if (["signed", "together"].includes(s) && !walk) walk = performance.now();
   if (calm) paint(performance.now() + 1e6);

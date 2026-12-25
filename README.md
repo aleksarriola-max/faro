@@ -8,8 +8,9 @@ A fire in a mall. A mother and her son come out through different doors. A stran
 
 1. **The stranger posts,** like on any social network: "I found a boy. His name is Felipe." He writes everything he knows.
 2. **FARO publishes only the safe part:** "Someone found Felipe, 6. Central Mall." The exact place, the clothes and the name of the family stay secret.
-3. **His mom searches** by words or by what is near, from any phone, and touches "This is my family". FARO asks what was not in the post.
-4. **A guard reads it and says yes.** Only then does she get the place, and the two can write to each other.
+3. **His mom searches** by words or by what is near, from any phone, and writes to him right away: "Is he OK?"
+4. **FARO carries the messages and holds back what is dangerous.** "He is OK" goes through. "We are at the north door" waits, and so do phone numbers. FARO also asks her what was not in the post.
+5. **A guard reads it and says yes.** Then she gets the place and the message that was waiting. If the stranger does not trust her, he can say so and she can't write to him any more.
 
 The posts on the page are made up, and yours is seen only by you. Before opening it to real posts, somebody has to look after them.
 
