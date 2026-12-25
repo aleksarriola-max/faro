@@ -9,7 +9,7 @@ const W = {
 };
 const code = location.pathname.split("/").pop(), root = document.getElementById("here"), pick = document.getElementById("lang"), wide = matchMedia("(min-width:900px)");
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
-let lang = store.get("faro-lang") || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"), view = null, mode = "", busy = false, bad = "", words = "", drafts = {}, drawn = "", timer = 0;
+let lang = store.get("faro-lang") || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"), view = null, mode = "", busy = false, bad = "", words = "", drafts = {}, drawn = "", timer = 0, moved = Date.now(), count = -1;
 if (!W[lang]) lang = "en";
 const el = (tag, text = "", cls = "") => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
 const button = (text, go, cls = "big") => { const b = el("button", text, cls); b.type = "button"; b.disabled = busy; b.onclick = go; return b; };
@@ -97,11 +97,13 @@ function draw(force) {
 async function look() {
   clearTimeout(timer);
   if (!document.hidden && !busy) {
-    try { const had = view && view.chat.length; view = await ask(); bad = ""; if (!had && view.chat.length && !mode) mode = "chat"; draw(); } catch (e) { if (e === 404) { view = null; bad = W[lang].closed; draw(true); return; } }
+    try { const had = view && view.chat.length; view = await ask(); bad = ""; if (view.n !== count) { count = view.n; moved = Date.now(); } if (!had && view.chat.length && !mode) mode = "chat"; draw(); } catch (e) { if (e === 404) { view = null; bad = W[lang].closed; draw(true); return; } }
   }
-  timer = setTimeout(look, 2500);
+  const quiet = Date.now() - moved;  // a forgotten page asks less and less
+  timer = setTimeout(look, quiet < 5 * 60e3 ? 2500 : quiet < 30 * 60e3 ? 10e3 : 60e3);
 }
 pick.onchange = () => { lang = pick.value; store.set("faro-lang", lang); draw(true); look(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
+for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { const slept = Date.now() - moved > 5 * 60e3; moved = Date.now(); if (slept) look(); });
 wide.onchange = () => draw(true);
 draw(true); look();
