@@ -1,16 +1,5 @@
-"""Teach FARO's reader who is writing: someone who HAS a lost person with them, someone who LOOKS for theirs, the lost one, or none of these.
-
-The sentences are made here from many ways to say it. Nobody is real, and none is in data/lost_exam.json.
-Writes faro/side.npz (three voters, four answers). Usage: python scripts/train_side.py
-"""
+"""Short first messages that teach who writes: someone who has a lost person, looks for theirs, is the lost one, or none of these. Used by scripts/train_lost.py. Nobody is real."""
 import random
-import sys
-from pathlib import Path
-
-import numpy as np
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from faro import semantic  # noqa: E402
 
 rnd = random.Random(11)
 NAMES = "Tomás Abel Ciro Danna Ximena Fátima Iker Gina Pilar Hugo Olga Rita Saúl Nora Evan Cole Piper Ruby Owen Tessa Milo Hazel Wyatt Clara Joel Naomi Peter Ivy".split()
@@ -43,23 +32,3 @@ def data():
     rnd.shuffle(rows)
     return rows
 
-
-if __name__ == "__main__":
-    rows = data()
-    x = np.stack([semantic.sentence(t) for t, _ in rows])
-    y = np.array([v for _, v in rows])
-    hot = np.eye(4)[y]
-    share = (len(y) / 4 / hot.sum(0))[y][:, None]
-    W, B = [], []
-    for k in range(x.shape[1]):
-        w, b, vw, vb = np.zeros((x.shape[2], 4)), np.zeros(4), 0., 0.
-        for _ in range(1500):
-            z = x[:, k] @ w + b
-            p = np.exp(z - z.max(1, keepdims=True))
-            p /= p.sum(1, keepdims=True)
-            g = (p - hot) * share
-            vw, vb = .9 * vw + x[:, k].T @ g / len(y) + 2e-4 * w, .9 * vb + g.mean(0)
-            w, b = w - 1.0 * vw, b - 1.0 * vb
-        W.append(w), B.append(b)
-    np.savez_compressed(Path(__file__).parent.parent / "faro/side.npz", w=np.array(W, np.float32), b=np.array(B, np.float32))
-    print(len(rows), "sentences")

@@ -26,7 +26,7 @@ def phone():
 
 def test_two_phones_and_a_guard(places):
     man, mom, guard, other = phone(), phone(), phone(), phone()
-    code = man.post("/api/place", headers=H).json()["code"]
+    code = guard.post("/api/place", headers=H).json()["code"]
     url = f"/api/place/{code}"
     say = lambda who, text: who.post(url + "?lang=en", json={"text": text}, headers=H).json()
     say(man, FOUND)
@@ -37,7 +37,7 @@ def test_two_phones_and_a_guard(places):
     assert any(m == {"who": "them", "text": "Is he OK?"} for m in man.get(url).json()["chat"])
     say(man, "He is OK. We are upstairs next to the blue tent.")
     assert "upstairs" not in json.dumps(mom.get(url).json())
-    assert mom.post(url + "/yes", json={}, headers=H).status_code == 409  # nothing to say yes to yet
+    assert guard.post(url + "/yes", json={}, headers=H).status_code == 409  # nothing to say yes to yet
     assert say(mom, "a red t-shirt")["state"] == "ready" and guard.get(url).json()["waiting"]
     assert mom.post(url + "/yes", json={}, headers=H).status_code == 403  # nobody says yes to herself
     assert guard.post(url + "/yes", json={}, headers=H).status_code == 200
@@ -49,7 +49,7 @@ def test_two_phones_and_a_guard(places):
 def test_the_yes_needs_a_real_sign_in_when_there_is_one(places, monkeypatch):
     monkeypatch.setattr(web, "OIDC", True)
     man, mom, guard = phone(), phone(), phone()
-    code = man.post("/api/place", headers=H).json()["code"]
+    code = guard.post("/api/place", headers=H).json()["code"]
     man.post(f"/api/place/{code}", json={"text": FOUND}, headers=H)
     for t in ("I'm looking for my son Felipe, 6. I'm Daniela.", "a red shirt"):
         mom.post(f"/api/place/{code}", json={"text": t}, headers=H)
@@ -108,3 +108,53 @@ def test_the_reader_wakes_up_while_the_person_reads():
 
     from faro import web
     assert TestClient(web.app).get("/api/ready").json() == {"ready": True}
+
+
+def _place():
+    from fastapi.testclient import TestClient
+
+    from faro import web
+    web.places = here.Places(web.understander, here.Memory())
+    a, b, c, d = (TestClient(web.app, base_url="https://testserver") for _ in range(4))
+    return web, a, b, c, d, a.post("/api/place", headers={"X-Faro": "1"}).json()["code"]
+
+
+def test_the_short_form_gives_a_case_number_at_once_and_keeps_the_secrets(monkeypatch):
+    import json
+    web, guard, man, mom, other, code = _place()
+    H, url = {"X-Faro": "1"}, f"/api/place/{code}"
+    got = man.post(url, json={"text": "x", "role": "found", "card": {"child": "boy", "name": "Felipe", "age": 6, "clothes": "camisa roja", "place": "puerta norte", "family": "Daniela"}}, headers=H).json()
+    assert got["case"]["case"] == f"{code}-1" and got["case"]["step"] == "alone" and got["chat"][-1]["who"] == "faro"
+    seen = json.dumps([other.get(url).json(), guard.get(url).json()])
+    assert "Felipe" in seen and not any(x in seen.lower() for x in ("norte", "roja", "daniela", "puerta"))
+    her = mom.post(url, json={"text": "x", "role": "look", "card": {"child": "boy", "name": "Felipe", "clothes": "camisa roja", "family": "Daniela"}}, headers=H).json()
+    assert her["state"] == "ready" and her["case"]["case"] == f"{code}-2" and "norte" not in json.dumps(her)
+    monkeypatch.setattr(web, "OIDC", False)
+    assert other.post(url + "/yes", json={}, headers=H).status_code == 403  # not the guard of this place
+    assert "norte" not in json.dumps(mom.get(url).json())
+    assert guard.post(url + "/yes", json={}, headers=H).status_code == 200
+    assert "norte" in json.dumps(mom.get(url).json())
+
+
+def test_silence_ends_with_a_person():
+    import time
+    web, guard, man, mom, other, code = _place()
+    url = f"/api/place/{code}"
+    man.post(url, json={"text": "x", "role": "found", "card": {"name": "Felipe", "age": 6}}, headers={"X-Faro": "1"})
+    assert not man.get(url).json()["case"]["late"]
+    real = time.time
+    try:
+        here.time.time = lambda: real() + here.SILENCE + 1
+        assert man.get(url).json()["case"]["late"] and not other.get(url).json()["late"]
+        if not web.OIDC:
+            assert guard.get(url).json()["late"][0]["case"] == f"{code}-1"
+    finally:
+        here.time.time = real
+
+
+def test_an_empty_or_odd_form_never_breaks():
+    web, guard, man, *_, code = _place()
+    for card in ({"age": 200}, {"name": "x" * 99}, {"child": "dog"}):
+        assert man.post(f"/api/place/{code}", json={"text": "x", "role": "found", "card": card}, headers={"X-Faro": "1"}).status_code == 422
+    got = man.post(f"/api/place/{code}", json={"text": "x", "role": "found", "card": {"clothes": "algo raro"}}, headers={"X-Faro": "1"})
+    assert got.status_code == 200 and got.json()["case"] and got.json()["chat"][-1]["who"] == "faro"

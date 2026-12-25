@@ -18,7 +18,7 @@ from pathlib import Path
 log = logging.getLogger("faro.semantic")
 HEADS = Path(__file__).parent / "heads.npz"
 WHERE = Path(__file__).parent / "where.npz"
-SIDE = Path(__file__).parent / "side.npz"
+LOST = Path(__file__).parent / "lost.npz"
 TAGS = ("O", "B-R", "I-R", "B-P", "I-P", "B-L", "I-L")
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 _lock = threading.Lock()
@@ -141,19 +141,36 @@ def where(text: str) -> float:
     return float((1 / (1 + np.exp(-((sentence(text) * h["w"]).sum(1) + h["b"])))).mean())
 
 
-def side(text: str) -> dict[str, float]:
-    """Who writes: found (has the person), lost (looks for one of theirs), self (is the lost one), other. Empty without the reader."""
+def lost_input(text: str, sent, words):
+    """What the lost-person reader sees of each word: its vector, its shape, and the whole message as the three voters see it."""
     import numpy as np
-    if "side" not in _state:
-        _state["side"] = None
-        if SIDE.exists():
-            with np.load(SIDE) as z:
-                _state["side"] = {k: z[k].astype(np.float32) for k in z.files}
-    h = _state["side"]
+    return np.concatenate([tag_input(text, words), np.repeat(sent.reshape(1, -1) * 6, len(words), 0)], 1).astype(np.float32)
+
+
+@functools.lru_cache(maxsize=16)
+def lost_people(text: str):
+    """(who writes: found, lost, self, other), [(word, start, end, {tag: how sure})]. Tags: w the lost one, f their family, o somebody else, a the age. None without the reader."""
+    import numpy as np
+    if "lost" not in _state:
+        _state["lost"] = None
+        if LOST.exists():
+            with np.load(LOST) as z:
+                _state["lost"] = {k: z[k].astype(np.float32) for k in z.files}
+    h = _state["lost"]
     if h is None or encoder() is None:
-        return {}
-    z = np.einsum("vd,vdc->vc", sentence(text), h["w"]) + h["b"]
-    return dict(zip(("found", "lost", "self", "other"), map(float, _soft(z).mean(0))))
+        return None
+    sent, words = encode(text)
+    if not words:
+        return None
+    v = np.maximum(lost_input(text, sent, words) @ h["first_w"] + h["first_b"][:, None], 0)
+    for i, d in enumerate((1, 2, 4, 8)):
+        empty = np.zeros((v.shape[0], min(d, v.shape[1]), v.shape[2]), np.float32)
+        left, right = np.concatenate([empty, v[:, :-d]], 1)[:, :v.shape[1]], np.concatenate([v[:, d:], empty], 1)[:, :v.shape[1]]
+        v = v + np.maximum(np.concatenate([v, left, right], 2) @ h[f"look{i}_w"] + h[f"look{i}_b"][:, None], 0)
+    pool = np.concatenate([v.mean(1), v.max(1)], 1)
+    side = _soft(np.einsum("cv,cvk->ck", pool, h["side_w"]) + h["side_b"]).mean(0)
+    tags = _soft(np.concatenate([v, np.repeat(pool[:, None], v.shape[1], 1)], 2) @ h["last_w"] + h["last_b"][:, None]).mean(0)
+    return dict(zip(("found", "lost", "self", "other"), map(float, side))), [(w, a, b, dict(zip("Owfoa", map(float, p)))) for (w, a, b, _), p in zip(words, tags)]
 
 
 def ready() -> bool:

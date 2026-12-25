@@ -153,6 +153,16 @@ On December 24 we used the site as a difficult person would, with two browsers a
 
 We did it a second time that night. A liar could write "is it purple or pink or red or blue?" and FARO took it as a right answer: now a list of guesses counts as a wrong one. The finder can also correct a name, an age, a place or the clothes. On the page a button says if you found someone or you are looking. An email has no button, so we taught the reader that too, with 2,118 made-up sentences, and when it is not sure it asks: "Is this person with you, or are you looking for them?" On 20 difficult new messages with no button, 15 were right, 2 got the question and 3 were wrong. The other messages of that night, 46 in all, are in the `fussy` part.
 
+**The ladder.** On December 25 we wrote six levels of messages with no button, each harder than the one before: clear words, typing in a hurry, things said around the point, traps, voice typing in two languages, and all of it together. Each level has a part A to learn from and a part B that is only counted. FARO can be right, ask, or be wrong.
+
+| Part B | Right | Asks | Wrong |
+| --- | --- | --- | --- |
+| Before, levels 1 to 5 (70 messages) | 32 | 7 | 31 |
+| Now, levels 1 to 5 (70 messages) | 42 | 25 | 3 |
+| Now, level 6 (16 messages, written after the lessons) | 3 | 11 | 2 |
+
+What changed: a new part of the reader learned who writes and who each name is, from about 500 made-up situations (`data/lost_lessons.txt`, `scripts/train_lost.py`). When the words and the reader do not agree, FARO asks. So it is wrong much less, and it asks more. The same person wrote the lessons and the ladder, so real people will be harder. On the page none of this guessing is needed: a short form asks for each thing in its own box. Run it: `python scripts/ladder.py B`.
+
 Run them: `python scripts/lost_exam.py sealed` and `python scripts/filter_exam.py sealed`.
 
 ## Languages

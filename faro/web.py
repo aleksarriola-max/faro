@@ -493,10 +493,21 @@ def lost_child(body: Story, request: Request, lang: str = "en"):
 
 # The same story with real phones. Whoever opens the code is in that place; each phone is one person, known only by a random number in its own cookie.
 
+class Card(BaseModel):
+    """The short form. Every box can stay empty except that one of them says something."""
+    child: Literal["", "boy", "girl", "adult"] = ""
+    name: str = Field("", max_length=60)
+    age: int | None = Field(None, ge=0, le=115)
+    clothes: str = Field("", max_length=120)
+    place: str = Field("", max_length=120)
+    family: str = Field("", max_length=60)
+
+
 class Word(BaseModel):
     text: str = Field(min_length=1, max_length=600)
     role: Literal["", "found", "look"] = ""
     to: int | None = None
+    card: Card | None = None
 
 
 def phone_id(request: Request) -> str:
@@ -521,7 +532,7 @@ def place_open(request: Request):
     only_from_the_page(request)
     if not places.store:
         raise HTTPException(503, "This server has no shared memory.")
-    return {"code": places.open()}
+    return {"code": places.open(phone_id(request))}
 
 
 @app.get("/api/place/{code}")
@@ -533,7 +544,7 @@ def place_state(code: str, request: Request, lang: str = "en"):
 def place_write(code: str, body: Word, request: Request, lang: str = "en"):
     only_from_the_page(request)
     try:
-        places.write(place_code(code), phone_id(request), body.text, role=body.role, to=body.to)
+        places.write(place_code(code), phone_id(request), body.text, role=body.role, to=body.to, card=body.card.model_dump() if body.card and body.role else None)
     except KeyError:
         raise HTTPException(404, "This place is closed. Open a new one.")
     except here.Full:
@@ -547,6 +558,8 @@ def place_sign(code: str, request: Request, lang: str = "en"):
     if OIDC and not request.session.get("user"):
         raise HTTPException(401, "Sign in to say yes.")
     place, _ = places.play(place_code(code))
+    if not places.is_guard(code, phone_id(request)):  # any account can sign in; only who opened the place is its guard
+        raise HTTPException(403, "Only the guard who opened this place can say yes.")
     if not place.waiting():
         raise HTTPException(409, "Nobody is waiting for a yes.")
     x = place.waiting()[0]

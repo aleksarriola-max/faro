@@ -7,6 +7,8 @@ from __future__ import annotations
 LANGS = ("es", "en", "pt", "fr")
 
 T: dict[str, tuple[str, str, str, str]] = {
+    "case_no": ("Tu número de caso es {id}. Si vas con una persona de ayuda, enséñaselo.", "Your case number is {id}. If you go to a helper, show it.",
+                "O número do seu caso é {id}. Se for até uma pessoa de ajuda, mostre-o.", "Votre numéro de dossier est {id}. Si vous allez voir une personne qui aide, montrez-le."),
     "emergency": ("Si hay peligro inmediato, llama a emergencias. FARO une familias. No manda ayuda.",
                   "If you are in danger now, call emergency services. FARO connects families. It does not send help.",
                   "Se há perigo agora, ligue para a emergência. O FARO une famílias. Ele não manda ajuda.",

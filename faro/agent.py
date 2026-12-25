@@ -354,7 +354,7 @@ class Agent:
     def _receipt(self, case: dict, text: str) -> str:
         f = case["facts"]
         return replies.receipt({**f, "peril": guide.peril(text, f["intent"])}, self.missing(case), guide.safety_note(text, f["intent"], f["language"]),
-                               guide.about(text, f["language"]) if f["intent"] == "other" else None, self._word_note(case))
+                               guide.about(text, f["language"]) if f["intent"] == "other" else None, self._word_note(case)) + "\n\n" + replies.say(f["language"], "case_no", id=case["id"])
 
     # ------------------------------------------------------------------ the family word
 

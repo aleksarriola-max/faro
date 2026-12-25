@@ -71,7 +71,7 @@ NOT_THIS = re.compile(r"\b(?:no|not)(?: es| is)? (?:una? |el |la |a |the )?(\w+)
 FIX = re.compile(r"\b(?:perdon|correccion|corrijo|me equivoque|en realidad|mejor dicho|sorry|actually|i mean|correction|my mistake|no es|not)\b|, no\b")
 FISHING = 3  # colours or names in one message: nobody describes one child like that
 GUESSERS = 3
-SURE = 0.6  # how sure the reader must be about who writes
+SURE, CLEAR, VERY = 0.6, 0.88, 0.93  # how sure the reader must be: to agree with the words, to decide when they say nothing, and to pick between two names. Against clear words it never decides: FARO asks
 WAIT = 0.5  # how sure the reader must be that a sentence tells the place
 UNANSWERED = 5  # messages to someone who does not answer
 DISTRUST = re.compile(r"\b(?:no confio|no me da confianza|bloquea(?:r|la|lo)?|no es su (?:mama|papa|familia)|i do(?:n't| not) trust|block (?:him|her|them|this)|report (?:him|her|them|this)|not (?:his|her|the) (?:mom|dad|mother|father|family))\b|^\W*(?:block|report|bloquear|reportar)\W*$")
@@ -118,7 +118,7 @@ W = {
            "c_name": "Same name", "c_age": "Same age", "c_no_age": "We don't know if the age is the same", "c_from": "Did not write the name: answered the post", "closed": "The other person says it is over. If you are still looking for {who}, go to a guard.", "side": "Is this person with you, or are you looking for them? Reply: WITH ME, or: LOOKING.", "one": "That is too many at once. Write only what you saw.", "thing": "FARO looks for people. If you lost a thing or a pet, ask a guard.", "help_look": "Write who you are looking for. For example: \"I'm looking for my son Felipe, 6. I'm Daniela.\"", "c_kin": "Knows the name that {who} said", "c_wear": "Knows the clothes", "c_no_kin": "We don't know a family name to check", "c_no_wear": "We don't know the clothes", "help": "Write what happened. For example: \"I found a boy. His name is Felipe.\" Or: \"I'm looking for my son Felipe, 6. I'm Daniela.\""}}
 
 
-GENERIC = set("she's he's it's i'm hes shes nino nina nene nena bebe boy girl kid child someone alguien senor senora hombre mujer man woman lady gate caja puerta level nivel piso sala room lot camisa vestido pantalon".split())
+GENERIC = set("nadie todos nobody everyone everybody lego she's he's it's i'm hes shes nino nina nene nena bebe boy girl kid child someone alguien senor senora hombre mujer man woman lady gate caja puerta level nivel piso sala room lot camisa vestido pantalon".split())
 
 
 def _al(text: str) -> str:
@@ -218,10 +218,47 @@ def same_clothes(a: set, b: set) -> bool | None:
     return any(x[1] == y[1] and "" in (x[0], y[0]) for x in a for y in b)
 
 
-def read(text: str, understand, role: str = "") -> dict:
+def heard(text: str) -> dict:
+    """What the reader understood: who writes, and who each name is. Empty without the reader."""
+    seen = semantic.lost_people(text) if text.strip() else None
+    if not seen:
+        return {}
+    side, words = seen
+    runs, last = [], None
+    for w, a, b, p in words:
+        tag = max(p, key=p.get)
+        if tag in "wfo" and last and runs[-1][0] == tag and re.fullmatch(r"\s+", text[runs[-1][2]:a]):
+            runs[-1][1:] = [runs[-1][1] + " " + w, b, min(runs[-1][3], p[tag])]
+        elif tag in "wfoa":
+            runs.append([tag, w, b, p[tag]])
+        last = tag in "wfo"
+    out = {"side": side, "p": {}}
+    for w, _, _, p in words:
+        w = fold(re.sub(r"['’]s$", "", w))
+        out["p"][w] = {t: max(p[t], out["p"].get(w, p)[t]) for t in p}
+    for tag, key in (("w", "name"), ("f", "family"), ("o", "others"), ("a", "age")):
+        out[key] = [(re.sub(r"['’]s$", "", w), sure) for t, w, _, sure in runs if t == tag]
+    return out
+
+
+def _agree(kind: str, sure: bool, side: dict) -> tuple[str, bool]:
+    """Two opinions on who writes: the plain words, and the reader. Together they decide. Apart, the reader must be very sure, or FARO asks."""
+    best = max(side, key=side.get)
+    if best == kind:
+        return kind, sure or side[best] >= SURE
+    if not sure and side[best] >= CLEAR:
+        return best, True
+    if sure and side[best] < SURE:
+        return kind, True
+    if {best, kind} <= {"other", "self"}:
+        return best, side[best] >= SURE
+    return (best if kind in ("other", "self") else kind), False
+
+
+def read(text: str, understand, role: str = "", first: bool = True) -> dict:
     said, text = text, NUMBER.sub(lambda m: NUMBERS[m[0].lower()], text)  # "six years old"
     t = fold(text)
-    kind = kind_of(text)
+    kind, ears = kind_of(text), heard(said) if first else {}  # the reader learned first messages; later ones answer a question
     sure = kind != "other"  # the words are clear, it is not only the reader who thinks so
     u = understand(text) if text.strip() else None
     if kind == "other" and u and u.intent == "search" and re.search(rf"\b(?:{KID}|{OURS}|{GROWN})\b", t):
@@ -233,13 +270,10 @@ def read(text: str, understand, role: str = "") -> dict:
         kind = "other"
     elif role == "found" and kind != "self" and not (kind == "found" and sure):
         kind = "found"  # the button already said it
-    elif not sure and kind == "lost" and re.search(rf"\b(?:mis?|my|our|nuestr[oa]s?)\b (?:\w+ )?{OURS}s?\b", t):
-        sure = True  # "my son", and the reader hears a search
-    elif not role and kind in ("other", "lost") and person and not re.search(rf"\b(?:mis?|my|our|nuestr[oa]s?)\b (?:\w+ )?{OURS}s?\b", t):  # the words are not clear: ask the reader
-        who = semantic.side(text)
-        best = max(who, key=who.get) if who else ""
-        if best == "found" and who[best] >= SURE or best == "lost" and kind == "other" and who[best] >= SURE:
-            kind, sure = best, best == "found" or who[best] >= .9  # when in doubt, it asks
+    elif sure and (kind == "self" or re.search(r"\b(?:busca|buscan) a su (?:hij|niet|sobrin|herman)|\b(?:is|are) looking for (?:his|her|their) (?:son|daughter|grandson|granddaughter|kid|child)\b", t)):
+        pass
+    elif not role and ears:
+        kind, sure = _agree(kind, sure, ears["side"])
     kin = kin_of(text) if kind in ("found", "self", "other") else None
     named = next((n.title() for m in NAMED.finditer(text) if (n := m[1]) and fold(n) not in _NOT_NAMES | _COMMON and fold(n.split()[0]) not in _NOT_NAMES | _COMMON and not n.isdigit() and not (kin and _first_same(n, kin))), None)
     if kind == "lost" and not me:
@@ -263,6 +297,23 @@ def read(text: str, understand, role: str = "") -> dict:
         name = None
     people = [p for p in (u.people if u else []) if p.get("name") and not worn & set(fold(p["name"]).split()) and (p["name"] in text or not any(re.fullmatch(c, w) for c in COLORS.values() for w in fold(p["name"]).split())) and not any(_first_same(p["name"], x) for x in taken)]
     name = name or (people[0]["name"] if people and kind != "other" else None)
+    if ears and kind != "other":
+        good = lambda key: next((n for w, p in ears[key] if p >= .5 and (n := _name(w.title() if w == w.lower() or w == w.upper() else w)) and not set(fold(n).split()) & (GENERIC | CHAT) and not SPOT.search(fold(n))), None)
+        lost_one, family = good("name"), good("family")
+        weight = lambda name, tag: ears["p"].get(fold(name.split()[0]), {}).get(tag, 0)
+        if lost_one:
+            if ME.search(text) and _first_same(ME.search(text)[1], lost_one) and kind == "found":
+                lost_one = None  # "My name is Pablo, we have a girl"
+            elif name and not _first_same(name, lost_one) and max(p for _, p in ears["name"]) < VERY:
+                name = lost_one = None  # two opinions: FARO asks
+        if lost_one:
+            name = name if name and name in text and lost_one in name else lost_one
+        elif name and weight(name, "w") < .25:
+            name = None  # a name, but not the one of the lost person: FARO asks
+        if family and not (name and _first_same(family, name)):
+            me, kin = (family, None) if kind == "lost" else (me, family) if kind in ("found", "self") else (me, kin)
+        elif kind == "lost" and me and weight(me, "f") < .2:
+            me = None
     pair = PAIR.search(text) if SEVERAL.search(t) else None
     both = re.search(r"\b(\d{1,2}) (?:y|and) (\d{1,2})\b", t)
     also = (_name(pair[3]), int(pair[4]) if pair[4] else int(both[2]) if both else None) if pair and _name(pair[3]) and pair[1].split()[0] not in (me or "").split() else None
@@ -270,6 +321,9 @@ def read(text: str, understand, role: str = "") -> dict:
         name = _name(pair[1].split()[-1]) or name
     m = AGE.search(t)
     age = int(m[1] or m[2]) if m else next((p["age"] for p in people if p.get("age") is not None), None)
+    if ears and kind != "other" and ears["age"]:
+        ages = [int(NUMBERS.get(fold(w), re.sub(r"\D", "", w) or 0)) for w, p in ears["age"] if p >= .5]
+        age = next((a for a in ages if 0 < a < 110), age)
     if also:
         age = int(pair[2]) if pair[2] else int(both[1]) if both else age
     place = PLACE.search(text)
@@ -305,7 +359,9 @@ class Place:
     def _say(self, sender: str, *parts: str):
         parts = [p for p in parts if p]
         self.out.setdefault(sender, []).extend(parts)
-        parts = [p for p in parts if p != self._w(sender, "sent")]  # in a chat, the message on the screen already says it
+        if self._w(sender, "sent") in parts:  # in a chat, the mark under the message says it
+            next(m for m in reversed(self.chat[sender]) if m["who"] == "me")["sent"] = True
+        parts = [p for p in parts if p != self._w(sender, "sent")]
         if parts:
             log = self.chat.setdefault(sender, [])
             if log and log[-1]["who"] == "faro" and log[-1]["n"] == self.n:
@@ -327,11 +383,16 @@ class Place:
 
     # letters --------------------------------------------------------------------
 
-    def write(self, sender: str, text: str, role: str = "", to: int | None = None) -> dict:
+    def write(self, sender: str, text: str, role: str = "", to: int | None = None, card: dict | None = None) -> dict:
         """One letter. Returns the emails that go out because of it. On a page, "role" is the button that was pressed (found or look) and "to" is the post it answers."""
         self.out, self.n = {}, self.n + 1
         self.chat.setdefault(sender, []).append({"who": "me", "text": text.strip(), "n": self.n})
-        n = read(text, self.understand, role)
+        open_ = [c for c in self.found + self.lost if c["sender"] == sender and c["open"]] or any(sender == x[k]["sender"] for x in self.links for k in ("lost", "found"))
+        n = read(text, self.understand, role, first=not open_)
+        if card and role:  # the short form: nothing to guess, each answer came in its own box
+            fam, child = _name(card.get("family")), card.get("child", "")
+            n |= {"kind": "found" if role == "found" else "lost", "sure": True, "thing": False, "also": None, "name": _name(card.get("name")), "age": card.get("age"), "place": (card.get("place") or "").strip() or None, "clothes": wearing(card.get("clothes") or ""),
+                  "worn": (card.get("clothes") or "").strip(), "kin": fam if role == "found" else None, "me": fam if role == "look" else None, "sex": {"boy": "boy", "girl": "girl"}.get(child, ""), "adult": child == "adult", "fishing": fishing(card.get("clothes") or "")}
         if sender not in self.lang or len(text.split()) > 3:
             self.lang[sender] = n["lang"]
         if not role and to is None and (before := self.asked.pop(sender, None)):  # the answer to "is this person with you?"
@@ -342,7 +403,7 @@ class Place:
                 if side == "look":
                     n["kind"] = "lost"
             text = before if side else text
-        elif not role and to is None and n["kind"] == "lost" and not n["sure"] and not any(x["sender"] == sender and x["open"] for x in self.found + self.lost):
+        elif not role and to is None and n["kind"] in ("lost", "found") and not n["sure"] and not any(x["sender"] == sender and x["open"] for x in self.found + self.lost):
             self.asked[sender] = text
             return self._ask_side(sender)
         mine = next((f for f in self.found if f["sender"] == sender and f["open"]), None)
@@ -513,10 +574,10 @@ class Place:
         self._link()
 
     def _lost(self, sender, n):
-        c = {**n, "sender": sender, "open": True}
+        c = {**n, "sender": sender, "open": True, "n": self.n}
         old = next((x for x in self.lost if x["sender"] == sender and x["open"] and (not n["name"] or not x["name"] or _first_same(n["name"], x["name"]))), None)
         if old:  # the same person writes again with more
-            old.update({k: v for k, v in c.items() if v not in (None, "", set()) and k != "text"}, text=old["text"] + "\n" + n["text"])
+            old.update({k: v for k, v in c.items() if v not in (None, "", set()) and k not in ("text", "n")}, text=old["text"] + "\n" + n["text"])
         else:
             self.lost.append(c)
         now = old or c

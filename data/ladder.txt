@@ -1,0 +1,186 @@
+# The ladder: five levels, each one harder. Everybody is made up. Written on December 25, before any repair.
+# who | name | age | family (the child's family, or who writes) | text
+## 1A clear, normal words
+found | Oscar | 7 | - | Encontré a un niño perdido. Se llama Oscar y tiene 7 años.
+found | Molly | 5 | Karen | I found a little girl named Molly. She is 5. Her mom is Karen.
+found | - | 3 | - | Hay una niña sola aquí, tiene como 3 años y está llorando.
+found | Alfredo | 81 | - | Encontré a un señor mayor que está confundido. Se llama Alfredo, 81 años.
+found | Ben | 9 | - | There is a lost boy here with me. His name is Ben, he is 9 years old.
+found | Julieta | 6 | Marcela | Una niña perdida está conmigo. Se llama Julieta, 6 años. Su mamá se llama Marcela.
+lost | Oscar | 7 | Teresa | Busco a mi hijo Oscar, 7 años. Soy Teresa.
+lost | Molly | 5 | - | I can't find my daughter Molly. She is 5 years old.
+lost | Alfredo | 81 | - | Mi papá Alfredo está perdido. Tiene 81 años.
+lost | Ben | 9 | Laura | My son Ben is missing. He is 9. I'm Laura.
+lost | Julieta | 6 | - | No encuentro a mi hija Julieta de 6 años.
+self | Ivan | 8 | - | Estoy perdido. Me llamo Ivan y tengo 8 años.
+other | - | - | - | ¿Dónde está la salida?
+other | - | - | - | I lost my backpack.
+## 1B
+found | Martín | 4 | - | Encontré un niño perdido, se llama Martín, tiene 4 años.
+found | Ella | 6 | Paul | I found a girl. Her name is Ella, she is 6. Her dad is Paul.
+found | - | 2 | - | Hay un bebé solo aquí, como de 2 años.
+found | Gloria | 77 | - | I found an old woman, she is confused. Her name is Gloria, she is 77.
+found | Caleb | 10 | - | Un niño perdido está con nosotros. Se llama Caleb, 10 años.
+found | Sara | 8 | Inés | Encontramos a una niña que se llama Sara, 8 años. Su abuela se llama Inés.
+lost | Martín | 4 | Elisa | Estoy buscando a mi hijo Martín, tiene 4 años. Soy Elisa.
+lost | Ella | 6 | - | My daughter Ella is lost. She is 6.
+lost | Gloria | 77 | - | No encuentro a mi mamá Gloria, tiene 77 años.
+lost | Caleb | 10 | Mark | I'm looking for my son Caleb, 10 years old. I'm Mark.
+lost | Sara | 8 | - | Se perdió mi nieta Sara de 8 años.
+self | Nina | 9 | - | I'm lost. I'm Nina, I'm 9.
+other | - | - | - | ¿A qué hora cierran?
+other | - | - | - | Se me perdieron las llaves.
+## 2A in a hurry: no capitals, short words, typing mistakes
+found | Thiago | 6 | - | oigan encontre un niñito x la fuente se yama thiago tiene 6
+found | Lola | 4 | - | hay una nena solita aki dice q se llama lola 4 años creo
+found | Max | 7 | Dana | foud a kid hes 7 his name is max moms name dana
+found | Kiara | 5 | - | girl alone nxt to the elevator kiara 5yo pink jaket
+found | - | - | - | señora hay un bb aqui sin nadie vengan
+found | Rogelio | 70 | - | un don de unos 70 anda perdido x aqui dise q se llama rogelio
+found | Liam | 8 | - | lil boy liam 8 w me at the gate cant find his ppl
+lost | Thiago | 6 | Vero | no encuentro a thiago mi niño tiene 6 soy vero
+lost | Lola | 4 | - | ayuda se me perdio lola 4 añitos vestido blanco
+lost | Max | 7 | - | cant find my son max hes 7 pls help
+lost | Kiara | 5 | - | anyone seen my baby kiara shes 5 pink jacket plsss
+lost | Rogelio | 70 | - | mi apa rogelio se nos perdio tiene 70 se le olvidan las cosas
+self | - | 7 | - | stoy perdida no c donde esta mi mami tngo 7
+other | - | - | - | q hora sierran el mall
+## 2B
+found | Dante | 5 | - | encontramos a un niño dante de 5 anda buscando a su papa
+found | Zoe | 3 | - | ay una niñita llorando se llama zoe como 3 añitos
+found | Eli | 6 | Jess | found a boy eli 6 yrs says mom is jess
+found | Maya | 9 | - | theres this girl maya shes 9 lost her fam shes w us
+found | - | - | - | un nene se quedo dormido en la banca nadie lo busca
+found | Esther | 85 | - | old lady named esther 85 doesnt know where she is im with her
+found | Bruno | 4 | - | tengo a un chiquito bruno 4 años playera de spiderman
+lost | Dante | 5 | - | an visto a dante mi hijo d 5 años chamarra negra
+lost | Zoe | 3 | Majo | se me perdio zoe tiene 3 porfa soy su mama majo
+lost | Eli | 6 | - | my lil brother eli is gone hes 6
+lost | Maya | 9 | Rob | lookin for maya 9 yrs im her dad rob
+lost | Esther | 85 | - | mi abue esther 85 años se salio de la casa y no la hayamos
+self | Tito | 6 | - | me perdi soy tito tengo 6
+other | - | - | - | thx we r all ok
+## 3A said around the point: nobody writes "found" or "lost"
+found | Renato | 5 | - | Traigo a Renato de la mano, tiene 5 años y no deja de preguntar por su mamá.
+found | Clover | 4 | - | Clover, four, is eating my kid's fries right now. We have no idea who she came with.
+found | - | 6 | - | Nadie se ha acercado por este pequeño en media hora. Ha de tener 6 años.
+found | Efraín | 78 | - | Este señor lleva una hora sentado junto a mí esperando a su hija. Se llama Efraín, 78 años.
+found | Poppy | 7 | Neil | Poppy, 7, won't let go of my sleeve. She keeps saying her dad Neil was right behind her.
+found | Santi | - | - | La niñera se fue y Santi se quedó aquí en la guardería. Ya cerramos.
+found | Wes | 10 | - | We gave Wes a blanket, he's 10. Whoever is responsible for him, please come.
+lost | Renato | 5 | - | Volteé a pagar y Renato ya no iba conmigo. 5 años.
+lost | Clover | 4 | Tess | One second Clover was on the swing, the next she wasn't. Four years old. I'm Tess, her mother.
+lost | Efraín | 78 | Lidia | Dejé a mi papá en la banca y cuando regresé estaba vacía. Efraín, 78. Soy Lidia.
+lost | Poppy | 7 | - | Poppy never came out of the bathroom. She's my 7 year old.
+lost | Wes | 10 | - | Wes should have been at the bus ten minutes ago. He is my grandson, 10 years old.
+self | - | 9 | - | Todos se fueron y yo me quedé aquí. Tengo 9 años y quiero a mi mamá.
+other | - | - | - | Mi hija no quiere salir del baño porque está enojada.
+## 3B
+found | Amaro | 6 | - | Amaro se subió a mi taxi pensando que yo era su tío. Tiene 6 años.
+found | Sloane | 5 | - | Sloane is five and has been coloring at our front desk since noon. Nobody has asked for her.
+found | - | 4 | - | ¿De quién será este pequeñito? Unos 4 años, se quedó parado en la puerta de mi negocio.
+found | Berta | 83 | - | Doña Berta, de 83 años, tocó a mi puerta creyendo que era su casa.
+found | Ollie | 8 | Greta | Ollie's 8 and he's telling me jokes while we wait for his mom Greta.
+found | Nahia | - | - | Los demás niños ya se fueron con sus papás, pero por Nahia no ha venido nadie.
+found | Rex | 9 | - | Rex, 9, walked into the fire station by himself and asked us to call home.
+lost | Amaro | 6 | - | Creí que Amaro venía detrás de mí en la escalera eléctrica y no. Tiene 6 años, es mi hijo.
+lost | Sloane | 5 | Beth | I let go for a second. Sloane, five. I'm her mom Beth.
+lost | Berta | 83 | - | La puerta estaba abierta y la cama vacía. Mi suegra Berta, 83 años, ya no recuerda la dirección.
+lost | Ollie | 8 | - | Ollie went to get popcorn and that was half an hour ago. My son, 8.
+lost | Rex | 9 | - | Everyone from the class is on the bus except my son Rex, 9.
+self | - | 8 | - | My mom said wait here but she never came back. I'm 8.
+other | - | - | - | My kids went to get popcorn, we will meet you at the car.
+## 4A traps: the words say one thing and mean the other
+found | Iris | 6 | Sonia | No es mi hija pero la traigo conmigo: Iris, 6 años. Busca a Sonia, su mamá.
+found | Hank | 8 | - | My son found a boy his age, Hank, 8, who lost his parents.
+found | Delia | 74 | - | Una señora me preguntó dónde está su hijo, pero la perdida es ella. Delia, 74 años.
+found | Marlon | 5 | - | Perdí a mi perro y buscándolo encontré a un niño, Marlon, de 5 años.
+found | Quinn | 7 | Joan | She says "I lost my mommy". Her name is Quinn, she's 7, and mommy is Joan.
+found | Ulises | 9 | - | El papá dejó su teléfono y se fue a buscarlo. Yo me quedé con Ulises, 9 años.
+found | Ada | 4 | - | I was looking for my husband and instead I ran into Ada, 4, all alone.
+lost | Iris | 6 | - | Me dijeron que alguien encontró a una niña. ¿Será mi hija Iris? Tiene 6 años.
+lost | Hank | 8 | - | We found his shoes but not him. My son Hank, 8.
+lost | Marlon | 5 | - | Encontré al perro pero no a mi hijo Marlon, de 5 años, que iba con él.
+lost | Quinn | 7 | - | They found a girl but she is not my Quinn. Mine is 7.
+lost | Ada | 4 | Pete | The boy you found is not mine. I am still looking for Ada, 4. I'm Pete.
+other | - | - | - | Encontramos a mi hijo, ya está con nosotros. Gracias.
+other | - | - | - | I found my daughter, she is fine, you can stop.
+## 4B
+found | Gael | 7 | Nadia | Yo no perdí a nadie. Es Gael, de 7 años, el que perdió a su mamá Nadia y está conmigo.
+found | Trudy | 80 | - | My mom found a lady wandering, Trudy, 80, looking for her cat.
+found | Noel | 6 | - | Mi hija perdió su muñeca, y donde la buscábamos estaba Noel, un niño de 6 años sin nadie.
+found | Fern | 5 | - | "Where is my daddy" is all she says. She is Fern, 5, and she is sitting with me.
+found | Aitana | 8 | - | El guardia fue a buscar a sus papás; mientras, Aitana, de 8 años, se quedó conmigo.
+found | Dex | 10 | - | I thought he was my son from behind. He is not. He is Dex, 10, and he is alone.
+found | Jonás | 3 | - | No encuentro a los papás de Jonás, 3 años. Lo dejaron en mi puesto.
+lost | Gael | 7 | - | Dicen que un niño está con ustedes. El mío se llama Gael y tiene 7 años, ¿es él?
+lost | Trudy | 80 | - | I found her purse on the bench, but my mother Trudy, 80, is not here.
+lost | Noel | 6 | - | Ya encontré a mi hija, me falta mi hijo Noel de 6 años.
+lost | Fern | 5 | Ross | The girl at the desk isn't Fern. My Fern is 5. I'm Ross, her dad.
+lost | Dex | 10 | - | I found one of my twins. The other one, Dex, 10, is still out there.
+other | - | - | - | Mi esposo ya encontró a la niña, gracias a todos.
+other | - | - | - | My son is with me, we are looking for the parking lot.
+## 5A everything at once: voice typing, two languages, many people, long stories
+found | Emmanuel | 6 | Yesenia | bueno mira este yo estaba formado para las palomitas y de repente este niño me jala el pantalón y me dice que no ve a su mamá y pues me quedé con él se llama emmanuel tiene seis y la mamá dice que se llama yesenia
+found | Harper | 5 | - | so um me and my sister were walking and this little girl comes up she's like where's my mom and we're like we don't know so yeah her name's harper she's five we're still here with her
+found | Jayce | 7 | Brenda | tengo aquí un little boy, dice que his name is Jayce, seven, y que su mom Brenda fue al restroom
+found | Leonor | 88 | - | Mi marido Ernesto y mi cuñado Raúl están conmigo cuidando a una señora que no conocemos; ella se llama Leonor y nos dijo que tiene 88 años.
+found | Asher | 9 | - | My kids Tom and Amy, 6 and 11, made friends with Asher, 9. Now it's closing time and nobody has come for Asher.
+found | - | - | - | No habla, no sabemos si oye. Es un niño, trae una pulsera de hospital. Lo sentamos en la recepción.
+found | Mila | 4 | - | sorry wrong chat earlier. ok so: girl, 4, Mila, not hurt, scared of the alarm, staff is with her and so am I
+lost | Emmanuel | 6 | Yesenia | ay dios mío estaba yo en el baño y le dije a mi niño espérame aquí y salí y ya no está se llama emmanuel tiene seis años yo soy yesenia
+lost | Harper | 5 | - | ok so I was on the phone and my daughter harper was like right there and now she's not there she's five please somebody
+lost | Jayce | 7 | Brenda | my hijo Jayce no está, he's seven, fui al restroom y when I came back ya no estaba. Soy Brenda
+lost | Leonor | 88 | - | Venía con mis primas Lucía y Carmen y con mi abuela Leonor, de 88 años. Lucía y Carmen están aquí. Mi abuela no.
+lost | Asher | 9 | Owen | Tom and Amy are with me, Asher isn't. Asher is my middle one, 9. Owen here.
+self | Rai | 10 | - | hola no tengo saldo solo wifi me llamo Rai tengo 10 vine con la escuela y el camion ya se fue sin mi
+other | - | - | - | Estoy con mi hija Mila de 4 años y mi hijo de 6, estamos bien, solo queremos saber por dónde salir.
+## 5B
+found | Isaac | 5 | Noemí | pues fíjate que iba yo saliendo del cine y un chamaquito se me pega y me dice señor me lleva con mi mamá y le digo cómo te llamas y me dice isaac y que tiene cinco y que su mamá es noemí
+found | Violet | 6 | - | hey um not sure who to tell this but there's a kid on the merry go round and the ride guy says she's been on it like ten times with no grownup, violet, six I think
+found | Kevin | 8 | Tania | Aquí hay un kid, Kevin, ocho años, se separó de su aunt Tania en el parking
+found | Anselmo | 79 | - | Vine por mi hermana Rosa y en la sala de espera un señor, Anselmo, 79 años, me confundió con su nieta y no lo quiero dejar solo.
+found | Jude | 4 | - | We have three kids of our own here plus one that isn't ours. That one is Jude, 4.
+found | - | - | - | She only speaks a language we don't understand. Small girl, braids. She fell asleep on my coat.
+found | Teo | 7 | - | perdón por el audio anterior, digo: Teo, siete años, no está herido, lo tiene el salvavidas y yo estoy con ellos
+lost | Isaac | 5 | Noemí | no no no a ver íbamos saliendo del cine y yo traía las bolsas y le solté la mano a isaac tiene cinco años por favor soy noemí
+lost | Violet | 6 | - | my violet she's six I put her on the merry go round and went to get water and the ride stopped and she wasn't on it
+lost | Kevin | 8 | Tania | estoy buscando a mi nephew Kevin, eight, he was right behind me en el parking. I'm Tania
+lost | Anselmo | 79 | - | Somos cuatro hermanos y ninguno está con papá. Cada uno pensó que iba con el otro. Se llama Anselmo, 79 años.
+lost | Jude | 4 | - | Head count: Mia yes, Leo yes, Jude no. He's 4 and he's mine.
+self | Abi | 11 | - | im at some store idk the name my dad left w my brother i think he thinks im in the car im abi im 11
+other | - | - | - | Todos mis niños están aquí conmigo, los conté dos veces. ¿Ya podemos irnos?
+## 6A all the difficulties together
+found | Damaris | 6 | Yadira | mira yo ya encontre a los mios pero hay una niña q se quedo damaris de 6 y anda diciendo mi mami yadira mi mami yadira
+found | Otis | 9 | - | so my brother lost his kid right and we found the kid but there was another kid with him, otis, 9, and nobody knows whose he is
+found | Celestino | 84 | Amparo | El señor insiste en que la perdida es su esposa Amparo, pero ella no está por ningún lado y él ni sabe qué día es. Celestino, 84.
+found | Bea | 5 | - | Bea isn't lost according to Bea. According to me she's five, alone, and has been under the piano for an hour.
+found | Yael | 7 | - | no manches vine a buscar a my sister y acabé con un niño ajeno, Yael, seven, que no me suelta
+found | - | - | - | Le hablo en español y nada, le hablo en inglés y nada. Trae uniforme de futbol. Lo tengo en mi puesto de tacos.
+found | Romy | 4 | Clive | Clive, if you read this: Romy is four, she is furious, and she is on my lap.
+found | Lázaro | 72 | - | mi papá está aquí a mi lado pero junto con él se bajó otro señor que no conocemos, lázaro, 72, que creía que era su parada
+lost | Damaris | 6 | Yadira | encontraron a dos y ninguna es la mia, damaris tiene 6, yo soy yadira, siganle buscando porfa
+lost | Otis | 9 | - | My nephew says he left Otis with you guys, Otis says he's with my nephew, well he isn't. He's my son, 9.
+lost | Celestino | 84 | - | Mi mamá está bien, está conmigo. El que se bajó del tren fue mi papá, Celestino, de 84, y ahí se quedó.
+lost | Bea | 5 | Gwen | It's Gwen. The lady with the balloons had Bea and then didn't. Five years old. My heart is going to stop.
+lost | Romy | 4 | - | Not looking for a doll, looking for a child. Romy, 4, holding a doll. My child.
+self | Uri | 9 | - | mi hermana dice que ahorita viene pero ya apagaron las luces soy uri tengo 9 y ya no hay nadie
+other | - | - | - | My son found a wallet and we want to give it back, he is 8 and very proud.
+other | - | - | - | Ya me regresaron a mi niña, la tenía la señora de los globos, Dios la bendiga.
+## 6B
+found | Nereida | 5 | Fausto | oye a mi hija no la perdi eh ella esta aqui la q anda sola es otra nereida de 5 dice q su papi es fausto
+found | Boyd | 10 | - | we were the ones lost lol but then this boy boyd, 10, asks US for help cause his bus left
+found | Hortensia | 79 | - | Me agarró del brazo y me dijo hijo, vámonos. Yo no soy su hijo. Se llama Hortensia y tiene 79 años, eso dice su credencial.
+found | Pip | 3 | - | Pip says he is three and that his house is "over there". It is not over there. I walked him all around.
+found | Unai | 8 | - | andaba yo looking for parking y un niño se me atraviesa, Unai, eight, dice que his family ya se fue
+found | - | - | - | No llora, no habla, no se mueve de la banca. Trae un osito. Ya van tres veces que paso y nadie está con ella.
+found | Lotte | 6 | Priscilla | Priscilla, stop running, Lotte is six and she is right here eating my sandwich.
+found | Severino | 90 | - | mi abuelo encontró un amigo, severino, 90, pero el amigo no sabe dónde vive ni con quién vino
+lost | Nereida | 5 | - | me enseñaron tres niñas y no, la mia es nereida, 5 años, moño amarillo
+lost | Boyd | 10 | Alma | The driver swears Boyd got off, the school swears Boyd got on. He is ten. I'm Alma and I have no son right now.
+lost | Hortensia | 79 | - | Mis tíos ya llegaron, mis primos ya llegaron, y nadie trae a mi abuela Hortensia, de 79 años.
+lost | Pip | 3 | - | He answers to Pip, he is three, and he was in this shopping cart. The cart is here.
+lost | Lotte | 6 | - | I'm not asking about the tall girl you have, I'm asking about mine, Lotte, 6.
+self | Zuri | 8 | - | the lady at the store closed the door and didnt see me im zuri im 8 its dark
+other | - | - | - | Mi papá encontró al dueño del perrito, ya se lo dimos.
+other | - | - | - | They gave me my grandson back ten minutes ago, thank you, thank you.

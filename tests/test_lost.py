@@ -293,7 +293,16 @@ def test_the_finder_can_correct():
 @pytest.mark.parametrize("answer, kind", [("está conmigo", "found"), ("WITH ME", "found"), ("LOOKING", "lost"), ("la busco", "lost")])
 def test_when_in_doubt_it_asks(answer, kind):
     p = lost.Place(U)
-    p.write("x", "This lady keeps asking us for her husband Frank, she can't say where she lives. Name's Betty, around 79")
+    p.write("x", "Betty, 79 years old, blue coat")
     assert p.board("en") == [] and "with you" in told(p, "x")
     p.write("x", answer)
     assert [b["kind"] for b in p.board("en")] == [kind] and "Betty" in p.board("en")[0]["text"]
+
+
+def test_the_ladder_does_not_go_down():
+    """Part B of the six levels: FARO may ask, but it is almost never wrong."""
+    import sys
+    sys.path.insert(0, "scripts")
+    import ladder
+    got = [ladder.grade(U, *row)[0] for part, *row in ladder.rows() if part.endswith("B")]
+    assert got.count("wrong") <= 5 and got.count("right") >= 44, (got.count("right"), got.count("asks"), got.count("wrong"))
