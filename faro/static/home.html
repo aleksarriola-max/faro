@@ -85,9 +85,18 @@
     <p><a class="big" href="#room" data-t="be2">Try it. It takes one minute</a> <span id="address"></span></p>
     <div id="letters" hidden>
       <h3 data-t="leth">Or do it for real, by email</h3>
-      <p data-t="letp">Write from your own phone. Say a made-up name, an age, and that you are safe. FARO will tell you who is looking for you.</p>
-      <p><a id="letter" class="big" href="#ask" data-t="letb">Write the email</a> <span id="letter-to"></span></p>
-      <p class="small" data-t="letn">This is a test. The family is made up. No team reads this mailbox. In a real danger, call emergency services.</p>
+      <p data-t="letp">Send a real email from your phone. Watch it arrive here. Use made-up names.</p>
+      <div id="kinds" role="group" aria-labelledby="kinds-label">
+        <p id="kinds-label" data-t="letk">What do you want to try?</p>
+        <button type="button" data-kind="solo" data-t="let1">I am safe</button>
+        <button type="button" data-kind="duo" data-t="let2">Two phones, one family</button>
+        <button type="button" data-kind="child" data-t="let3">I am looking for a child</button>
+      </div>
+      <div id="talk" hidden>
+        <div id="phones"></div>
+        <div id="wire" aria-live="polite"></div>
+      </div>
+      <p class="small" data-t="letn">This is a test. No team reads this mailbox. In a real danger, call emergency services.</p>
     </div>
   </section>
 
@@ -162,5 +171,6 @@
 <script src="/you.js" defer></script>
 <script src="/live.js" defer></script>
 <script src="/home.js" defer></script>
+<script type="module" src="/room.js"></script>
 </body>
 </html>

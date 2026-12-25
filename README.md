@@ -72,10 +72,10 @@ email -> Agentboxd -> queue on disk -> reader -> matching rules -> skeptic -> as
 
 | Part | What it does | Today |
 | --- | --- | --- |
-| Agentboxd | FARO's email address, signed webhooks, text from photos | The mailbox to try it is built and tested. It opens when its key is on the server |
+| Agentboxd | FARO's email address, signed webhooks, text from photos | The mailbox is open on the public site. Drafts hold what needs a signature |
 | Adaption | Trains a bigger reader. It must beat ours on the same tests | Trained once (Qwen3.5-4B). It did not beat our reader, so FARO does not use it. [The numbers](docs/results.md) |
 | Maritime | Runs the agent. It sleeps and wakes with each email | Code and tests ready, not running there yet |
-| SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server. When its keys are on the server, anyone can sign in to a private practice desk |
+| SSOJet | Sign-in and roles for the team, and a record nobody can change | Tested with a local sign-in server. It guards the signature on emails about children |
 | Our reader | A small open model with our own training. It runs inside, so no message leaves | **Working** |
 
 In the tests we kill the agent in the middle of its work: 20 of 20 people still get exactly one reply. We also run 60 random conversations of 120 steps with forged senders and tricks. No place leaves without a yes, the family word, or a decision by the team.
@@ -104,7 +104,12 @@ python scripts/simulate.py            # look for wrong reunions
 python scripts/adaption_train.py start
 ```
 
-**Real email in one step.** Put `AGENTBOXD_API_KEY` on the server. FARO makes its own address, signs its own webhook, and shows the address on the page. Each visitor who writes gets a made-up family of their own, and nobody meets another visitor ([faro/letters.py](faro/letters.py)). The free plan is enough.
+**Real email in one step.** Put `AGENTBOXD_API_KEY` on the server. FARO makes its own address, signs its own webhook, and shows the address on the page. Each visitor who writes gets a made-up family of their own, and nobody meets another visitor ([faro/letters.py](faro/letters.py)). On the page you can also open a room and watch the real emails arrive:
+
+- **Two phones, one family.** Two people write from two phones. FARO asks the one who was found, and tells the other only after a YES.
+- **A child needs a signature.** The email for the family is written and held in the mailbox as an Agentboxd draft. It goes out only when a person who signed in with SSOJet reads it and says yes. If anyone writes again, or if one word of the draft changed, the signature is refused.
+
+There is no database here: the mailbox is the memory, and the draft is the approval queue. The free plan is enough.
 
 To run the full service for a real team, copy `.env.example`, fill it in and follow [docs/deploy.md](docs/deploy.md).
 

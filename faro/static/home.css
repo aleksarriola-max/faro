@@ -74,3 +74,26 @@ footer p{margin:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 nav select{font:inherit;color:inherit;background:none;border:0;padding:.6rem .2rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 nav select option{color:#10314f;background:#fff}
+
+/* the room: real emails, live */
+#kinds{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#kinds p{flex-basis:100%;margin:0;font-weight:600}
+#kinds button{font:inherit;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:4px;padding:.6rem 1rem;cursor:pointer}
+#kinds button[aria-pressed=true]{background:var(--ink);color:#fff}
+#talk{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:2rem;margin:1.5rem 0}
+#talk[hidden]{display:none}
+#phones figure{margin:0 0 1.5rem}
+#phones img{display:block;width:100%;max-width:13rem;aspect-ratio:1;background:#fff}
+#phones figcaption{margin-top:.6rem}
+#phones q{display:block;margin:.3rem 0}
+#wire{border-left:4px solid var(--ink);padding-left:1.2rem;min-height:14rem}
+#wire h4{margin:0 0 .3rem;font-size:1rem}
+#wire article{margin:0 0 1.2rem;white-space:pre-line}
+#wire article.faro{background:#fff;padding:.9rem 1rem;border-radius:0 12px 12px 12px}
+#wire article.held{background:#fff;border:3px dashed var(--ink);padding:.9rem 1rem}
+#wire article h4{white-space:normal}
+#wire summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#wire .big{border:0;font:inherit;font-weight:600;cursor:pointer;margin-top:.8rem}
+#wire blockquote{margin:0 0 1rem}
+#wire .late{color:var(--soft)}
+@media (max-width:760px){#talk{grid-template-columns:minmax(0,1fr)}#phones figure:first-child img,#phones figure:first-child+.small{display:none}}

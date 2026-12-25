@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import logging
 import os
@@ -12,7 +13,9 @@ import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
+import segno
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
@@ -359,9 +362,11 @@ async def callback(request: Request):
             live._audit("signed in" if allowed else "sign-in refused", None, "with a second factor" if mfa else "second factor not reported", email or "unknown")
     if not allowed:
         raise HTTPException(403, "This account cannot open the panel. Ask an administrator to add it, and use a second factor.")
+    room_open = {k: request.session[k] for k in ("letters", "kind") if k in request.session and not live}
     request.session.clear()
+    request.session.update(room_open)
     request.session["user"], request.session["at"] = email, int(time.time())
-    return RedirectResponse("/coordination" if live else "/practice")
+    return RedirectResponse("/coordination" if live else "/#letters" if room_open else "/practice")
 
 
 @app.post("/logout")
@@ -448,10 +453,72 @@ def address():
     if live or not test_mail:
         return {"address": LIVE_ADDRESS, "test": False}
     try:
-        return {"address": test_mail.ready()["address"], "test": True}
+        return {"address": test_mail.ready()["address"], "test": True, "signin": OIDC}
     except Exception as e:
         log.warning("the test mailbox does not answer: %s", type(e).__name__)
         return {"address": "", "test": True}
+
+
+# The room of a visitor who writes real emails. The code lives in a signed cookie: whoever has it sees that room and no other.
+
+class Start(BaseModel):
+    kind: Literal["solo", "duo", "child"]
+
+
+def letters_room(request: Request) -> str:
+    code = request.session.get("letters")
+    if not test_mail or live or not code:
+        raise HTTPException(404, "There is no open room. Start again.")
+    return code
+
+
+def letters_view(request: Request, lang: str) -> dict:
+    code, kind = letters_room(request), request.session.get("kind", "solo")
+    return {**test_mail.view(code), "code": code, "kind": kind, "links": letters.links(test_mail.ready()["address"], code, kind, "es" if lang == "es" else "en"),
+            "user": request.session.get("user") or "", "can_sign_in": OIDC}
+
+
+def only_from_the_page(request: Request):
+    if request.headers.get("x-faro") != "1":
+        raise HTTPException(403, "Open the page to do this.")
+
+
+@app.post("/api/letters/start")
+def letters_start(body: Start, request: Request, lang: str = "en"):
+    only_from_the_page(request)
+    if not test_mail or live:
+        raise HTTPException(503, "The test mailbox is closed.")
+    request.session["letters"], request.session["kind"] = letters.new_code(body.kind == "duo"), body.kind
+    return letters_view(request, lang)
+
+
+@app.get("/api/letters")
+def letters_state(request: Request, lang: str = "en"):
+    if not test_mail or live or not request.session.get("letters"):
+        return {"code": ""}
+    return letters_view(request, lang)
+
+
+@app.post("/api/letters/sign")
+def letters_sign(request: Request, lang: str = "en"):
+    only_from_the_page(request)
+    code = letters_room(request)
+    if not OIDC or not request.session.get("user"):
+        raise HTTPException(401, "Sign in to sign this email.")
+    if not test_mail.sign(code):
+        raise HTTPException(409, "Someone wrote again. Read it before you sign.")
+    log.info("a held letter was signed")
+    return letters_view(request, lang)
+
+
+@app.get("/api/letters/qr/{n}.svg")
+def letters_qr(n: int, request: Request, lang: str = "en"):
+    all_links = letters.links(test_mail.ready()["address"], letters_room(request), request.session.get("kind", "solo"), "es" if lang == "es" else "en")
+    if not 0 <= n < len(all_links):
+        raise HTTPException(404)
+    out = io.BytesIO()
+    segno.make(all_links[n]["href"], error="m", micro=False).save(out, kind="svg", scale=4, border=3, dark="#0b2233", light="#ffffff")
+    return Response(out.getvalue(), media_type="image/svg+xml")
 
 
 @app.get("/art/{name}")
@@ -482,6 +549,6 @@ def coordination(request: Request):
 
 @app.get("/{name}")
 def asset(name: str):
-    if name not in ("app.js", "style.css", "home.js", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
+    if name not in ("app.js", "style.css", "home.js", "room.js", "home.css", "you.js", "you.css", "live.js", "live.css", "town.js", "night.json", "icon.svg"):
         raise HTTPException(404)
     return FileResponse(STATIC / name)

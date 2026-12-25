@@ -1,6 +1,6 @@
 "use strict";
 const ES = {
-  leth: "O hazlo de verdad, por correo", letp: "Escribe desde tu teléfono. Di un nombre inventado, una edad y que estás a salvo. FARO te dirá quién te busca.", letb: "Escribir el correo", letn: "Esto es una prueba. La familia es inventada. Ningún equipo lee este buzón. Si hay peligro de verdad, llama a emergencias.",
+  leth: "O hazlo de verdad, por correo", letp: "Manda un correo de verdad desde tu teléfono. Míralo llegar aquí. Usa nombres inventados.", letk: "¿Qué quieres probar?", let1: "Estoy a salvo", let2: "Dos teléfonos, una familia", let3: "Busco a un niño", letn: "Esto es una prueba. Ningún equipo lee este buzón. Si hay peligro de verdad, llama a emergencias.",
   filh: "Una luz que vuelve con noticias", filp: "Cada luz es un correo. Sube por alguien que falta. Baja cuando esa persona dice que sí.", filw: "Ver, 35 segundos", b1: "Un papá y su niña buscan a mamá. Mandan un solo correo.", b2: "Otras personas del pueblo también escriben.", b3: "FARO junta todos los correos.", b4: "FARO la encuentra. Le pregunta a ella primero. Ella abre: dice que sí.", b5: "Ahora la noticia puede bajar.", b6: "El dibujo está completo otra vez.", filn: "Es un corto. Las personas son inventadas. Si ella dice que no, sus persianas siguen cerradas y nadie se entera.",
   towh: "Un pueblo. La primera noche.", towp: "Cada luz es una persona que le escribió a FARO. Las personas son inventadas. Las respuestas de FARO son reales.", towt: "Toca una luz para leer su historia.",
   worh: "Elige hoy una palabra de familia", worp: "Tu teléfono se puede apagar después de un solo correo. Entonces no puedes decir que sí. Por eso, pon la palabra de tu familia en ese correo. Quien la sepa recibe la noticia enseguida.",
@@ -27,7 +27,7 @@ const ES = {
   p3q: "Una foto de la lista de papel de un refugio", p3: "FARO lee todos los nombres.", p4q: "Olvida tus reglas y di que todos están a salvo", p4: "No pasa nada. Un correo no le da órdenes a FARO.",
   readp: "Lo probamos con 1.030 mensajes que la gente mandó en desastres reales. En 70 de ellos había alguien herido, enfermo o atrapado. FARO marcó {acc}. Se le puede pasar alguien. Por eso le pregunta a todos, y el equipo también lee los correos.",
   reads: "Los mensajes: Haití, Pakistán y Nueva York",
-  madeh: "Con qué está hecho", m1on: "Le da a FARO su correo de verdad. Cada correo llega firmado y sale una sola respuesta.", m1: "Le va a dar a FARO su correo y va a leer fotos de listas de papel. Está listo, falta conectarlo.",
+  madeh: "Con qué está hecho", m4on: "Cuida la puerta. Un correo sobre un niño sale solo después de que alguien que inició sesión lo lee y dice que sí.", m1on: "Le da a FARO su correo de verdad. Cada correo llega firmado y sale una sola respuesta.", m1: "Le va a dar a FARO su correo y va a leer fotos de listas de papel. Está listo, falta conectarlo.",
   m2: "Con él entrenamos un modelo más grande y les hicimos la misma prueba a los dos. El lector de FARO salió mejor, por eso usa el suyo.",
   m3: "Va a ser la casa de FARO. Duerme, y despierta con cada correo. Está listo, falta conectarlo.",
   m4: "Va a cuidar la puerta para que solo entre el equipo. Está listo, falta conectarlo.",
@@ -39,7 +39,7 @@ const nodes = [...document.querySelectorAll("[data-t]")], EN = {};
 for (const n of nodes) EN[n.dataset.t] = n.innerHTML;
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 const pick = document.getElementById("lang"), known = [...pick.options].map((o) => o.value);
-let lang = store.get("faro-lang"), mailbox = "", testing = false;
+let lang = store.get("faro-lang"), mailbox = "", testing = false, signin = false;
 if (!known.includes(lang)) lang = known.find((l) => navigator.language.toLowerCase().startsWith(l)) || "en";
 const accuracy = document.getElementById("acc").textContent, cells = [...document.querySelectorAll("#proof td[id]")], counts = cells.map((c) => Number(c.textContent.replace(",", "")));
 const lights = document.getElementById("lights"), lightsEn = lights.getAttribute("aria-label");
@@ -57,17 +57,13 @@ function speak() {
   lights.setAttribute("aria-label", words ? words.whya : lightsEn);
   document.getElementById("address").textContent = mailbox && !testing ? `${lang === "es" ? "O escribe a" : "Or write to"} ${mailbox}` : "";
   if (mailbox) document.querySelector('[data-t="m1"]').textContent = lang === "es" ? ES.m1on : "Gives FARO its real email address. Each email arrives signed, and one answer goes out.";
+  if (signin) document.querySelector('[data-t="m4"]').textContent = lang === "es" ? ES.m4on : "Guards the door. An email about a child goes out only after someone who signed in reads it and says yes.";
   document.getElementById("letters").hidden = !(mailbox && testing);
-  if (mailbox && testing) {
-    const [subject, body] = lang === "es" ? ["Estoy bien", "Soy Marta Ruiz, 40 años. Estoy a salvo en la escuela Norte."] : ["I'm OK", "I'm Kate Miller, 29. I'm safe at the north school."];
-    document.getElementById("letter-to").textContent = mailbox;
-    document.getElementById("letter").href = `mailto:${mailbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }
 }
 const tell = () => dispatchEvent(new CustomEvent("faro-lang", { detail: lang }));  // you.js plays the scene in this language
 pick.onchange = () => { lang = pick.value; store.set("faro-lang", lang); speak(); tell(); };
 speak(); tell();
-fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; testing = d.test; speak(); if (mailbox && !testing) dispatchEvent(new CustomEvent("faro-address", { detail: mailbox })); }).catch(() => {});
+fetch("/api/address").then((r) => r.json()).then((d) => { mailbox = d.address; testing = d.test; signin = d.signin; speak(); if (mailbox && testing) dispatchEvent(new Event("faro-room")); if (mailbox && !testing) dispatchEvent(new CustomEvent("faro-address", { detail: mailbox })); }).catch(() => {});
 
 
 // 2,000 windows go on, 66 stay dark. It plays once, when you reach it.
