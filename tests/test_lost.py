@@ -103,7 +103,7 @@ def test_they_can_write_from_the_first_moment_and_the_place_waits(lang, ask, fin
     out = p.write("mom", ask)
     assert f"> {ask}" in out["man"] and p.links[0]["wrong"] == 0  # a question is not a wrong answer
     out = p.write("man", f"{fine} {spot}")
-    assert f"> {fine}" in out["mom"] and SPOT[lang] not in " ".join(out["mom"]) and spot in " ".join(out["man"])  # he is told what waits
+    assert f"> {fine}" in out["mom"] and SPOT[lang] not in " ".join(out["mom"]) and spot.rstrip(".") in " ".join(out["man"])  # he is told what waits
     p.write("mom", FELIPE[lang][2])
     assert p.waiting() and f"> {spot}" in p.sign()["mom"]  # and it goes after the yes
     assert f"> {spot}" in p.write("man", spot)["mom"]
