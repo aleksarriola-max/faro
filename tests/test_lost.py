@@ -268,3 +268,32 @@ def test_the_messages_that_broke_it_stay_fixed():
         f, said = p.found[0], p.board("es")[0]["text"]
         assert (f["name"], f["age"], f["kin"]) == (name, age, kin), text
         assert not (kin and kin in said) and not lost.wearing(said), said
+
+
+def test_a_list_of_guesses_is_not_an_answer():
+    p = lost.Place(U)
+    p.write("man", "Found a girl, Zoe, 6, purple dress, mom is Kim. We are at gate 7", "found")
+    p.write("bad", "I'm her aunt", "look", p.found[0]["n"])
+    p.write("bad", "is her dress purple or pink or red or blue or green")
+    assert not any(lost.Place.proofs(x).get("wear") for x in p.links)
+    p.write("bad", "Anna, Maria, Kim, Laura, Susan, Jane, Emily, purple dress")
+    assert not p.waiting() and p.links[0]["state"] == "stopped"
+
+
+def test_the_finder_can_correct():
+    p = lost.Place(U)
+    p.write("man", "Encontré a un niño, Marco, 4 años, camisa roja, junto al cine", "found")
+    for t in ("perdón, se llama Marcos no Marco", "y tiene 5", "ya nos movimos, estamos en la caja 3", "la camisa es azul, no roja"):
+        p.write("man", t)
+    f = p.found[0]
+    assert (f["name"], f["age"], f["place"], f["clothes"]) == ("Marcos", 5, "la caja 3", {("shirt", "blue")}) and len(p.found) == 1
+    assert "camisa azul" in told(p, "man").rsplit("Esto entendí", 1)[1]
+
+
+@pytest.mark.parametrize("answer, kind", [("está conmigo", "found"), ("WITH ME", "found"), ("LOOKING", "lost"), ("la busco", "lost")])
+def test_when_in_doubt_it_asks(answer, kind):
+    p = lost.Place(U)
+    p.write("x", "This lady keeps asking us for her husband Frank, she can't say where she lives. Name's Betty, around 79")
+    assert p.board("en") == [] and "with you" in told(p, "x")
+    p.write("x", answer)
+    assert [b["kind"] for b in p.board("en")] == [kind] and "Betty" in p.board("en")[0]["text"]

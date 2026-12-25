@@ -57,7 +57,7 @@
 #card-line{color:var(--soft);font-size:.95rem}
 #card .dots{margin:.6rem 0 0}
 #card .dots i{background:var(--ink)}
-#print{border:0;font:inherit;font-weight:600;cursor:pointer}
+#pass{border:0;font:inherit;font-weight:600;cursor:pointer}
 .say .small{margin-top:1.500rem;color:#c5d9e4}
 @media(max-width:900px){
   #word{grid-template-columns:minmax(0,1fr)}

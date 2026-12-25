@@ -18,6 +18,7 @@ from pathlib import Path
 log = logging.getLogger("faro.semantic")
 HEADS = Path(__file__).parent / "heads.npz"
 WHERE = Path(__file__).parent / "where.npz"
+SIDE = Path(__file__).parent / "side.npz"
 TAGS = ("O", "B-R", "I-R", "B-P", "I-P", "B-L", "I-L")
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 _lock = threading.Lock()
@@ -138,6 +139,21 @@ def where(text: str) -> float:
     if h is None or encoder() is None:
         return 0.0
     return float((1 / (1 + np.exp(-((sentence(text) * h["w"]).sum(1) + h["b"])))).mean())
+
+
+def side(text: str) -> dict[str, float]:
+    """Who writes: found (has the person), lost (looks for one of theirs), self (is the lost one), other. Empty without the reader."""
+    import numpy as np
+    if "side" not in _state:
+        _state["side"] = None
+        if SIDE.exists():
+            with np.load(SIDE) as z:
+                _state["side"] = {k: z[k].astype(np.float32) for k in z.files}
+    h = _state["side"]
+    if h is None or encoder() is None:
+        return {}
+    z = np.einsum("vd,vdc->vc", sentence(text), h["w"]) + h["b"]
+    return dict(zip(("found", "lost", "self", "other"), map(float, _soft(z).mean(0))))
 
 
 def ready() -> bool:
