@@ -395,7 +395,8 @@ def live_correct(cid: int, body: Correction, request: Request):
 
 @app.post("/api/live/cases/{cid}/contact")
 def live_contact(cid: int, request: Request):
-    found = live.reveal(cid, member(request, "coordinator", fresh=True))
+    who = member(request, "coordinator", fresh=True)  # the door first: without mail there is no desk behind it
+    found = live.reveal(cid, who)
     if not found:
         raise HTTPException(404, "That case no longer exists.")
     return found

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, 
 CREATE INDEX IF NOT EXISTS cases_thread ON cases(thread_id);
 CREATE INDEX IF NOT EXISTS cases_sender ON cases(sender);
 CREATE INDEX IF NOT EXISTS names_key ON names(key, side);
+CREATE TABLE IF NOT EXISTS hints(sought INT, found INT, reasons TEXT, created REAL, PRIMARY KEY(sought, found));
 CREATE INDEX IF NOT EXISTS matches_found ON matches(found, state);
 CREATE INDEX IF NOT EXISTS matches_sought ON matches(sought, state);
 """

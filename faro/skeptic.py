@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from .match import GIVEN, Match, _same, tokens
+from .match import GIVEN, Match, _same, place_words, tokens
 from .understand import fold
 
 _CHILD = re.compile(r"\b(?:busco|perdi|perdio|looking for|find|lost) (?:a |an |al |the )?(?:mi |my )?(?:\w+ )?(?:bebe|nene|nena|nin[oa]|baby|toddler|little (?:girl|boy))\b")
@@ -29,6 +29,103 @@ def _middle(name: str | None) -> list[str]:
     return [t for t in tokens(name)[1:-1] if t in GIVEN]
 
 
+_CAP = r"(?:(?:San|Santa|Santo|St\.?|El|La|Los|Las|Villa) )?[A-ZÁÉÍÓÚÑ][\w'’-]+(?: (?:de |del |de la |de los |de las )?[A-ZÁÉÍÓÚÑ][\w'’-]+){0,3}"
+_HOME = re.compile(rf"\b(?:from|lives? (?:in|at)|living in|resident of|of|vive en|vivía en|vivia en|es de|soy de|residente de|vecin[oa] de|colonia|col\.|barrio|de|del) (?:the |la |el )?(?:colonia |barrio |town of |ciudad de )?({_CAP})|(?:\b\d{{1,3}}|años|anos|yo|yrs)\)?, ({_CAP})(?=\s*(?:[.,;]|$))")
+_ROAD = r"(?:st|street|dr|drive|ave|avenue|rd|road|ln|lane|blvd|way|calle|avenida|av|camino|carretera)"
+_BUILDING = r"(?:nursing home|home|school|elementary|high|hospital|clinic|hotel|church|shelter|center|mall|asilo|escuela|primaria|secundaria|clinica|iglesia|albergue|refugio|residencia|plaza)"
+_JOBS = [re.compile(rf"\b(?:{x})\b") for x in (
+    "nurse|rn|enfermer[oa]|nursing", "teacher|maestr[oa]|profesor[a]?|profe", "(?:truck |bus |taxi |cab )?driver|chofer|conductor[a]?|camioner[oa]|taxista|trailer[oa]", "fisherman|fisher|pescador[a]?", "doctor[a]?|physician|medic[oa]", "police(?:man| officer)?|cop|policia",
+    "firefighter|fireman|bomber[oa]", "cook|chef|cociner[oa]", "waiter|waitress|meser[oa]", "student|estudiante|alumn[oa]", "carpenter|carpinter[oa]", "electrician|electricista", "plumber|plomer[oa]|fontaner[oa]", "farmer|campesin[oa]|agricultor[a]?", "lawyer|abogad[oa]",
+    "engineer|ingenier[oa]", "mechanic|mecanic[oa]", "construction worker|albanil|crane operator|gruer[oa]", "accountant|contador[a]?", "guard|guardia|vigilante", "cashier|cajer[oa]", "baker|panader[oa]", "barber|peluquer[oa]|estilista|hairdresser", "tourist|turista")]
+
+_IN_TOWN = re.compile(rf"(?i:\b(?:{_ROAD}|{_BUILDING})\b\.?,? (?:in|en|de) )({_CAP})|(?<=, )({_CAP})\s*\.?$")
+
+
+def _homes(text: str, names: list[str]) -> set[str]:
+    """Towns and neighborhoods the message gives as home. Streets and buildings are not towns."""
+    out, known = set(), {t for n in names for t in tokens(n)}
+    for m in [*_HOME.finditer(text), *_IN_TOWN.finditer(text)]:
+        place = m.group(1) or m.group(2)
+        if not place:
+            continue
+        after, inside = fold(text[m.end():m.end() + 16]), fold(place)
+        if re.match(rf"\W*(?:{_ROAD}|{_BUILDING})\b", after) or re.search(rf"\b(?:{_ROAD}|{_BUILDING})\b", inside) or re.search(rf"\b(?:{_ROAD}|{_BUILDING}) (?:de |del |la |el )*$", fold(text[:m.start(1) if m.group(1) else m.start(2)])):
+            continue
+        words = place_words(place)
+        if words and not words <= known:
+            out |= words
+    return out
+
+
+def _jobs(t: str) -> set[int]:
+    return {i for i, x in enumerate(_JOBS) if x.search(t)}
+
+
+def _kind_of_place(t: str, word: str) -> set[str]:
+    w = re.escape(word)
+    return {k for k, x in (("road", _ROAD), ("building", _BUILDING)) if re.search(rf"\b{w}(?: \w+)? {x}\b|\b{x} (?:de |del |la |el )?(?:\w+ )?{w}\b", t)}
+
+
+def apart(sought: dict, found: dict, seeker_text: str, found_text: str) -> list[str]:
+    """What the two messages say about home and work, when it does not fit. People are far from home in a disaster, so where they are NOW never counts against them."""
+    out, names = [], [x for x in (sought.get("name"), found.get("name")) if x]
+    a, b = _homes(seeker_text, names), _homes(found_text, names)
+    if a and b and not a & b:
+        out.append("they come from different places")
+    s, f = fold(seeker_text), fold(found_text)
+    for w in a | place_words(" ".join(re.findall(_CAP, seeker_text))):
+        if re.search(rf"\b(?:nunca ha (?:ido a|estado en)|never been (?:to|in)|has never been (?:to|in)|not from|no es de)\b [\w ]{{0,20}}\b{re.escape(w)}\b", f):
+            out.append("says they were never there")
+            break
+    i, j = _jobs(s), _jobs(f)
+    if i and j and not i & j:
+        out.append("the jobs differ")
+    for w in {x for x in re.findall(r"[a-z]{4,}", s) if x in f} - {t for n in names for t in tokens(n)}:
+        x, y = _kind_of_place(s, w), _kind_of_place(f, w)
+        if x and y and not x & y:
+            out.append("a street and a building with the same name")
+            break
+    return out
+
+
+_OLDER = re.compile(r"\b(?:older|elderly|old (?:man|woman|lady)|anciano|anciana|abuelit[oa]|viejit[oa]|adulto mayor|senor mayor|senora mayor)\b")
+_NAMELESS = re.compile(r"\b(?:unidentified|sin identificar|no identificad[oa]|unknown (?:man|woman|boy|girl|child)|no sabe su nombre|sin nombre)\b")
+_AGE_WORDS = re.compile(r"\b(\d{1,2})\s*(?:-|a|to|o)\s*(\d{1,2})\b(?= ?(?:anos|years|yo))?")
+
+
+def _roughly(age: int | None, t: str) -> bool:
+    if age is None:
+        return False
+    span = _AGE_WORDS.search(t)
+    tens = re.search(r"\b(\d)0s\b|\b(?:unos|como de|about|around|early|late|mid|aprox\w*) (\d{2})", t)
+    return bool(span and int(span[1]) - 2 <= age <= int(span[2]) + 2 or tens and abs(age - (int(tens[1]) * 10 + 5 if tens[1] else int(tens[2]))) <= 7 or age >= 60 and _OLDER.search(t))
+
+
+def nameless(text: str) -> bool:
+    return bool(_NAMELESS.search(fold(text)))
+
+
+def faint(m: Match | None, sought: dict, found: dict | None, seeker_text: str, found_text: str, places: bool) -> list[str] | None:
+    """Too little to ask anybody, too much to stay silent: a person of the team should look. None when there is nothing, or when something does not fit."""
+    s, f = fold(seeker_text), fold(found_text)
+    if apart(sought, found or {}, seeker_text, found_text):
+        return None
+    rough = _roughly(sought.get("age"), f)
+    if m:
+        if any("differ" in x or "adult" in x or "young" in x or "man and a woman" in x for x in m.reasons):
+            return None
+        first = tokens(sought.get("name"))[:1]
+        return m.reasons if m.level == "low" and ("age matches" in m.reasons or places or rough or first and first[0] not in GIVEN) else None
+    mine = tokens(sought.get("name"))
+    if len(mine) > 1:
+        for x in re.finditer(r"\b([A-Z])\. ?([A-ZÁÉÍÓÚÑ][\w'-]+)|\b([A-ZÁÉÍÓÚÑ][\w'-]{2,}) ([A-Z])\.", found_text):
+            if x[1] and x[1].lower() == mine[0][0] and any(_same(fold(x[2]), y) for y in mine[1:]) or x[3] and _same(fold(x[3]), mine[0]) and any(y[0] == x[4].lower() for y in mine[1:]):
+                return ["only a letter of the name is known"]
+    if _NAMELESS.search(f) and rough and places:
+        return ["nobody knows the name, but age and place fit"]
+    return None
+
+
 def doubt(m: Match, sought: dict, found: dict, seeker_text: str, found_text: str, one_sought: bool, self_report: bool) -> Match:
     hard, soft = [], []
     x, y = _middle(sought.get("name")), _middle(found.get("name"))
@@ -44,6 +141,10 @@ def doubt(m: Match, sought: dict, found: dict, seeker_text: str, found_text: str
         a, b = _sex(_SHE, _HE, s), _sex(_I_AM_SHE, _I_AM_HE, f)
         if a and b and a != b:
             soft.append("the messages speak of a man and a woman")
+    if one_sought:
+        soft += apart(sought, found, seeker_text, found_text)
+    if "says they were never there" in soft:
+        hard.append("they were never where the family says")
     if hard:
         return Match("low", round(m.score - 0.4, 2), m.reasons + hard)
     if soft:

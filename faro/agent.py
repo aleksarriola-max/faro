@@ -10,8 +10,8 @@ from datetime import datetime, timezone
 from . import guide, replies
 from .evidence import marks
 from .mail import NotReady
-from .match import compare, keys
-from .skeptic import doubt
+from .match import compare, keys, place_words, tokens
+from .skeptic import doubt, faint, nameless
 from .store import Store
 from .understand import INTENTS, Understander, Understanding, _EMAIL, _PHONE, SEARCH, by_rules, death_signal, death_told, fold
 from .word import MAX_TRIES, mark, take_word
@@ -24,6 +24,7 @@ ADULT = 18
 NO_ANSWER_AFTER = 30 * 60
 MAX_SEARCHES = 5
 MAX_DECLINES = 2
+MAX_HINTS = 3
 MAX_QUESTIONS = 3  # per person and day
 MAX_ATTEMPTS = 20
 URGENT_AFTER = 10 * 60  # an emergency nobody took is announced after this long
@@ -79,6 +80,19 @@ def is_yes(text: str, person: str = "") -> bool:
     if name and set(name.group(1).split()) <= set(re.findall(r"[^\W\d_]+", fold(person))):
         rest = rest[:name.start()]
     return all(w in _POLITE for w in re.findall(r"[^\W_]+", rest)) and len(t.split()) <= 8
+
+
+def same_contact(sought: dict, found: dict) -> bool:
+    """One message gives a phone or an address that is also in the other."""
+    flat = lambda x: re.sub(r"[\s().-]", "", x or "").lower()  # noqa: E731
+    return any(len(flat(a["facts"].get("contact"))) >= 7 and flat(a["facts"].get("contact")) in flat(b["text"]) for a, b in ((sought, found), (found, sought)))
+
+
+def near_places(sought: dict, found: dict) -> bool:
+    """Both messages name the same place, wherever it is in the text."""
+    caps = lambda t: {w for x in re.findall(r"(?<=[\w,] )[A-ZÁÉÍÓÚÑ][\w'’-]{3,}", t) for w in place_words(x)}  # noqa: E731
+    people = {t for c in (sought, found) for p in c["facts"]["people"] for t in tokens(p.get("name"))}
+    return bool((caps(sought["text"]) & caps(found["text"])) - people)
 
 
 class Agent:
@@ -298,7 +312,7 @@ class Agent:
         side = "sought" if intent == "search" else "found" if intent in FOUND else None
         if side:
             self.s.db.executemany("INSERT INTO names VALUES(?,?,?)", [
-                (k, case["id"], side) for k in {k for p in case["facts"]["people"] for k in keys(p.get("name"))}])
+                (k, case["id"], side) for k in self._keys(case)])
 
     def _update(self, case: dict, text: str, u: Understanding, m: dict, word: str | None = None):
         """A reply in the same thread corrects or completes the case."""
@@ -431,8 +445,23 @@ class Agent:
     def case(self, cid: int) -> dict | None:
         return self.s.row("SELECT * FROM cases WHERE id=?", cid)
 
+    @staticmethod
+    def _keys(case: dict) -> set[str]:
+        """What to look a case up by. "?" joins the people nobody could name with the searches that give an age."""
+        people = case["facts"]["people"]
+        out = {k for p in people for k in keys(p.get("name"))}
+        if any(p.get("age") is not None for p in people) if case["facts"]["intent"] == "search" else nameless(case["text"]):
+            out.add("?")
+        return out
+
+    def _hint(self, sought: dict, found: dict, why: list[str]):
+        """Not enough to ask anybody. A person of the team sees it. At most three for each search: a long list helps nobody."""
+        if self.s.row("SELECT count(*) n FROM hints WHERE sought=?", sought["id"])["n"] < MAX_HINTS:
+            self.s.run("INSERT OR IGNORE INTO hints VALUES(?,?,?,?)", sought["id"], found["id"], why, self.clock())
+
     def _drop_unasked(self, cid: int):
         self.s.run("DELETE FROM matches WHERE state='queued' AND (sought=? OR found=?)", cid, cid)
+        self.s.run("DELETE FROM hints WHERE sought=? OR found=?", cid, cid)
 
     def _match(self, case: dict):
         if case["status"] != "open" or case["review"]:
@@ -441,7 +470,7 @@ class Agent:
         if intent not in FOUND + ("search",):
             return
         mine = "sought" if intent == "search" else "found"
-        wanted = {k for p in case["facts"]["people"] for k in keys(p.get("name"))}
+        wanted = self._keys(case)
         if not wanted:
             return
         marks = ",".join("?" * len(wanted))
@@ -454,10 +483,11 @@ class Agent:
             if self.s.row("SELECT 1 x FROM blocks WHERE seeker=? AND found=?", _hash(sought["sender"]), _hash(found["sender"])):
                 continue  # this person already said no to this address: never ask again
             same_word = bool(sought["facts"].get("word")) and sought["facts"]["word"] == found["facts"].get("word") and bool(found["self_report"])
+            phone, faintly = same_contact(sought, found), None
             for a in sought["facts"]["people"]:
                 best = None
                 for b in found["facts"]["people"]:
-                    r = compare(a, b, sought["facts"]["location"], found["facts"]["location"])
+                    r = compare(a, b, sought["facts"]["location"], found["facts"]["location"], phone)
                     if r:
                         r = doubt(r, a, b, sought["text"], found["text"], len(sought["facts"]["people"]) == 1,
                                   bool(found["self_report"]) and len(found["facts"]["people"]) == 1)
@@ -467,10 +497,16 @@ class Agent:
                         r.reasons = [*r.reasons, "same family word"]
                     if r and r.level != "low" and (not best or r.score > best[0].score):
                         best = (r, b)
+                    near = near_places(sought, found)
+                    faintly = faintly or (r is None or r.level == "low") and faint(r, a, b, sought["text"], found["text"], near) or None
+                if not found["facts"]["people"]:
+                    faintly = faintly or faint(None, a, None, sought["text"], found["text"], near_places(sought, found))
                 if best:
                     r, b = best
                     self.s.run("INSERT OR IGNORE INTO matches(sought,found,sought_person,found_person,level,score,reasons,state,created,updated) "
                                "VALUES(?,?,?,?,?,?,?,'queued',?,?)", sought["id"], found["id"], a, b, r.level, r.score, r.reasons, self.clock(), self.clock())
+            if faintly and not self.s.row("SELECT 1 x FROM matches WHERE sought=? AND found=?", sought["id"], found["id"]):
+                self._hint(sought, found, faintly)
         touched = [r["found"] for r in self.s.rows("SELECT found FROM matches WHERE state='queued' AND (sought=? OR found=?) "
                                                    "GROUP BY found ORDER BY max(score) DESC", case["id"], case["id"])]
         for found_id in touched:  # only after every candidate is known, so the best ones go first
@@ -578,6 +614,7 @@ class Agent:
 
     def _erase(self, c: dict, why: str):
         self.s.run("DELETE FROM matches WHERE sought=? OR found=?", c["id"], c["id"])
+        self.s.run("DELETE FROM hints WHERE sought=? OR found=?", c["id"], c["id"])
         self.s.run("DELETE FROM outbox WHERE case_id=?", c["id"])
         self.s.run("DELETE FROM names WHERE case_id=?", c["id"])
         self.s.run("UPDATE cases SET sender='', text='', facts=?, status='erased', review=NULL, updated=? WHERE id=?",
@@ -720,7 +757,10 @@ class Agent:
                  "searching": sum(1 for c in cases if c["facts"]["intent"] == "search" and c["status"] == "open"),
                  "reunited": sum(1 for m in matches if m["state"] == "connected"),
                  "urgent": sum(1 for c in cases if c["priority"] <= 1)}
-        return {"now": now, "model": self.understand.name, "cases": cases, "matches": matches, "stats": stats,
+        hints = self.s.rows("SELECT h.* FROM hints h JOIN cases a ON a.id=h.sought AND a.status='open' AND a.review IS NULL JOIN cases b ON b.id=h.found AND b.status='open' AND b.review IS NULL "
+                            "WHERE NOT EXISTS(SELECT 1 FROM matches m WHERE m.sought=h.sought AND m.found=h.found) ORDER BY h.created DESC LIMIT 30")
+        hints = [{"sought": h["sought"], "found": h["found"], "reasons": h["reasons"]} for h in hints]
+        return {"now": now, "hints": hints, "model": self.understand.name, "cases": cases, "matches": matches, "stats": stats,
                 "queue": {"waiting": n("SELECT count(*) n FROM inbox WHERE status='new'"), "unsent": n("SELECT count(*) n FROM outbox WHERE status='new'"),
                           "failed": n("SELECT (SELECT count(*) FROM outbox WHERE status='failed')+(SELECT count(*) FROM inbox WHERE status='failed') n")},
                 "audit": self.s.rows("SELECT * FROM audit ORDER BY id DESC LIMIT 60"), "audit_ok": self.s.verify_audit() is None}

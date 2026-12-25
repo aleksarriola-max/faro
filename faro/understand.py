@@ -319,6 +319,20 @@ def death_signal(text: str) -> bool:
 
 _PLEA = re.compile(r"\b(?:ask(?:ing)? (?:you )?for|in need of|(?:we|i) need|help (?:us|me)\b|necesit(?:o|amos)|pedimos|pido|ayudenos|ayudenme|precis(?:o|amos)|nous avons besoin|j'ai besoin|aidez)")
 _SAW = re.compile(r"^\W*(?:hola,? |hi,? |hello,? |ayer |hoy |yesterday |today )?(?:(?:yo |i |we |eu |j'ai |nous avons )?(?:vi|vimos|saw|just saw|have seen|encontre|encontramos|found|vu|trouve|encontrei)) (?!.*(?:\?|ultima vez|last time|antes de|before the|depois nao|desde entonces|since then))")
+# A shelter, a hospital or a neighbor tells where somebody is: "Jonathan Reyes, 19, treated at the Red Cross tent". It looks like a search: a name, an age, a place. It is the opposite.
+_NOTICE = re.compile(r"\b(?:safe|unhurt|a salvo|san[oa]|iles[oa]|esta(?:n)? bien|is (?:ok|okay|fine|here|with us|stable|awake|alive|resting|conscious)|rescued|rescatad[oa]s?|found|encontrad[oa]s?|hallad[oa]s?|evacuated|evacuad[oa]s?|treated|atendid[oa]s?|brought (?:in|to)|traid[oa]s?|trajeron|llevad[oa]s?|"
+                     r"admitted|ingresad[oa]s?|internad[oa]s?|registered|registrad[oa]s?|checked in|arrived|llego (?:al?|en)|volunteering|de voluntari\w+|staying (?:at|with)|picked up|unconscious|inconsciente|sedated|sedad[oa]|estable|unidentified|sin identificar|no id|(?:early|mid|late) \d0s|\d0s|como de \d+|unos \d+ anos|(?:about|around) \d+|aprox\w* \d+|sin documentos)\b|"
+                     r"\b(?:at|in|inside|en|al)\b (?:\w+ ){0,5}?(?:shelter|albergue|refugio|hospital|clinica?|gym|gimnasio|tent|carpa|fairgrounds|rec center|community center|centro comunitario)\b|\b(?:shelter|albergue|refugio|hospital|clinic|clinica)\b ?[:,-]")
+_STILL_GONE = re.compile(r"\b(?:last seen|ultima vez|was last|never (?:came|made|got|arrived)|no (?:regres|volvi|lleg|aparec|contest|ha |hemos |he |se )\w*|hasn'?t|haven'?t|did ?n'?t|not been|no one has|nadie (?:lo|la|sabe)|whereabouts|paradero|please share|compart\w+|ayud\w+ a encontrar|anyone|alguien|estaba|vivia|se fue|salio|where (?:is|are)|where's|donde esta[n]?|desperate|desesperad\w+|worried|preocupad\w+|help (?:me|us) find|hope\w* (?:he|she|they))\b")
+_MINE = re.compile(r"\b(?:my|our|mi|mis|nuestr[oa]s?) (?:\w+ )?(?:" + "|".join("son daughter brother sister mom mother dad father wife husband uncle aunt cousin grandma grandpa grandmother grandfather friend neighbor girlfriend boyfriend kids? hij[oa]s? herman[oa]s? mama papa madre padre espos[oa] ti[oa]s? prim[oa]s? abuel[oa]s? abuelit[oa] amig[oa] vecin[oa] novi[oa] niet[oa] sobrin[oa] marido mujer".split()) + r")\b")
+
+
+def is_notice(text: str) -> bool:
+    """Tells where a person is, and nobody in it looks for that person."""
+    t = fold(text)
+    return "?" not in text and bool(_NOTICE.search(t)) and not SEARCH.search(re.sub(r"\bno id\b", "", t)) and not _STILL_GONE.search(t) and not _MINE.search(t) and not re.search(r"\b(?:soy|estoy|puedo|podemos|tengo|necesit\w+|me llamo|i'?m|i am|i can|we can|i have|we need|i need)\b", t)  # the writer speaks of somebody else
+
+
 _NOT_GIVING = re.compile(r"\b(?:no (?:ofrezco|vengo a (?:donar|dar|ofrecer)|soy voluntari\w+|estoy (?:ofreciendo|donando))|(?:not|don'?t|never) (?:\w+ ){0,4}?(?:volunteer\w*|donat\w+|offer\w*)|i am the one (?:asking|who needs?)|soy (?:yo )?(?:el|la) que (?:necesita|pide)|need (?:help|it|some) (?:myself|too))")
 _SOMEONE = re.compile(r"\b(?:" + fold(_RELATION)[3:-1] + r"|him|her|them|they|he|she|someone|somebody|people|person|family|familia|kids?|child\w*|parents|relatives?|alguien|personas?|gente|el|ella|ellos|padres|nin[oa]s?|"
                       r"alguem|pessoas?|crianca\w*|eles?|elas?|quelqu'un|personnes?|gens|enfants?|ils?|elles?|famille)s?\b")
@@ -741,6 +755,8 @@ def read_offline(text: str) -> Understanding:
             intent = "help"  # "we are asking for help" is never an offer
         if deep and intent in ("search", "other") and deep["spans"]["P"] and _SAW.search(fold(text)) and not SEARCH.search(fold(text)):
             intent = "safe"  # "I saw Ana at the gym" tells where she is, it does not look for her
+        if deep and intent in ("search", "offer", "other") and (deep["spans"]["P"] or deep["spans"]["R"] or re.search(r"unidentified|sin identificar", fold(text))) and is_notice(text):
+            intent = "safe"
         calm = intent in ("offer", "other")
         bare = _nameless(text, deep["spans"]) if deep else text  # a surname must not look like an illness, and neither must a street
         said = medical_signal(bare)
