@@ -78,7 +78,4 @@
 .two .join .link{display:block}
 .two .post p{font-size:clamp(1.2rem,2vw,1.9rem)}
 .two .guard{margin-top:1.5rem}
-#near{margin:0;color:#ffe9a8;min-height:1.6em}
-#near:empty{display:none}
 #phones2{font-weight:600}
-@media print{.here,.here main{background:#fff;color:#000;padding:0}.here header nav,.here .board,.here .link,.here .small:last-child{display:none}.two{display:block;text-align:center}.two .join img{max-width:none;width:14cm;margin:1cm auto}.here .join h1{font-size:44pt}.here .join p{font-size:20pt}}

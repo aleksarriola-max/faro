@@ -2,10 +2,10 @@
 const W = {
   en: { title: "Did you lose someone here?", big: "Point your phone here to post or to search.", or: "Or open", found: "I found someone", look: "I'm looking for someone", foundq: "I found a boy. His name is Felipe, he is 6. He has a red shirt. We are at ", lookq: "I'm looking for my son Felipe, 6. I'm ",
     post: "Post it", send: "Send", wait: "FARO is reading", say: "Write a message", feed: "What everyone here sees", none: "No posts yet.", search: "Search: Felipe, boy", mine: "Write to them", me: "You", them: "The other person", back: "Back to the posts", safe: "Write all you know. FARO posts only the safe part and keeps the place secret.",
-    joined: "We are together", join: "TOGETHER", team: "Someone is waiting for a yes", yes: "Yes. Tell the family the place", enter: "I am the guard. Sign in", as: "You signed in as $1", closed: "This place is closed. Open a new one from the first page.", bad: "It did not work. Try again.", danger: "This is a test. In a real danger, call emergency services and tell a guard.", print: "Print this as a poster", tab: "FARO: lost and found here" },
+    joined: "We are together", join: "TOGETHER", team: "Someone is waiting for a yes", yes: "Yes. Tell the family the place", enter: "I am the guard. Sign in", as: "You signed in as $1", closed: "This place is closed. Open a new one from the first page.", bad: "It did not work. Try again.", danger: "This is a test. In a real danger, call emergency services and tell a guard.", share: "Send the link", copied: "Link copied", tab: "FARO: lost and found here" },
   es: { title: "¿Perdiste a alguien aquí?", big: "Apunta tu teléfono aquí para publicar o buscar.", or: "O abre", found: "Encontré a alguien", look: "Busco a alguien", foundq: "Encontré a un niño. Se llama Felipe, tiene 6 años. Lleva una camisa roja. Estamos en ", lookq: "Busco a mi hijo Felipe, 6 años. Soy ",
     post: "Publicar", send: "Enviar", wait: "FARO está leyendo", say: "Escribe un mensaje", feed: "Lo que todos ven aquí", none: "Todavía no hay publicaciones.", search: "Busca: Felipe, niño", mine: "Escribirle", me: "Tú", them: "La otra persona", back: "Volver a las publicaciones", safe: "Escribe todo lo que sabes. FARO publica solo la parte segura y guarda el lugar.",
-    joined: "Ya estamos juntos", join: "JUNTOS", team: "Alguien espera un sí", yes: "Sí. Dale el lugar a la familia", enter: "Soy el guardia. Entrar", as: "Entraste como $1", closed: "Este lugar ya se cerró. Abre otro desde la primera página.", bad: "No funcionó. Intenta otra vez.", danger: "Esto es una prueba. Si hay peligro de verdad, llama a emergencias y avisa a un guardia.", print: "Imprimir como cartel", tab: "FARO: perdidos y encontrados aquí" },
+    joined: "Ya estamos juntos", join: "JUNTOS", team: "Alguien espera un sí", yes: "Sí. Dale el lugar a la familia", enter: "Soy el guardia. Entrar", as: "Entraste como $1", closed: "Este lugar ya se cerró. Abre otro desde la primera página.", bad: "No funcionó. Intenta otra vez.", danger: "Esto es una prueba. Si hay peligro de verdad, llama a emergencias y avisa a un guardia.", share: "Mandar el enlace", copied: "Enlace copiado", tab: "FARO: perdidos y encontrados aquí" },
 };
 const code = location.pathname.split("/").pop(), root = document.getElementById("here"), pick = document.getElementById("lang"), wide = matchMedia("(min-width:900px)");
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -35,6 +35,13 @@ function feed(w, act1) {
   }
   if (!rows.length) out.append(el("p", w.none));
   return out;
+}
+function shareLink(w) {
+  const b = button(w.share, async () => {
+    const url = `${location.origin}/p/${code}`;
+    try { if (navigator.share) await navigator.share({ title: "FARO", url }); else { await navigator.clipboard.writeText(url); b.textContent = w.copied; } } catch { /* the person closed it */ }
+  }, "link");
+  return b;
 }
 function writer(w, key, start) {
   const t = el("textarea"); t.value = drafts[key] ?? start; t.maxLength = 600; t.id = "draft"; t.setAttribute("aria-label", w[key]); t.oninput = () => { drafts[key] = t.value; };
@@ -68,7 +75,7 @@ function draw(force) {
   if (!view) { root.replaceChildren(el("p", bad || w.wait)); return; }
   if (wide.matches && !view.role && !mode) {
     const left = el("div", "", "join"), img = el("img"); img.src = `/api/place/${code}/qr.svg`; img.alt = w.big;
-    left.append(el("h1", w.title), el("p", w.big), img, el("p", `${w.or} ${location.host}/p/${code}`, "small"), button(w.found, () => { mode = "found"; draw(true); }, "link"), button(w.look, () => { mode = "look"; draw(true); }, "link"), button(w.print, () => print(), "link"));
+    left.append(el("h1", w.title), el("p", w.big), img, el("p", `${w.or} ${location.host}/p/${code}`, "small"), button(w.found, () => { mode = "found"; draw(true); }, "link"), button(w.look, () => { mode = "look"; draw(true); }, "link"), shareLink(w));
     const right = el("div", "", "board"); right.append(el("h2", w.feed), feed(w, false), ...guard(w));
     const two = el("div", "", "two"); two.append(left, right); out.push(two);
   } else if (mode === "found") out.push(...writer(w, "found", w.foundq));
@@ -79,7 +86,7 @@ function draw(force) {
     out.push(el("h1", w.title));
     if (view.chat.length) out.push(button(`${w.me} · FARO`.replace(" · ", " + "), () => { mode = "chat"; draw(true); }));
     else out.push(button(w.found, () => { mode = "found"; draw(true); }), button(w.look, () => { mode = "look"; draw(true); }));
-    out.push(s, el("h2", w.feed), feed(w, true), ...guard(w));
+    out.push(s, el("h2", w.feed), feed(w, true), ...guard(w), shareLink(w));
   }
   if (bad) { const p = el("p", bad); p.setAttribute("role", "alert"); out.push(p); }
   out.push(el("p", w.danger, "small"));

@@ -16,7 +16,7 @@ A fire in a mall. A mother and her son come out through different doors. A stran
 
 **If the child writes alone** ("I'm lost, I can't find my mom"), FARO posts nothing and tells the child to stay and find a guard.
 
-**With real phones:** open a place, put its code on a screen or a poster, and every phone that scans it shares the same posts, live, for six hours. It needs a small Redis store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); without it the button does not show.
+**With real phones:** open a place and send its link, or scan the code on the screen. Every phone that opens it shares the same posts, live, for six hours. It needs a small Redis store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); without it the button does not show.
 
 The posts on the first screen are made up, and yours is seen only by you. Before opening it to real posts, somebody has to look after them.
 
