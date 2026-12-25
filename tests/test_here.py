@@ -101,3 +101,10 @@ def test_another_server_reads_the_same_place():
     assert b.view(code, "mom", "en", False)["board"]
     b.write(code, "mom", "I'm looking for my son Felipe, 6. I'm Daniela.")
     assert a.view(code, "mom", "en", False)["state"] == "asking" and a.view(code, "man", "en", False)["role"] == "finder"
+
+
+def test_the_reader_wakes_up_while_the_person_reads():
+    from fastapi.testclient import TestClient
+
+    from faro import web
+    assert TestClient(web.app).get("/api/ready").json() == {"ready": True}

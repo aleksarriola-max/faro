@@ -184,6 +184,7 @@ const reset = () => { story = []; steps = []; walk = 0; failed = false; open = f
 $("again").onclick = reset; addEventListener("faro-lang", reset);
 draw(); paint(performance.now()); document.fonts.ready.then(() => paint(performance.now()));
 
+fetch("/api/ready").catch(() => {});  // wake the reader while the person looks at the page
 $("phones2").onclick = async () => {  // a place of your own, for as many phones as you want
   try { const r = await fetch("/api/place", { method: "POST", headers: { "X-Faro": "1" } }); if (!r.ok) throw r.status; location.href = `/p/${(await r.json()).code}`; } catch { failed = true; draw(); }
 };

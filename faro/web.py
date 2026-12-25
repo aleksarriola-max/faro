@@ -450,6 +450,13 @@ def you_page():
     return RedirectResponse("/")  # the scene is now the first screen
 
 
+@app.get("/api/ready")
+def ready():
+    """The page asks for this while the person reads: the reader wakes up before the first message."""
+    understander("Hello")
+    return {"ready": True}
+
+
 @app.get("/api/address")
 def address():
     if live or not test_mail:

@@ -1,10 +1,10 @@
 // One place, many phones, live. On a big screen: the posts for everyone and the code to join. On a phone: post, search, write.
 const W = {
   en: { title: "Did you lose someone here?", big: "Point your phone here to post or to search.", or: "Or open", found: "I found someone", look: "I'm looking for someone", foundq: "For example: I found a boy. His name is Felipe, he is 6. He has a red shirt. We are at the north door.", lookq: "For example: I'm looking for my son Felipe, 6. I'm Daniela.", mineq: "For example: I'm his mom, Daniela. He has a red shirt.", hello: "Write to the person who posted this", hellos: "FARO takes your words to them. The clothes and the name of the family show that you are the family.", empty: "Write something first.", nomatch: "No posts with those words. These are all the posts.",
-    post: "Post it", send: "Send", wait: "FARO is reading", say: "Write a message", feed: "What everyone here sees", none: "No posts yet.", search: "Search: Felipe, boy", mine: "Write to them", me: "You", them: "The other person", back: "Back to the posts", safe: "Write all you know. FARO posts only the safe part and keeps the place secret.",
+    post: "Post it", send: "Send", wait: "FARO is reading", opening: "Opening. It can take a few seconds.", say: "Write a message", feed: "What everyone here sees", none: "No posts yet.", search: "Search: Felipe, boy", mine: "Write to them", me: "You", them: "The other person", back: "Back to the posts", safe: "Write all you know. FARO posts only the safe part and keeps the place secret.",
     joined: "We are together", mychat: "See my messages", over: "With the family now", gotit: "I found them", overt: "together", join: "TOGETHER", team: "Someone is waiting for a yes", yes: "Yes. Tell the family the place", enter: "I am the guard. Sign in", as: "You signed in as $1", closed: "This place is closed. Open a new one from the first page.", bad: "It did not work. Try again.", danger: "This is a test. In a real danger, call emergency services and tell a guard.", share: "Send the link", copied: "Link copied", tab: "FARO: lost and found here" },
   es: { title: "¿Perdiste a alguien aquí?", big: "Apunta tu teléfono aquí para publicar o buscar.", or: "O abre", found: "Encontré a alguien", look: "Busco a alguien", foundq: "Por ejemplo: Encontré a un niño. Se llama Felipe, tiene 6 años. Lleva una camisa roja. Estamos en la puerta norte.", lookq: "Por ejemplo: Busco a mi hijo Felipe, 6 años. Soy Daniela.", mineq: "Por ejemplo: Soy su mamá, Daniela. Lleva una camisa roja.", hello: "Escríbele a quien publicó esto", hellos: "FARO le lleva tus palabras. La ropa y el nombre de la familia muestran que eres la familia.", empty: "Primero escribe algo.", nomatch: "No hay nada con esas palabras. Estas son todas.",
-    post: "Publicar", send: "Enviar", wait: "FARO está leyendo", say: "Escribe un mensaje", feed: "Lo que todos ven aquí", none: "Todavía no hay publicaciones.", search: "Busca: Felipe, niño", mine: "Escribirle", me: "Tú", them: "La otra persona", back: "Volver a las publicaciones", safe: "Escribe todo lo que sabes. FARO publica solo la parte segura y guarda el lugar.",
+    post: "Publicar", send: "Enviar", wait: "FARO está leyendo", opening: "Abriendo. Puede tardar unos segundos.", say: "Escribe un mensaje", feed: "Lo que todos ven aquí", none: "Todavía no hay publicaciones.", search: "Busca: Felipe, niño", mine: "Escribirle", me: "Tú", them: "La otra persona", back: "Volver a las publicaciones", safe: "Escribe todo lo que sabes. FARO publica solo la parte segura y guarda el lugar.",
     joined: "Ya estamos juntos", mychat: "Ver mis mensajes", over: "Ya está con su familia", gotit: "Ya encontré a quien busco", overt: "juntos", join: "JUNTOS", team: "Alguien espera un sí", yes: "Sí. Dale el lugar a la familia", enter: "Soy el guardia. Entrar", as: "Entraste como $1", closed: "Este lugar ya se cerró. Abre otro desde la primera página.", bad: "No funcionó. Intenta otra vez.", danger: "Esto es una prueba. Si hay peligro de verdad, llama a emergencias y avisa a un guardia.", share: "Mandar el enlace", copied: "Enlace copiado", tab: "FARO: perdidos y encontrados aquí" },
 };
 const code = location.pathname.split("/").pop(), root = document.getElementById("here"), pick = document.getElementById("lang"), wide = matchMedia("(min-width:900px)");
@@ -45,7 +45,7 @@ function shareLink(w) {
   return b;
 }
 function writer(w, key, start) {
-  const t = el("textarea"), post = key === "look" && to; t.value = drafts[key] || ""; t.placeholder = post ? w.mineq : start; t.maxLength = 600; t.id = "draft"; t.setAttribute("aria-label", w[key]); t.oninput = () => { drafts[key] = t.value; };
+  const t = el("textarea"), post = key === "look" && to; t.value = drafts[key] || ""; t.placeholder = post ? w.mineq : start; t.maxLength = 600; t.id = "draft"; t.setAttribute("aria-label", post ? w.hello : w[key]); t.oninput = () => { drafts[key] = t.value; };
   return [button(w.back, () => { mode = ""; draw(true); }, "link"), el("h1", post ? w.hello : w[key]), ...(post ? [el("p", post.text, "quote")] : []), el("p", post ? w.hellos : w.safe), t, button(busy ? w.wait : post ? w.send : w.post, () => { if (t.value.trim()) act("", { text: t.value.trim(), role: key, ...(post ? { to: post.id } : {}) }, "chat"); else { bad = w.empty; draw(true); t.focus(); } })];
 }
 function chat(w) {
@@ -74,7 +74,7 @@ function draw(force) {
   if (!force && key === drawn) return;
   drawn = key; document.documentElement.lang = lang; document.title = w.tab; pick.value = lang;
   const at = document.activeElement && document.activeElement.id, spot = at && document.activeElement.selectionStart, out = [];
-  if (!view) { root.replaceChildren(el("p", bad || w.wait)); return; }
+  if (!view) { root.replaceChildren(el("p", bad || w.opening)); return; }
   if (wide.matches && !view.role && !mode) {
     const left = el("div", "", "join"), img = el("img"); img.src = `/api/place/${code}/qr.svg`; img.alt = w.big;
     left.append(el("h1", w.title), el("p", w.big), img, el("p", `${w.or} ${location.host}/p/${code}`, "small"), button(w.found, () => { mode = "found"; draw(true); }, "link"), button(w.look, () => { mode = "look"; to = null; draw(true); }, "link"), shareLink(w));
@@ -108,4 +108,4 @@ pick.onchange = () => { lang = pick.value; store.set("faro-lang", lang); draw(tr
 document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { const slept = Date.now() - moved > 5 * 60e3; moved = Date.now(); if (slept) look(); });
 wide.onchange = () => draw(true);
-draw(true); look();
+draw(true); look(); fetch("/api/ready").catch(() => {});
