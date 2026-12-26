@@ -46,8 +46,23 @@ def test_two_phones_and_a_guard(places):
     assert other.get(url).json()["chat"] == [] and "north" not in other.get(url).text
 
 
+def test_a_visitor_needs_no_account_to_try_a_place(places, monkeypatch):
+    monkeypatch.setattr(web, "OIDC", True)
+    monkeypatch.delenv("FARO_PLACE_SIGNIN", raising=False)
+    man, mom, guard = phone(), phone(), phone()
+    code = guard.post("/api/place", headers=H).json()["code"]
+    man.post(f"/api/place/{code}", json={"text": FOUND}, headers=H)
+    for t in ("I'm looking for my son Felipe, 6. I'm Daniela.", "a red shirt"):
+        mom.post(f"/api/place/{code}", json={"text": t}, headers=H)
+    r = guard.get(f"/api/place/{code}").json()
+    assert not r["signin"] and r["checks"]
+    assert man.post(f"/api/place/{code}/yes", json={}, headers=H).status_code == 403  # still only the one who opened it
+    assert guard.post(f"/api/place/{code}/yes", json={}, headers=H).status_code == 200
+
+
 def test_the_yes_needs_a_real_sign_in_when_there_is_one(places, monkeypatch):
     monkeypatch.setattr(web, "OIDC", True)
+    monkeypatch.setenv("FARO_PLACE_SIGNIN", "1")
     man, mom, guard = phone(), phone(), phone()
     code = guard.post("/api/place", headers=H).json()["code"]
     man.post(f"/api/place/{code}", json={"text": FOUND}, headers=H)

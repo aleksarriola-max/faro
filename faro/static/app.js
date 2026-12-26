@@ -270,7 +270,7 @@ function draw() {
   $("chain").textContent = t.chain(state.audit_ok);
   $("health").textContent = [t.reading(state.model), q.unsent ? t.waiting(q.unsent) : "", q.failed ? t.failed(q.failed) : ""].filter(Boolean).join(". ");
   $("foot").textContent = t.foot + (state.address ? t.try(state.address) : "");
-  if (state.signin) { const a = el("a", "", lang === "es" ? "Entrar como el equipo" : "Sign in as the team"); a.href = "/login"; $("user").replaceChildren(a); } else $("user").textContent = state.user || "";
+  if (state.signin && LIVE) { const a = el("a", "", lang === "es" ? "Entrar como el equipo" : "Sign in as the team"); a.href = "/login"; $("user").replaceChildren(a); } else $("user").textContent = state.user || "";
   if (!LIVE) drawPost();
   drawLinks(); drawCases();
   $("audit").replaceChildren(...state.audit.map((a) => el("li", "", `${new Date(a.at * 1000).toLocaleTimeString(lang)} ${a.actor}: ${a.action}${a.case_id ? ` (${a.case_id})` : ""}${a.detail ? `, ${a.detail}` : ""}`)));

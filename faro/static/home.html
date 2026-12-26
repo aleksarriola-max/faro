@@ -18,17 +18,51 @@
 <link rel="stylesheet" href="/lost.css">
 </head>
 <body>
-<a class="skip" href="#why" data-t="skip">Skip the scene</a>
+<a class="skip" href="#try" data-t="skip">Go to try it</a>
 <header>
   <a class="mark" href="/"><img src="/icon.svg" alt="" width="34" height="34"><span>FARO</span></a>
   <nav><button id="sound" type="button">Sound: on</button><select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select><a href="/demo" data-t="try">For the team</a></nav>
 </header>
 <main>
+  <section id="film">
+    <h1 data-t="hi">FARO brings families back together</h1>
+    <p class="lead" data-t="hip">After a fire or an earthquake, you write one short message. FARO finds who matches, asks them first, and only then tells the family.</p>
+    <p class="doors"><a class="big" href="#try" data-t="go">Try it now</a> <span data-t="free">No account. No email. No code.</span></p>
+    <figure>
+      <video id="reel" controls playsinline preload="none" width="1280" height="720" poster="/art/film.webp" aria-describedby="beats"><source src="/art/film.mp4" type="video/mp4"></video>
+      <button id="watch" type="button" data-t="filw">Watch, 35 seconds</button>
+    </figure>
+    <ol id="beats">
+      <li data-at="0" data-t="b1">A father and his girl look for Mom. They send one email.</li>
+      <li data-at="6.2" data-t="b2">Other people in the town are writing too.</li>
+      <li data-at="10.5" data-t="b3">FARO puts all the emails together.</li>
+      <li data-at="16.4" data-t="b4">FARO finds her. It asks her first. She opens: she says yes.</li>
+      <li data-at="20.6" data-t="b5">Now the news can come down.</li>
+      <li data-at="26.4" data-t="b6">The drawing is whole again.</li>
+    </ol>
+    <p class="src" data-t="filn">A short film. The people are made up. If she says no, her shutters stay closed and nobody is told.</p>
+  </section>
+  <section id="how">
+    <h2 data-t="howh">How it works</h2>
+    <ol class="steps">
+      <li><h3 data-t="s1">You write</h3><p data-t="s1p">“I am looking for my mom” or “I am safe”. In your own words.</p></li>
+      <li><h3 data-t="s2">FARO looks and asks first</h3><p data-t="s2p">It compares names, ages and places. It asks the person who was found before it tells anything.</p></li>
+      <li><h3 data-t="s3">A yes, then the news</h3><p data-t="s3p">For a child, a person of the team must also agree. The place stays secret until then.</p></li>
+    </ol>
+  </section>
+  <section id="try">
+    <h2 data-t="tryh">Come in. You are already inside.</h2>
+    <p class="lead" data-t="tryp">Everything here works, with made-up people.</p>
+    <div class="rooms">
+      <div><h3 data-t="t1">A lost child, two phones</h3><p data-t="t1p">Open your own place. Write as the one looking, and as the one who found. Say yes as the guard.</p><button type="button" class="big" id="phones2" data-t="losb" hidden>Try it now: I lost or found someone</button></div>
+      <div><h3 data-t="t2">The team's panel</h3><p data-t="t2p">Read the messages, see the matches and decide, as someone who is on the team.</p><a class="big" href="/demo" data-t="t2b">Open the panel</a></div>
+      <div><h3 data-t="t3">Felipe and his mom</h3><p data-t="t3p">Watch both sides of one search, and change what they write.</p><a class="big" href="#lost" data-t="t3b">Play the story</a></div>
+    </div>
+  </section>
   <section id="lost">
     <div class="head">
-      <h1 data-t="losh">Felipe is lost. His mom is 200 meters away.</h1>
+      <h2 data-t="losh">Felipe is lost. His mom is 200 meters away.</h2>
       <p data-t="losp">There was a fire in the mall. A man found Felipe and posts it. His mom sees the post on any phone. Nobody else sees where he is.</p>
-      <button type="button" class="big" id="phones2" data-t="losb" hidden>Try it now: I lost or found someone</button>
     </div>
     <div class="scene">
       <div class="cell" id="finder"></div>
@@ -53,48 +87,12 @@
     <div id="phone"></div>
     <noscript><p>The opening scene needs JavaScript. What FARO asks is written below.</p></noscript>
   </section>
-
   <section id="why">
     <h2 data-t="whyh">Many “missing” people just can’t call</h2>
     <p class="lead" data-t="whyp">After the 2023 fires in Hawaii, more than 2,000 people were reported missing. Later, that number fell to 66. In a disaster, phones stop working and people get reported twice.</p>
     <canvas id="lights" role="img" aria-label="2,000 small lights. All but 66 light up."></canvas>
     <p class="src"><span data-t="whyc">Light on: no longer missing.</span> <a href="https://news.northeastern.edu/2025/07/25/texas-flash-flood-missing-persons-reporting/" data-t="whys">Where this number comes from</a></p>
   </section>
-
-  <section id="film">
-    <h2 data-t="filh">A light that comes back with news</h2>
-    <p class="lead" data-t="filp">Each light is an email. It goes up for someone who is missing. It comes down when that person says yes.</p>
-    <figure>
-      <video id="reel" controls playsinline preload="none" width="1280" height="720" poster="/art/film.webp" aria-describedby="beats"><source src="/art/film.mp4" type="video/mp4"></video>
-      <button id="watch" type="button" data-t="filw">Watch, 35 seconds</button>
-    </figure>
-    <ol id="beats">
-      <li data-at="0" data-t="b1">A father and his girl look for Mom. They send one email.</li>
-      <li data-at="6.2" data-t="b2">Other people in the town are writing too.</li>
-      <li data-at="10.5" data-t="b3">FARO puts all the emails together.</li>
-      <li data-at="16.4" data-t="b4">FARO finds her. It asks her first. She opens: she says yes.</li>
-      <li data-at="20.6" data-t="b5">Now the news can come down.</li>
-      <li data-at="26.4" data-t="b6">The drawing is whole again.</li>
-    </ol>
-    <p class="src" data-t="filn">A short film. The people are made up. If she says no, her shutters stay closed and nobody is told.</p>
-  </section>
-
-  <section id="town">
-    <img src="/art/town.webp" alt="" width="1600" height="900" loading="lazy">
-    <canvas id="stage" aria-hidden="true"></canvas>
-    <div class="tell">
-      <h2 data-t="towh">One town. The first night.</h2>
-      <p data-t="towp">Each light is a person who wrote to FARO. The people are made up. FARO’s answers are real.</p>
-      <p data-t="towt">Touch a light to read its story.</p>
-    </div>
-    <div class="panel">
-      <p id="line"></p>
-      <div class="drive"><button id="go" class="big" type="button">Play</button><span id="clock">19:00</span><input id="hour" type="range" min="0" max="720" value="0" aria-label="Time of the night"><button id="next" type="button">Read a story</button></div>
-      <div id="counts"></div>
-    </div>
-    <div id="story" hidden></div>
-  </section>
-
   <section id="ask">
     <h2 data-t="askh">You choose who knows</h2>
     <p class="lead" data-t="askp">A mother looks for her son. A violent man looks for his ex-wife. Their emails look the same. So FARO always asks you first.</p>
@@ -106,7 +104,7 @@
     <p data-t="w4p">If you don’t answer, the team can say that you wrote. They can never say where you are.</p>
     <p><a class="big" href="#room" data-t="be2">Try it. It takes one minute</a> <span id="address"></span></p>
     <div id="letters" hidden>
-      <h3 data-t="leth">Or do it for real, by email</h3>
+      <h3 data-t="leth">Optional: also try it with a real email</h3>
       <p data-t="letp">Send a real email from your phone. Watch it arrive here. Use made-up names.</p>
       <div id="kinds" role="group" aria-labelledby="kinds-label">
         <p id="kinds-label" data-t="letk">What do you want to try?</p>
@@ -122,7 +120,35 @@
       <p class="small" data-t="letn">This is a test. No team reads this mailbox. In a real danger, call emergency services.</p>
     </div>
   </section>
-
+  <section id="proof">
+    <h2 data-t="proofh">We tried to break it</h2>
+    <p class="lead" data-t="proofp">We made a pretend town with 9,000 people. Some have the same name. Some lie. Then we compared FARO with a public list, like the ones people use today.</p>
+    <table>
+      <caption data-t="cap1">This is a computer test with made-up people. It is not a real disaster.</caption>
+      <thead><tr><td></td><th scope="col" data-t="c2">Public list</th><th scope="col">FARO</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-t="r1">Families who found the right person, out of 3,167</th><td id="l-right">1,657</td><td id="f-right">2,016</td></tr>
+        <tr><th scope="row" data-t="r2">Families sent to a stranger</th><td id="l-wrong">894</td><td id="f-wrong">38</td></tr>
+        <tr><th scope="row" data-t="r3">Liars who learned where someone is, out of 301</th><td id="l-liar">120</td><td id="f-liar">1</td></tr>
+      </tbody>
+    </table>
+    <p data-t="after">FARO can be wrong too. Then the family answers “not them”, and it keeps looking.</p>
+  </section>
+  <section id="town">
+    <img src="/art/town.webp" alt="" width="1600" height="900" loading="lazy">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="tell">
+      <h2 data-t="towh">One town. The first night.</h2>
+      <p data-t="towp">Each light is a person who wrote to FARO. The people are made up. FARO’s answers are real.</p>
+      <p data-t="towt">Touch a light to read its story.</p>
+    </div>
+    <div class="panel">
+      <p id="line"></p>
+      <div class="drive"><button id="go" class="big" type="button">Play</button><span id="clock">19:00</span><input id="hour" type="range" min="0" max="720" value="0" aria-label="Time of the night"><button id="next" type="button">Read a story</button></div>
+      <div id="counts"></div>
+    </div>
+    <div id="story" hidden></div>
+  </section>
   <section id="word">
     <div id="beacon" role="img"><img src="/art/signal-off.webp" alt="" width="1440" height="810" loading="lazy"><img id="lit" src="/art/signal-on.webp" alt="" width="1440" height="810" loading="lazy"></div>
     <div class="say">
@@ -147,22 +173,6 @@
       <p class="small" data-t="worr">In our computer test, 64 of 100 families found the right person. When every family had a word, it was 75. But a word can fail: a father and son with the same name and the same word can be mixed up.</p>
     </div>
   </section>
-
-  <section id="proof">
-    <h2 data-t="proofh">We tried to break it</h2>
-    <p class="lead" data-t="proofp">We made a pretend town with 9,000 people. Some have the same name. Some lie. Then we compared FARO with a public list, like the ones people use today.</p>
-    <table>
-      <caption data-t="cap1">This is a computer test with made-up people. It is not a real disaster.</caption>
-      <thead><tr><td></td><th scope="col" data-t="c2">Public list</th><th scope="col">FARO</th></tr></thead>
-      <tbody>
-        <tr><th scope="row" data-t="r1">Families who found the right person, out of 3,167</th><td id="l-right">1,657</td><td id="f-right">2,016</td></tr>
-        <tr><th scope="row" data-t="r2">Families sent to a stranger</th><td id="l-wrong">894</td><td id="f-wrong">38</td></tr>
-        <tr><th scope="row" data-t="r3">Liars who learned where someone is, out of 301</th><td id="l-liar">120</td><td id="f-liar">1</td></tr>
-      </tbody>
-    </table>
-    <p data-t="after">FARO can be wrong too. Then the family answers “not them”, and it keeps looking.</p>
-  </section>
-
   <section id="read">
     <h2 data-t="readh">Write the way you talk</h2>
     <div class="pairs">
@@ -174,7 +184,6 @@
     <p data-t="readp">We tested it with 1,030 messages that people sent in real disasters. In 70 of them, someone was hurt, sick or trapped. FARO marked <b id="acc">64</b>. It can miss someone. So it asks everyone, and the team reads the emails too.</p>
     <p class="src"><a href="https://github.com/rmunro/disaster_response_messages" data-t="reads">The messages: Haiti, Pakistan and New York</a></p>
   </section>
-
   <section id="made">
     <h2 data-t="madeh">What it is made with</h2>
     <dl>
@@ -184,12 +193,20 @@
       <div><dt>SSOJet</dt><dd data-t="m4">Will guard the door, so only the team can come in. Ready, not connected yet.</dd></div>
     </dl>
   </section>
-
   <section id="limits">
     <h2 data-t="limh">What FARO can’t do</h2>
     <p class="lead" data-t="limp">It does not send help. It does not give medical advice. If you are in danger now, call emergency services. Email needs some signal. Your phone keeps the message and sends it when the signal comes back.</p>
     <p><a class="big" href="/demo" data-t="try2">See what the team sees</a></p>
   </section>
+
+
+
+
+
+
+
+
+
 </main>
 <footer><p data-t="foot">All the people here are made up.</p><p><a href="https://github.com/aleksarriola-max/faro" data-t="code">See the code</a></p></footer>
 <script type="module" src="/lost.js"></script>

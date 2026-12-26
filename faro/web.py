@@ -515,9 +515,14 @@ def phone_id(request: Request) -> str:
     return request.session.setdefault("phone", secrets.token_hex(8))
 
 
+def place_signin() -> bool:
+    """A test place belongs to whoever opened it, so visitors need no account. A real one sets FARO_PLACE_SIGNIN=1."""
+    return bool(OIDC) and os.getenv("FARO_PLACE_SIGNIN") == "1"
+
+
 def in_place(code: str, request: Request, lang: str) -> dict:
     try:
-        return {"code": code, **places.view(code, phone_id(request), "es" if lang == "es" else "en", guard=bool(request.session.get("user")) or not OIDC), "user": request.session.get("user") or "", "signin": OIDC, "places": bool(places.store)}
+        return {"code": code, **places.view(code, phone_id(request), "es" if lang == "es" else "en", guard=bool(request.session.get("user")) or not place_signin()), "user": request.session.get("user") or "", "signin": place_signin(), "places": bool(places.store)}
     except KeyError:
         raise HTTPException(404, "This place is closed. Open a new one.")
 
@@ -556,7 +561,7 @@ def place_write(code: str, body: Word, request: Request, lang: str = "en"):
 @app.post("/api/place/{code}/yes")
 def place_sign(code: str, request: Request, lang: str = "en"):
     only_from_the_page(request)
-    if OIDC and not request.session.get("user"):
+    if place_signin() and not request.session.get("user"):
         raise HTTPException(401, "Sign in to say yes.")
     place, _ = places.play(place_code(code))
     if not places.is_guard(code, phone_id(request)):  # any account can sign in; only who opened the place is its guard
