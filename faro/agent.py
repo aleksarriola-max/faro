@@ -32,6 +32,7 @@ REMIND_EVERY = 30 * 60
 
 _ERASE = re.compile(r"^\W*(borrar|delete|apagar|effacer)\W*$")
 _DATA = re.compile(r"^\W*(my data|mis datos|meus dados|mes donnees)\W*$")
+_BARE_AGE = re.compile(r"^\W*(?:(?:tengo|tiene|i am|i'?m|he is|she is|edad|age)\W+)?(\d{1,3})(?: ?(?:anos|years?(?: old)?))?\W*$")
 _URGENT = re.compile(r"^\W*(urgente?|es urgente|it'?s urgent|c'?est urgent)\W*$")
 _NO_WORD = re.compile(r"^\W*(no word|sin palabra|sem palavra|sans mot)\W*$")
 _YES = re.compile(r"^\W*(si|yes|yep|claro|ok|okay|dale|sim|oui)\b")
@@ -271,7 +272,10 @@ class Agent:
         if case:
             here = [x for x in found if x["found"] == case["id"]]
             found = here or found
-        return found[0] if len(found) == 1 else None
+        if found:
+            return found[0] if len(found) == 1 else None
+        old = self.s.rows("SELECT m.* FROM matches m JOIN cases c ON c.id=m.found WHERE m.state='withdrawn' AND c.sender=? ORDER BY m.updated DESC", sender)
+        return old[0] if old else None
 
     @staticmethod
     def _mentions_death(text: str, intent: str) -> bool:
@@ -320,6 +324,9 @@ class Agent:
         short = by_rules(text)
         words = [w for w in re.findall(r"[^\W\d_]+", re.sub(r"(?i)\b(años|anos|years?|old|apellido|edad|last name|age|es|is|tiene|tengo|y|and)\b", " ", text))]
         age = re.search(r"\b(\d{1,3})\b", text)
+        alone = _BARE_AGE.match(fold(text))
+        if alone and len(people) == 1 and int(alone.group(1)) <= 120:
+            people[0]["age"], words = int(alone.group(1)), []
         if len(text.split()) <= 6 and short.intent == "other" and len(people) == 1 and words:
             # "Torres, 14 años": an answer to the details we asked for
             name = people[0].get("name")
@@ -362,6 +369,7 @@ class Agent:
             return
         case = self.case(case["id"])
         self._index(case)
+        self._recheck(case)
         self._say(case, f"{case['id']}:receipt:{m['id']}", self._receipt(case, text))
         self._match(case)
 
@@ -412,13 +420,13 @@ class Agent:
         mine = found["facts"].get("word")
         if not mine or not found["self_report"] or not found["trusted"]:
             return False
-        pairs = [(m, self.case(m["sought"])) for m in self.s.rows("SELECT * FROM matches WHERE found=? AND state NOT IN ('declined','rejected')", found["id"])]
+        pairs = [(m, self.case(m["sought"])) for m in self.s.rows("SELECT * FROM matches WHERE found=? AND state NOT IN ('declined','rejected','withdrawn')", found["id"])]
         wrong = {s["facts"]["word"] for _, s in pairs if s["facts"].get("word") and s["facts"]["word"] != mine}
         if len(wrong) >= 2 * MAX_TRIES - 1:
             return False  # somebody is guessing, from one address or from many: go back to asking her
         told = False
         for m, sought in pairs:
-            twins = {x["found"] for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected')", sought["id"])
+            twins = {x["found"] for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected','withdrawn')", sought["id"])
                      if x["sought_person"] == m["sought_person"] and self.case(x["found"])["facts"].get("word") == mine}
             if len(twins) > 1:
                 continue  # a father and a son with one name and one word: ask, do not guess
@@ -460,8 +468,42 @@ class Agent:
             self.s.run("INSERT OR IGNORE INTO hints VALUES(?,?,?,?)", sought["id"], found["id"], why, self.clock())
 
     def _drop_unasked(self, cid: int):
-        self.s.run("DELETE FROM matches WHERE state='queued' AND (sought=? OR found=?)", cid, cid)
+        self.s.run("DELETE FROM matches WHERE state IN ('queued','withdrawn') AND (sought=? OR found=?)", cid, cid)
         self.s.run("DELETE FROM hints WHERE sought=? OR found=?", cid, cid)
+
+    def _weigh(self, sought: dict, found: dict, a: dict, b: dict):
+        """How alike two people are, by everything the two cases say today."""
+        word = bool(sought["facts"].get("word")) and sought["facts"]["word"] == found["facts"].get("word") and bool(found["self_report"])
+        r = compare(a, b, sought["facts"]["location"], found["facts"]["location"], same_contact(sought, found))
+        if r:
+            r = doubt(r, a, b, sought["text"], found["text"], len(sought["facts"]["people"]) == 1,
+                      bool(found["self_report"]) and len(found["facts"]["people"]) == 1)
+        if r and word:
+            if r.level == "low" and not any("differ" in x for x in r.reasons):
+                r.level = "medium"  # a first name alone is not enough, but a first name and the family word are
+            r.reasons = [*r.reasons, "same family word"]
+        return r
+
+    def _recheck(self, case: dict):
+        """A question already sent was built on old facts. Look again, so a late "yes" cannot connect what no longer fits."""
+        for m in self.s.rows("SELECT * FROM matches WHERE state IN ('asked','approval') AND (sought=? OR found=?)", case["id"], case["id"]):
+            sought, found = self.case(m["sought"]), self.case(m["found"])
+            best = None
+            if sought["facts"]["intent"] == "search" and found["facts"]["intent"] in FOUND:
+                for a in sought["facts"]["people"]:
+                    for b in found["facts"]["people"]:
+                        if not (keys(a.get("name")) & keys(m["sought_person"].get("name")) and keys(b.get("name")) & keys(m["found_person"].get("name"))):
+                            continue  # the question named one person: it cannot move to another
+                        r = self._weigh(sought, found, a, b)
+                        if r and r.level != "low" and (not best or r.score > best[0].score):
+                            best = (r, a, b)
+            if not best:
+                self._state(m, "withdrawn", "new details do not fit")
+                continue
+            r, a, b = best
+            if (a, b) != (m["sought_person"], m["found_person"]):  # who signed, signed something else
+                self.s.run("UPDATE matches SET sought_person=?, found_person=?, level=?, score=?, reasons=?, approvals=? WHERE id=?",
+                           a, b, r.level, r.score, r.reasons, [], m["id"])
 
     def _match(self, case: dict):
         if case["status"] != "open" or case["review"]:
@@ -482,19 +524,11 @@ class Agent:
                 continue
             if self.s.row("SELECT 1 x FROM blocks WHERE seeker=? AND found=?", _hash(sought["sender"]), _hash(found["sender"])):
                 continue  # this person already said no to this address: never ask again
-            same_word = bool(sought["facts"].get("word")) and sought["facts"]["word"] == found["facts"].get("word") and bool(found["self_report"])
-            phone, faintly = same_contact(sought, found), None
+            faintly = None
             for a in sought["facts"]["people"]:
                 best = None
                 for b in found["facts"]["people"]:
-                    r = compare(a, b, sought["facts"]["location"], found["facts"]["location"], phone)
-                    if r:
-                        r = doubt(r, a, b, sought["text"], found["text"], len(sought["facts"]["people"]) == 1,
-                                  bool(found["self_report"]) and len(found["facts"]["people"]) == 1)
-                    if r and same_word and r.level == "low" and not any("differ" in x for x in r.reasons):
-                        r.level = "medium"  # a first name alone is not enough, but a first name and the family word are
-                    if r and same_word:
-                        r.reasons = [*r.reasons, "same family word"]
+                    r = self._weigh(sought, found, a, b)
                     if r and r.level != "low" and (not best or r.score > best[0].score):
                         best = (r, b)
                     near = near_places(sought, found)
@@ -539,7 +573,7 @@ class Agent:
 
     def _its_turn(self, m: dict) -> bool:
         """For each person someone looks for, ask the two best candidates at a time, not everybody with that name."""
-        same = [x for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected')", m["sought"])
+        same = [x for x in self.s.rows("SELECT * FROM matches WHERE sought=? AND state NOT IN ('declined','rejected','withdrawn')", m["sought"])
                 if x["sought_person"] == m["sought_person"]]
         if m["level"] != "high" and len(same) > 2:
             self._narrow(m)  # a common name and a vague description: ask the family, not every namesake
@@ -580,16 +614,20 @@ class Agent:
         found = self.case(m["found"])
         lang = found["facts"]["language"]
         yes = is_yes(text, " ".join(x["name"] or "" for x in (m["found_person"], m["sought_person"]) if x))
+        held = found["review"] or self.case(m["sought"])["review"]
+        if m["state"] == "withdrawn":
+            self._say(found, f"match:{m['id']}:withdrawn", replies.note(lang, "withdrawn"))
+            return
         if is_no(text):
             self._state(m, "declined", actor="sender")
             if not m["proxy"]:
                 self.s.run("INSERT OR IGNORE INTO blocks VALUES(?,?,?)", _hash(self.case(m["sought"])["sender"]), _hash(found["sender"]), self.clock())
             self._say(found, f"match:{m['id']}:declined", replies.note(lang, "declined"))
             self._next_for(m["sought"])
-        elif yes and not self._minor(m):
+        elif yes and not self._minor(m) and not held:
             self._connect(m, confirmed=True, actor="sender", why="replied yes")
         else:
-            why = "a minor is involved" if yes else "the answer was not a plain yes"
+            why = ("a minor is involved" if self._minor(m) else "a case is under review") if yes else "the answer was not a plain yes"
             self.s.run("UPDATE cases SET text=text||char(10)||char(10)||? WHERE id=?", text, found["id"])
             self._state(m, "approval", why, "sender")
             self.s.run("UPDATE matches SET said_yes=? WHERE id=?", int(yes), m["id"])
@@ -706,6 +744,7 @@ class Agent:
             self._audit("corrected by coordinator", case_id, f"{before} to {f['intent']}, medical {f['medical']}", actor)
             self._drop_unasked(case_id)
             self._index(self.case(case_id))
+            self._recheck(self.case(case_id))
             self._match(self.case(case_id))
             return True
 
@@ -746,7 +785,7 @@ class Agent:
                 f["location"], c["text"] = None, ""
             c["marks"] = marks(c["text"], f)
         cases.sort(key=lambda c: (c["priority"], c["created"]))
-        matches = self.s.rows("SELECT * FROM matches WHERE state<>'queued' ORDER BY updated DESC")
+        matches = self.s.rows("SELECT * FROM matches WHERE state NOT IN ('queued','withdrawn') ORDER BY updated DESC")
         for m in matches:
             m["late"] = m["state"] == "asked" and now - m["updated"] > NO_ANSWER_AFTER
             m["minor"] = self._minor(m)
