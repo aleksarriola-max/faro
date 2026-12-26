@@ -59,6 +59,20 @@ def test_one_thing_that_does_not_fit_lowers_it():
     assert level(desk("looking for Paul Green, 41, from Ashford", "Paul Green, 41, from Kingsport, safe at the shelter")) == "medium"
 
 
+@pytest.mark.parametrize("seeker, finder", [
+    ("busco a mi papá Hugo Lira, 60, de Valle Alto", "Hugo Lira, 60, de Valle Alto, en el albergue, dice que no tiene hijos"),
+    ("looking for my brother Ned Vane, 25, Ashford", "Ned Vane, 25, from Ashford, safe, says he is an only child"),
+    ("looking for my son Ned Vane, 25, has a twin, Ashford", "Ned Vane, 25, from Ashford, safe at the shelter"),
+    ("busco a Hugo Lira, 60, tiene un tatuaje en el brazo, de Valle Alto", "Hugo Lira, 60, de Valle Alto, está bien, sin tatuajes"),
+    ("looking for Ned Vane, 25, blond, from Ashford", "Ned Vane, 25, black hair, from Ashford, safe")])
+def test_family_twins_and_looks_that_do_not_fit(seeker, finder):
+    assert level(desk(seeker, finder)) in ("none", "medium")
+
+
+def test_the_same_looks_change_nothing():
+    assert level(desk("looking for Ned Vane, 25, blond, has a beard, from Ashford", "Ned Vane, 25, blond hair and beard, from Ashford, safe")) == "high"
+
+
 def test_being_far_from_home_now_counts_for_nothing():
     assert level(desk("looking for Paul Green, 41, from Ashford", "Paul Green, 41, safe at the Kingsport shelter")) == "high"
 
@@ -81,3 +95,17 @@ def test_hints_are_few_and_go_away_with_the_data():
     assert len(a.snapshot()["hints"]) == 3
     a._erase(a.case(1), "test")
     assert not a.s.rows("SELECT * FROM hints")
+
+
+def test_every_door_of_the_panel_is_closed_without_a_sign_in():
+    from fastapi.testclient import TestClient
+
+    from faro import web
+    c, seen = TestClient(web.app, raise_server_exceptions=False, follow_redirects=False), 0
+    for r in web.app.routes:
+        if getattr(r, "path", "").startswith("/api/live/"):
+            path, seen = r.path.replace("{cid}", "1").replace("{mid}", "1"), seen + 1
+            for method in r.methods - {"HEAD", "OPTIONS"}:
+                got = c.request(method, path, headers={"X-Faro": "1"}, json={"action": "approve"} if method == "POST" else None)
+                assert got.status_code in (401, 403, 422), (method, path, got.status_code)
+    assert seen >= 5

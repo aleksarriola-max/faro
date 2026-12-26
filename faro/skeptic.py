@@ -66,6 +66,37 @@ def _kind_of_place(t: str, word: str) -> set[str]:
     return {k for k, x in (("road", _ROAD), ("building", _BUILDING)) if re.search(rf"\b{w}(?: \w+)? {x}\b|\b{x} (?:de |del |la |el )?(?:\w+ )?{w}\b", t)}
 
 
+_KIN = [  # what the family says they are, and what makes it impossible
+    (re.compile(r"\b(?:mi|my|our|nuestr[oa]) (?:\w+ )?(?:papa|papi|mama|mami|padre|madre|dad|daddy|father|mom|mum|mommy|mother)\b"), re.compile(r"\b(?:no tiene hij[oa]s|sin hij[oa]s|nunca tuvo hij[oa]s|(?:no|without|has no|never had) (?:any )?(?:children|kids|sons|daughters))\b")),
+    (re.compile(r"\b(?:mi|my|our|nuestr[oa]) (?:\w+ )?(?:herman[oa]|hermanit[oa]|brother|sister|bro|sis)\b"), re.compile(r"\b(?:hij[oa] unic[oa]|only child|no tiene herman[oa]s|sin herman[oa]s|(?:no|without|has no|never had) (?:any )?(?:siblings|brothers|sisters))\b")),
+    (re.compile(r"\b(?:mi|my) (?:espos[oa]|marido|mujer|husband|wife)\b"), re.compile(r"\b(?:solter[oa]|nunca se (?:ha )?casad?[oa]?|(?:is |never )(?:single|married)|unmarried|viud[oa]|widow(?:er|ed)?)\b"))]
+_TWIN = re.compile(r"\b(?:twins?|gemel[oa]s?|melliz[oa]s?|cuat[ea]s?)\b")
+_YOUNGER, _ELDER = re.compile(r"\b(?:jr|junior|ii|iii)\b|\b(?:el|the) (?:hijo|son)\b"), re.compile(r"\b(?:sr|senior)\b\.?(?= ?(?:,|$|\d))|\b(?:el|the) (?:padre|papa|father)\b")
+_SIGNS = [re.compile(rf"\b(?:{x})\b") for x in ("tattoos?|tatuajes?|tatuad[oa]", "glasses|lentes|gafas|anteojos", "beard|barba|barbon", "mustache|bigote", "scars?|cicatri(?:z|ces)", "cane|baston", "wheelchair|silla de ruedas", "walker|andadera|andador", "braces|frenos|brackets", "pregnant|embarazada|expecting",
+          "hearing aids?|aparatos? auditivos?|audifonos?", "deaf|sord[oa]", "blind|cieg[oa]", "diabetic|diabetes|diabetic[oa]", "birthmark|lunar", "piercings?|earrings?|aretes?")]
+_HAIR = [re.compile(rf"\b(?:{x})\b") for x in ("(?:black|dark|brown)[ -]hair(?:ed)?|pelo (?:negro|oscuro|cafe|castano)|brunette|moren[oa]", "blond[e]?(?:[ -]hair(?:ed)?)?|pelo rubio|rubi[oa]|guer[oa]", "red[ -]hair(?:ed)?|redhead|pelirroj[oa]|pelo rojo", "(?:gray|grey|white)[ -]hair(?:ed)?|canos[oa]|pelo (?:blanco|canoso|gris)", "bald|calv[oa]|pelon")]
+_BUILD = [re.compile(r"\b(?:very )?tall\b|\balt[oa]\b"), re.compile(r"\b(?:very )?short\b(?! hair)|\b(?:chaparr[oa]|baj[oa] de estatura|bajit[oa])\b")]
+
+
+def _signs(s: str, f: str, name: str) -> list[str]:
+    """What the family describes and the other message denies."""
+    out = []
+    for x in _SIGNS:
+        for a, b in ((s, f), (f, s)):
+            m = x.search(b)
+            if x.search(a) and m and re.search(r"\b(?:no|not|without|sin|never|nunca|ningun\w*|doesn'?t (?:have|use|wear)|no (?:tiene|usa|trae|lleva)|any)(?: \w+){0,2} $", b[:m.start()]) and not re.search(r"\b(?:no|not|without|sin|never|nunca|any)(?: \w+){0,2} $", a[:x.search(a).start()]):
+                out.append("one message denies what the other describes")
+                break
+        if out:
+            break
+    for group in (_HAIR, _BUILD):
+        i, j = ({k for k, x in enumerate(group) if x.search(t.replace(name, " "))} for t in (s, f))
+        if i and j and not i & j:
+            out.append("they do not look the same")
+            break
+    return out
+
+
 def apart(sought: dict, found: dict, seeker_text: str, found_text: str) -> list[str]:
     """What the two messages say about home and work, when it does not fit. People are far from home in a disaster, so where they are NOW never counts against them."""
     out, names = [], [x for x in (sought.get("name"), found.get("name")) if x]
@@ -80,6 +111,13 @@ def apart(sought: dict, found: dict, seeker_text: str, found_text: str) -> list[
     i, j = _jobs(s), _jobs(f)
     if i and j and not i & j:
         out.append("the jobs differ")
+    if any(a.search(s) and b.search(f) for a, b in _KIN):
+        out.append("the family does not fit")
+    if bool(_TWIN.search(s)) != bool(_TWIN.search(f)) or _TWIN.search(s) and _TWIN.search(f):
+        out.append("one of two twins")
+    if _YOUNGER.search(s) and _ELDER.search(f) or _ELDER.search(s) and _YOUNGER.search(f):
+        out.append("a father and a son with the same name")
+    out += _signs(s, f, fold(sought.get("name") or "-"))
     for w in {x for x in re.findall(r"[a-z]{4,}", s) if x in f} - {t for n in names for t in tokens(n)}:
         x, y = _kind_of_place(s, w), _kind_of_place(f, w)
         if x and y and not x & y:
@@ -108,7 +146,7 @@ def nameless(text: str) -> bool:
 def faint(m: Match | None, sought: dict, found: dict | None, seeker_text: str, found_text: str, places: bool) -> list[str] | None:
     """Too little to ask anybody, too much to stay silent: a person of the team should look. None when there is nothing, or when something does not fit."""
     s, f = fold(seeker_text), fold(found_text)
-    if apart(sought, found or {}, seeker_text, found_text):
+    if set(apart(sought, found or {}, seeker_text, found_text)) - {"one message denies what the other describes"}:  # a cane can be left behind: a person decides
         return None
     rough = _roughly(sought.get("age"), f)
     if m:
@@ -145,6 +183,8 @@ def doubt(m: Match, sought: dict, found: dict, seeker_text: str, found_text: str
         soft += apart(sought, found, seeker_text, found_text)
     if "says they were never there" in soft:
         hard.append("they were never where the family says")
+    if "the family does not fit" in soft:
+        hard.append("the family does not fit")
     if hard:
         return Match("low", round(m.score - 0.4, 2), m.reasons + hard)
     if soft:
