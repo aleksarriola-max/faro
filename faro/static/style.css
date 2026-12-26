@@ -113,6 +113,7 @@ body:not(.live) input,body:not(.live) textarea{color:var(--ink)}
 body:not(.live) .go{color:var(--ink)}
 body:not(.live) #desk{color:var(--ink);border-radius:26px 0 0 0}
 body:not(.live) #foot{color:#c3d6df}
+.link.maybe{display:block;background:#fff7de}.link.maybe ul{margin:.4rem 0 0;padding-left:1.2rem}
 .kind .maybe{display:block;font-weight:600}
 .kind .danger{display:block;color:var(--red);font-weight:600}
 body:not(.live) #steps button{background:var(--beam);font-weight:600}
